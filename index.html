@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lukasov website</title>
+<meta name="claude:search" content="Lukasov website is a personal games hub with seven free browser games: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
+<style>
+:root{--bg:#07060d;--ink:#f5f2ff;--mut:#9d96bd;--a:#ff3d81;--b:#7c5cff;--c:#00e5ff;--d:#ffd23a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+::selection{background:var(--a);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<div id="glow" style="position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.28),transparent 65%);pointer-events:none;z-index:1;transition:opacity .3s"></div>
+
+<style>
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center;padding:8px 10px 8px 18px;border-radius:99px;background:rgba(20,16,38,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);animation:drop .9s cubic-bezier(.2,.8,.2,1) both;max-width:calc(100% - 20px)}
+nav b{font-weight:800;letter-spacing:.3px;margin-right:10px;white-space:nowrap}
+nav b i{font-style:normal;background:linear-gradient(90deg,var(--a),var(--d));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;transition:.2s;white-space:nowrap}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:560px){nav a.hide{display:none}}
+</style>
+<nav><b>Lukas<i>ov</i></b><a href="#igre">Igre</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
+
+<style>
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 60px}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);animation:up .8s .2s both}
+.pill s{width:8px;height:8px;border-radius:50%;background:#3dff9a;box-shadow:0 0 0 0 rgba(61,255,154,.7);animation:ping 1.8s infinite;text-decoration:none}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(61,255,154,0)}100%{box-shadow:0 0 0 0 rgba(61,255,154,0)}}
+h1{margin:22px 0 0;font-size:clamp(46px,11vw,150px);line-height:.95;font-weight:900;letter-spacing:-3px}
+h1 span{display:inline-block;opacity:0;transform:translateY(60px) rotate(6deg);animation:letter .8s cubic-bezier(.2,.9,.2,1) forwards}
+h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:letter .8s cubic-bezier(.2,.9,.2,1) forwards,shift 5s linear infinite}
+@keyframes letter{to{opacity:1;transform:none}}
+@keyframes shift{to{background-position:200% 0}}
+.sub{margin:22px 0 0;font-size:clamp(17px,2.4vw,24px);color:var(--mut);min-height:1.5em;animation:up .8s .9s both}
+.sub em{font-style:normal;color:var(--ink);border-right:2px solid var(--a);padding-right:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:36px;animation:up .8s 1.1s both}
+.btn{position:relative;font:inherit;font-weight:700;font-size:16px;color:#fff;text-decoration:none;padding:15px 28px;border-radius:14px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 40px -8px rgba(255,61,129,.6);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 50px -8px rgba(255,61,129,.8)}
+.btn.o{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+.stats{display:flex;gap:clamp(18px,5vw,64px);margin-top:64px;flex-wrap:wrap;justify-content:center;animation:up .8s 1.3s both}
+.stats div{text-align:center}
+.stats b{display:block;font-size:clamp(30px,5vw,48px);font-weight:900}
+.stats span{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:2px}
+.scroll{position:absolute;bottom:24px;left:50%;width:24px;height:40px;margin-left:-12px;border:2px solid rgba(255,255,255,.3);border-radius:14px}
+.scroll::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(14px)}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+</style>
+<section class="hero">
+  <div class="pill"><s></s> 7 igara spremno za igranje</div>
+  <h1 id="title"></h1>
+  <p class="sub"><em id="typed"></em></p>
+  <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
+  <div class="stats"><div><b data-n="7">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="scroll"></div>
+</section>
+
+<style>
+.marq{position:relative;z-index:2;overflow:hidden;border-block:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);padding:16px 0;transform:rotate(-1.2deg);margin:0 -20px}
+.track{display:flex;gap:40px;width:max-content;animation:marq 28s linear infinite;font-weight:900;font-size:26px;letter-spacing:2px;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.4)}
+.track span:nth-child(even){color:var(--ink);-webkit-text-stroke:0}
+@keyframes marq{to{transform:translateX(-50%)}}
+</style>
+<div class="marq"><div class="track" id="track"></div></div>
+
+<style>
+.wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:110px 20px 40px}
+.wrap h2{font-size:clamp(34px,6vw,64px);margin:0 0 8px;letter-spacing:-1.5px;font-weight:900}
+.wrap h2 i{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:18px;margin:0 0 36px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.fb{font:inherit;font-size:14px;color:var(--mut);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:9px 18px;cursor:pointer;transition:.2s}
+.fb:hover{color:#fff}
+.fb.on{color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;perspective:1200px}
+.card{position:relative;display:block;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;border-radius:22px;overflow:hidden;background:rgba(22,18,42,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);opacity:0;transform:translateY(50px) scale(.96);transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.2,1),border-color .3s,box-shadow .3s}
+.card.in{opacity:1;transform:none}
+.card.in.tilt{transition:transform .12s,border-color .3s,box-shadow .3s}
+.card:hover{border-color:var(--cc);box-shadow:0 20px 70px -20px var(--cc)}
+.card.hid{display:none}
+.shine{position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.14),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+.card:hover .shine{opacity:1}
+.art{position:relative;height:170px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.art canvas{position:absolute;inset:0;width:100%;height:100%}
+.art b{position:relative;font-size:58px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45);transition:transform .4s}
+.card:hover .art b{transform:scale(1.18) rotate(-3deg)}
+.body{padding:18px 20px 22px}
+.body h3{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+.body p{margin:0 0 14px;color:var(--mut);font-size:15px;line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--ink)}
+.play{position:absolute;right:16px;bottom:18px;width:46px;height:46px;border-radius:50%;background:var(--cc);display:grid;place-items:center;transform:scale(0) rotate(-90deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:4}
+.play::after{content:"";margin-left:4px;border-left:15px solid #fff;border-block:9px solid transparent}
+.card:hover .play,.card:focus-visible .play{transform:none}
+.card:focus-visible{outline:2px solid var(--cc)}
+.new{position:absolute;left:14px;top:14px;z-index:4;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 10px;border-radius:99px;background:#fff;color:#111}
+</style>
+<main class="wrap" id="igre">
+  <h2>Moje <i>igre</i></h2>
+  <p class="lead">Klikni karticu i igra se pokreće ovdje u stranici. Bez instalacije.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.about{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:90px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.about .box{padding:30px;border-radius:22px;background:rgba(22,18,42,.7);border:1px solid rgba(255,255,255,.09);opacity:0;transform:translateY(40px);transition:.8s cubic-bezier(.2,.9,.2,1)}
+.about .box.in{opacity:1;transform:none}
+.about h3{margin:0 0 10px;font-size:28px}
+.about p{margin:0;color:var(--mut);line-height:1.6}
+.about .big{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,61,129,.2),rgba(124,92,255,.2))}
+.about .big h3{font-size:clamp(28px,5vw,46px);letter-spacing:-1px}
+footer{position:relative;z-index:2;text-align:center;color:var(--mut);padding:60px 20px 50px;font-size:14px}
+@media(max-width:700px){.about{grid-template-columns:1fr}}
+</style>
+<section class="about" id="o-meni">
+  <div class="box big"><h3>Igre koje pravim za zabavu.</h3><p>Sve su napravljene u Hrvatskoj, s hrvatskim gradovima, galebovima i morem. Neke se igraju s tipkovnicom i mišem, a CroGTA ima i kontrole za mobitel.</p></div>
+  <div class="box"><h3>Bez instalacije</h3><p>Sve radi u pregledniku. Otvoriš, klikneš i igraš.</p></div>
+  <div class="box"><h3>Stalno nove</h3><p>Igre se dorađuju i dodaju nove. Svrati opet za najnovije verzije.</p></div>
+</section>
+<footer>© <span id="yr"></span> Lukasov website · napravljeno uz ljubav i malo previše kave</footer>
+
+<style>
+#player{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000;visibility:hidden;clip-path:circle(0% at var(--ox,50%) var(--oy,50%));transition:clip-path .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s}
+#player.on{visibility:visible;clip-path:circle(150% at var(--ox,50%) var(--oy,50%));transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:rgba(14,11,28,.95);border-bottom:1px solid rgba(255,255,255,.1)}
+#bar b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .15s}
+#bar button:hover{transform:scale(1.05)}
+#bar button.alt{background:rgba(255,255,255,.1)}
+#frame{flex:1;width:100%;border:0;background:#000}
+#load{position:absolute;inset:48px 0 0;display:grid;place-items:center;background:#07060d;pointer-events:none;transition:opacity .4s}
+#load.off{opacity:0}
+#load i{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--a);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id="player"><div id="bar"><button id="back">← Natrag</button><b id="ptitle"></b><button class="alt" id="fs">Cijeli zaslon</button></div><iframe id="frame" title="Igra" allow="fullscreen; autoplay"></iframe><div id="load"><i></i></div></div>
+
+<script>
+const GAMES=[
+{id:"crogta",name:"CroGTA",icon:"GTA",c:["#ff3d81","#ffd23a"],cc:"#ff3d81",desc:"2D otvoreni svijet odozgo: auta, policija, misije, tutorial i tajni cheatovi. Bez krvi, s kontrolama za mobitel.",tags:["Akcija","PC","Mobitel"],cat:"Akcija",isNew:true},
+{id:"crocraft",name:"CroCraft",icon:"CC",c:["#3fd16f","#2a7bd6"],cc:"#3fd16f",desc:"Voxel svijet u kojem kopaš, gradiš i preživljavaš. Kreativni mod, inventar i komande.",tags:["Sandbox","PC"],cat:"Sandbox"},
+{id:"neonpakao",name:"NEON PAKAO",icon:"NP",c:["#00e5ff","#b100ff"],cc:"#00e5ff",desc:"Neon pucačina iz prvog lica. WASD i miš, klikni da zaključaš miš.",tags:["Akcija","PC"],cat:"Akcija"},
+{id:"crolegende",name:"CroLegende 3D",icon:"3D",c:["#ff9a3c","#d62a4b"],cc:"#ff9a3c",desc:"Akcijska igra preživljavanja: napadaš automatski, uz dash i specijalni napad.",tags:["Akcija","PC"],cat:"Akcija"},
+{id:"croplatformer",name:"CroPlatformer",icon:"PL",c:["#4aa8ff","#7d5cff"],cc:"#4aa8ff",desc:"Platformer kroz hrvatske gradove: Pula, Split, Dubrovnik, Zagreb i još.",tags:["Platformer","PC"],cat:"Platformer"},
+{id:"crogalebi",name:"CroGalebi",icon:"GA",c:["#6ad1e8","#2f6fd0"],cc:"#6ad1e8",desc:"Preživi navalu galebova, rakova i osa. Pucanje je automatsko, biraš nadogradnje.",tags:["Akcija","PC"],cat:"Akcija"},
+{id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
+];
+const $=s=>document.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+$("#yr").textContent=new Date().getFullYear();
+
+/* naslov */
+const t=$("#title");let d=0;
+function word(txt,cls){const w=document.createElement("span");w.style.display="inline-block";w.style.whiteSpace="nowrap";for(const ch of txt){const s=document.createElement("span");s.textContent=ch;if(cls)s.className=cls;s.style.animationDelay=(.25+d*.05)+"s";d++;w.append(s)}return w}
+t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
+
+/* tipkanje */
+const lines=["7 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+let li=0,ci=0,del=false;const typed=$("#typed");
+function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
+ typed.textContent=s.slice(0,ci);
+ if(!del&&ci<s.length){ci++;setTimeout(type,55)}
+ else if(!del){del=true;setTimeout(type,1400)}
+ else if(ci>0){ci--;setTimeout(type,28)}
+ else{del=false;li=(li+1)%lines.length;setTimeout(type,300)}}
+setTimeout(type,1000);
+
+/* brojači */
+document.querySelectorAll(".stats b").forEach(b=>{const n=+b.dataset.n,tx=b.dataset.t;let k=0;const iv=setInterval(()=>{k++;b.textContent=Math.min(k,n);if(k>=n){clearInterval(iv);if(tx)b.textContent=tx}},90);if(n===0)b.textContent=tx;});
+
+/* marquee */
+const tr=$("#track");const names=GAMES.map(g=>g.name.toUpperCase());
+for(let r=0;r<2;r++)for(const n of [...names,...names]){const s=document.createElement("span");s.textContent=n+" ✦";tr.append(s)}
+
+/* pozadina: čestice koje prate miš */
+const cv=$("#bg"),cx=cv.getContext("2d");let W,H,P=[],mx=-999,my=-999;
+function rs(){const r=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*r;H=cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0);W=innerWidth;H=innerHeight;P=[];const n=Math.min(90,Math.floor(W*H/16000));for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.6,h:Math.random()<.5?330:260})}
+addEventListener("resize",rs);rs();
+function frame(){cx.clearRect(0,0,W,H);
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+  const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<14000){const f=(1-dd/14000)*.8;p.x+=dx*f*.05;p.y+=dy*f*.05}
+  cx.fillStyle="hsla("+p.h+",100%,70%,.8)";cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=a.x-b.x,dy=a.y-b.y,dd=dx*dx+dy*dy;if(dd<12000){cx.strokeStyle="rgba(150,120,255,"+(1-dd/12000)*.28+")";cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+ if(!reduce)requestAnimationFrame(frame)}
+frame();
+const glow=$("#glow");
+addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;glow.style.transform="translate("+mx+"px,"+my+"px)"});
+glow.style.transform="translate(50vw,30vh)";
+
+/* kartice */
+const grid=$("#grid");const cards=[];
+function artCanvas(cv,c){const x=cv.getContext("2d");let w,h,bl=[];function fit(){w=cv.width=cv.clientWidth||300;h=cv.height=170;bl=[0,1,2,3].map(i=>({x:Math.random()*w,y:Math.random()*h,r:50+Math.random()*50,a:Math.random()*6.28,s:.004+Math.random()*.01,col:i%2?c[0]:c[1]}))}
+ fit();new ResizeObserver(fit).observe(cv);
+ let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+ function draw(){if(vis){x.fillStyle=c[0];x.fillRect(0,0,w,h);for(const b of bl){b.a+=b.s;const px=b.x+Math.cos(b.a)*60,py=b.y+Math.sin(b.a*1.3)*30;const g=x.createRadialGradient(px,py,0,px,py,b.r);g.addColorStop(0,b.col);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,w,h)}}
+  if(!reduce)requestAnimationFrame(draw)}draw()}
+for(const g of GAMES){
+ const b=document.createElement("button");b.type="button";b.className="card";b.style.setProperty("--cc",g.cc);b.dataset.cat=g.cat;
+ b.innerHTML='<div class="shine"></div><div class="art"><canvas></canvas><b></b></div><div class="body"><h3></h3><p></p><div class="tags"></div></div><div class="play"></div>';
+ if(g.isNew){const n=document.createElement("div");n.className="new";n.textContent="NOVO";b.append(n)}
+ b.querySelector(".art b").textContent=g.icon;b.querySelector("h3").textContent=g.name;b.querySelector("p").textContent=g.desc;
+ const tg=b.querySelector(".tags");for(const x of g.tags){const s=document.createElement("span");s.className="tag";s.textContent=x;tg.append(s)}
+ grid.append(b);cards.push(b);artCanvas(b.querySelector("canvas"),g.c);
+ b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;b.style.setProperty("--mx",px*100+"%");b.style.setProperty("--my",py*100+"%");if(e.pointerType==="mouse"&&b.classList.contains("in")){b.classList.add("tilt");b.style.transform="rotateY("+(px-.5)*10+"deg) rotateX("+(.5-py)*10+"deg) translateY(-6px)"}});
+ b.addEventListener("pointerleave",()=>{b.classList.remove("tilt");b.style.transform=""});
+ b.addEventListener("click",e=>openGame(g,e.clientX,e.clientY));
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;setTimeout(()=>el.classList.add("in"),(el._d||0));io.unobserve(el)}}),{threshold:.12});
+cards.forEach((c,i)=>{c._d=(i%3)*120;io.observe(c)});
+document.querySelectorAll(".about .box").forEach((b,i)=>{b._d=i*140;io.observe(b)});
+
+/* filteri */
+const cats=["Sve",...new Set(GAMES.map(g=>g.cat))];const fl=$("#filters");
+for(const c of cats){const f=document.createElement("button");f.className="fb"+(c==="Sve"?" on":"");f.textContent=c;f.onclick=()=>{fl.querySelectorAll(".fb").forEach(x=>x.classList.remove("on"));f.classList.add("on");cards.forEach(k=>k.classList.toggle("hid",c!=="Sve"&&k.dataset.cat!==c))};fl.append(f)}
+
+/* player */
+const player=$("#player"),fr=$("#frame"),load=$("#load");
+function openGame(g,x,y){
+ player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
+ $("#ptitle").textContent=g.name;load.classList.remove("off");
+ fr.onload=()=>{load.classList.add("off");try{fr.focus();fr.contentWindow.focus()}catch(e){}};
+ fr.src="games/"+g.id+"/index.html";player.classList.add("on");
+ try{location.hash=g.id}catch(e){}}
+function closeGame(){player.classList.remove("on");setTimeout(()=>{if(!player.classList.contains("on"))fr.src="about:blank"},700);try{history.replaceState(null,"",location.pathname)}catch(e){}}
+$("#back").onclick=closeGame;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&player.classList.contains("on")&&!document.fullscreenElement)closeGame()});
+$("#fs").onclick=()=>{try{const p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g,e&&e.clientX,e&&e.clientY)}
+$("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
+function route(){const g=GAMES.find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
+addEventListener("hashchange",route);route();
+</script></body></html>

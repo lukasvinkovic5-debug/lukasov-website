@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CroPlatformer</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1219;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;display:block;touch-action:none}
+#rot{position:fixed;inset:0;background:#0b1219;color:#f5eeda;display:none;align-items:center;justify-content:center;text-align:center;font:bold 22px Consolas,Menlo,monospace;padding:30px;z-index:5}
+@media (orientation:portrait){#rot{display:flex}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" width="960" height="540"></canvas>
+<div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje</div>
+<script>
+(function(){
+'use strict';
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=960,H=540;
+// ------------------------------------------------------------ engine (port engine.py)
+const SPEED=250,GRAVITY=1550,JUMP_V=-620,JUMP_CUT=-200,COYOTE=.12,BUFFER=.10,PW=34,PH=48,INS=3,STEP=1/120,MAX_LIVES=5,
+ STOMP_B=-330,STOMP_BH=-440,CR_SHAKE=.5,CR_GONE=2.6,INVULN=1.4,TAU=Math.PI*2;
+const overlap=(ax,ay,aw,ah,bx,by,bw,bh)=>ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
+class Platform{constructor(d){this.kind=d.kind||'solid';this.x0=+d.x;this.y0=+d.y;this.w=d.w;this.h=d.h||24;this.x=this.x0;this.y=this.y0;this.dx=0;this.dy=0;
+ this.ax=d.ax||0;this.ay=d.ay||0;this.period=d.period||4;this.phase=d.phase||0;this.on=d.on||1.8;this.state='idle';this.timer=0;this.solid=true;this.warn=false;
+ if(this.kind==='move'){this.place(0);this.dx=this.dy=0}}
+ place(t){const s=Math.sin(TAU*t/this.period+this.phase),nx=this.x0+this.ax*s,ny=this.y0+this.ay*s;this.dx=nx-this.x;this.dy=ny-this.y;this.x=nx;this.y=ny}
+ reset(){if(this.kind==='crumble'){this.state='idle';this.timer=0;this.solid=true}}
+ update(t,dt){const k=this.kind;
+  if(k==='move')this.place(t);
+  else if(k==='crumble'){if(this.state==='shake'){this.timer+=dt;if(this.timer>=CR_SHAKE){this.state='gone';this.timer=0;this.solid=false}}
+   else if(this.state==='gone'){this.timer+=dt;if(this.timer>=CR_GONE){this.state='idle';this.timer=0;this.solid=true}}}
+  else if(k==='blink'){const ph=(t+this.phase)%this.period;this.solid=ph<this.on;this.warn=this.solid&&(this.on-ph)<.55}}}
+class Walker{constructor(d){this.W=32;this.H=24;this.x=+d.x;this.y=+d.y;this.minx=+d.minx;this.maxx=+d.maxx;this.speed=+d.speed;this.dir=1;this.alive=true}
+ update(dt){this.x+=this.dir*this.speed*dt;if(this.x<=this.minx){this.x=this.minx;this.dir=1}else if(this.x>=this.maxx){this.x=this.maxx;this.dir=-1}}}
+class Flyer{constructor(d){this.W=30;this.H=20;this.cx=+d.cx;this.cy=+d.cy;this.ax=+d.ax;this.ay=+d.ay;this.speed=+d.speed;this.phase=+(d.phase||0);this.x=this.cx;this.y=this.cy;this.dir=1;this.alive=true;this.update(0)}
+ update(t){const a=this.speed*t+this.phase,nx=this.cx+this.ax*Math.sin(a);this.dir=nx>=this.x?1:-1;this.x=nx;this.y=this.cy+this.ay*Math.sin(2*a)}}
+class Dropper{constructor(d){this.W=20;this.H=24;this.x=+d.x;this.y0=+d.y;this.period=+d.period;this.offset=+(d.offset||0);this.fall=+d.fall}
+ state(t){const ACC=1500,TEL=.6,ph=(t+this.offset)%this.period,tf=Math.sqrt(2*this.fall/ACC)+.05,gap=Math.max(.1,this.period-TEL-tf);
+  if(ph<gap)return['wait',this.y0];if(ph<gap+TEL)return['shake',this.y0];
+  const s=.5*ACC*(ph-gap-TEL)**2;if(s>this.fall)return['wait',this.y0];return['fall',this.y0+s]}}
+class World{
+ constructor(L){this.level=L;this.W=L.width;this.H=L.height;this.platforms=L.platforms.map(p=>new Platform(p));this.dynamic=this.platforms.filter(p=>p.kind!=='solid');
+  this.walkers=L.walkers.map(w=>new Walker(w));this.flyers=L.flyers.map(f=>new Flyer(f));this.spikes=L.spikes;this.droppers=L.droppers.map(d=>new Dropper(d));
+  this.coins=L.coins.map(c=>[c[0],c[1],false]);this.checkpoints=L.checkpoints.map(c=>({x:c[0],y:c[1],on:false}));this.goal=L.goal;this.req=L.req_coins;
+  this.coins_got=0;this.score=0;this.lives=MAX_LIVES;this.deaths=0;this.t=0;this.time=0;this.events=[];this.game_over=false;this.won=false;this.need_coins=false;
+  this.acc=0;this.spawn=L.spawn.slice();this.near=[];this.anim=0;this.jump_held=false;this.placePlayer(.3);this.refreshNear()}
+ placePlayer(inv){if(inv===undefined)inv=INVULN;this.px=+this.spawn[0];this.py=+this.spawn[1];this.vy=0;this.on_ground=false;this.riding=null;this.coyote=0;this.buffer=0;this.inv=inv;this.facing=1;this.moving=false}
+ respawn(){this.dynamic.forEach(p=>p.reset());this.placePlayer()}
+ pressJump(){this.buffer=BUFFER;this.jump_held=true}
+ releaseJump(){this.jump_held=false;if(this.vy<JUMP_CUT)this.vy=JUMP_CUT}
+ kill(force){if((this.inv>0&&!force)||this.game_over)return;this.lives--;this.deaths++;this.events.push('death');
+  if(this.lives<=0){this.game_over=true;this.events.push('gameover')}else this.respawn()}
+ update(dt,move){if(this.game_over||this.won)return;this.acc+=Math.min(dt,.05);
+  while(this.acc>=STEP){this.acc-=STEP;this.step(STEP,move);if(this.game_over||this.won)break}this.refreshNear()}
+ refreshNear(){const px=this.px,py=this.py;this.near=this.platforms.filter(p=>p.x-400<px&&px<p.x+p.w+400&&p.y-700<py&&py<p.y+700)}
+ step(dt,move){this.t+=dt;this.time+=dt;this.dynamic.forEach(p=>p.update(this.t,dt));this.walkers.forEach(w=>{if(w.alive)w.update(dt)});this.flyers.forEach(f=>{if(f.alive)f.update(this.t)});
+  if(this.inv>0)this.inv-=dt;
+  const r=this.riding;if(r!==null){if(r.solid){this.px+=r.dx;this.py+=r.dy}else this.riding=null}
+  this.moving=!!move;if(move){this.facing=move;this.anim+=dt*12}
+  const prevBottom=this.py+PH;this.vy+=GRAVITY*dt;this.py+=this.vy*dt;this.px+=move*SPEED*dt;
+  if(this.px<0)this.px=0;else if(this.px>this.W-PW)this.px=this.W-PW;
+  let landed=null;
+  if(this.vy>=0){const bottom=this.py+PH,left=this.px+INS,right=this.px+PW-INS;
+   for(const p of this.near){if(p.solid&&right>p.x&&left<p.x+p.w){if(prevBottom<=p.y+6+Math.abs(p.dy)&&bottom>=p.y){if(landed===null||p.y<landed.y)landed=p}}}}
+  if(landed!==null){this.py=landed.y-PH;this.vy=0;this.on_ground=true;this.riding=landed;this.coyote=COYOTE;if(landed.kind==='crumble'&&landed.state==='idle'){landed.state='shake';landed.timer=0}}
+  else{this.on_ground=false;this.riding=null;if(this.coyote>0)this.coyote-=dt}
+  if(this.buffer>0){this.buffer-=dt;if(this.on_ground||this.coyote>0){this.vy=JUMP_V;this.on_ground=false;this.riding=null;this.coyote=0;this.buffer=0;this.events.push('jump')}}
+  this.interact()}
+ interact(){const hx=this.px+5,hy=this.py+6,hw=PW-10,hh=PH-8,feet=this.py+PH;
+  for(const c of this.coins){if(!c[2]&&Math.abs(c[0]-(this.px+PW/2))<26&&Math.abs(c[1]-(this.py+PH/2))<34){c[2]=true;this.coins_got++;this.score++;this.events.push('coin')}}
+  for(const e of this.walkers.concat(this.flyers)){if(!e.alive)continue;
+   if(overlap(hx,hy,hw,hh,e.x+2,e.y+2,e.W-4,e.H-2)){if(this.vy>40&&feet-e.y<26){e.alive=false;this.vy=this.jump_held?STOMP_BH:STOMP_B;this.score+=5;this.events.push('stomp')}else{this.kill();return}}}
+  for(const s of this.spikes){if(overlap(hx,hy,hw,hh,s[0]+3,s[1]+9,s[2]-6,15)){this.kill();return}}
+  for(const d of this.droppers){const[ph,y]=d.state(this.t);if(ph==='fall'&&overlap(hx,hy,hw,hh,d.x+1,y+2,d.W-2,d.H-2)){this.kill();return}}
+  if(this.py>this.H+160){this.kill(true);return}
+  for(const c of this.checkpoints){if(!c.on&&overlap(hx,hy,hw,hh,c.x-14,c.y-64,28,64)){c.on=true;this.spawn=[c.x-PW/2,c.y-PH-1];if(this.lives<MAX_LIVES)this.lives++;this.events.push('checkpoint')}}
+  const gl=this.goal;this.need_coins=false;
+  if(overlap(hx,hy,hw,hh,gl.x-26,gl.y-96,52,96)){if(this.coins_got>=this.req){this.won=true;this.events.push('win')}else this.need_coins=true}}}
+
+// ------------------------------------------------------------ resursi
+const IM={};let LV=null,META=null;
+const imgList=[];
+function reg(key,path){imgList.push([key,path])}
+['arena','palace','walls','cobble','marble','limestone','tufa','brick','castle','facade'].forEach(t=>reg('plat_'+t,'assets/tiles/plat_'+t+'.png'));
+['crumble','blink_on','blink_off','move','win_dark','win_lit','facade_wall'].forEach(n=>reg(n,'assets/tiles/'+n+'.png'));
+['crab','gull','pigeon'].forEach(n=>reg(n,'assets/enemies/'+n+'.png'));
+['spike','coin','flag','gate','pot','heart'].forEach(n=>reg('ui_'+n,'assets/ui/'+n+'.png'));
+reg('hero','assets/player/hero.png');
+['pula_arena','split_palaca','dubrovnik_zidine','zagreb_gornji_grad','zadar_orgulje','sibenik_katedrala','plitvice_jezera','osijek_tvrdja','varazdin_stari_grad','mamutica_travno'].forEach(n=>{reg('bg_'+n,'assets/backgrounds/'+n+'.png');reg('loc_'+n,'assets/locations/'+n+'.png')});
+function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.fillStyle='#dc3caa';x.fillRect(0,0,48,48);res(c)};i.src=src})}
+// okvir iz trake slika
+const fr=(key,n)=>({k:key,n:n});
+function drawF(f,i,x,y,o){o=o||{};const im=IM[f.k],fw=im.width/f.n,h=im.height,dw=o.w||fw,dh=o.h||h;i=((i%f.n)+f.n)%f.n;
+ if(o.flip){g.save();g.translate(Math.round(x+dw),Math.round(y));g.scale(-1,1);g.drawImage(im,i*fw,0,fw,h,0,0,dw,dh);g.restore()}else g.drawImage(im,i*fw,0,fw,h,Math.round(x),Math.round(y),dw,dh)}
+const F={};
+function makeFrames(){
+ ['arena','palace','walls','cobble','marble','limestone','tufa','brick','castle','facade'].forEach(t=>F['plat_'+t]=fr('plat_'+t,4));
+ F.crumble=fr('crumble',4);F.blink_on=fr('blink_on',4);F.blink_off=fr('blink_off',4);F.move=fr('move',4);F.win_dark=fr('win_dark',3);F.win_lit=fr('win_lit',3);
+ F.crab=fr('crab',2);F.gull=fr('gull',2);F.pigeon=fr('pigeon',2);F.coin=fr('ui_coin',4);F.flag=fr('ui_flag',3);F.gate=fr('ui_gate',2);F.hero=fr('hero',4);
+ }
+const COLORS={WHITE:'rgb(245,238,218)',GOLD:'rgb(247,198,87)',RED:'rgb(137,55,47)',GREY:'rgb(150,156,168)'};
+const FONT='bold 24px Consolas,Menlo,monospace',SMALL='bold 17px Consolas,Menlo,monospace',TINY='bold 14px Consolas,Menlo,monospace',TITLE='bold 44px Consolas,Menlo,monospace';
+const CF='"Comic Sans MS","Chalkboard SE","Arial Rounded MT Bold",Arial,sans-serif',CUTE='bold 22px '+CF,CUTE_S='bold 17px '+CF,CUTE_L='bold 46px '+CF;
+function txt(s,font,col,x,y,center,shadow){g.font=font;g.textBaseline='top';g.textAlign=center?'center':'left';
+ if(shadow!==false){g.fillStyle=typeof shadow==='string'?shadow:'rgb(10,12,18)';g.fillText(s,x+2,y+2)}g.fillStyle=col;g.fillText(s,x,y)}
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function panel(x,y,w,h,fill,border,radius){rr(x,y,w,h,radius||12);g.fillStyle=fill||'rgba(23,31,39,.88)';g.fill();g.lineWidth=3;g.strokeStyle=border||'rgb(229,190,115)';rr(x+1.5,y+1.5,w-3,h-3,radius||12);g.stroke()}
+function wrap(s,font,maxw){g.font=font;const words=s.split(' '),lines=[];let cur='';for(const w of words){const t=(cur+' '+w).trim();if(g.measureText(t).width<=maxw)cur=t;else{lines.push(cur);cur=w}}if(cur)lines.push(cur);return lines}
+const fmtTime=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BGKEY={pula:'pula_arena',split:'split_palaca',dubrovnik:'dubrovnik_zidine',zagreb:'zagreb_gornji_grad',zadar:'zadar_orgulje',sibenik:'sibenik_katedrala',plitvice:'plitvice_jezera',osijek:'osijek_tvrdja',varazdin:'varazdin_stari_grad',mamutica:'mamutica_travno'};
+// ------------------------------------------------------------ ulaz
+const keys={};let ptr={x:-1,y:-1},held={left:0,right:0,jump:0};const pmap=new Map();
+function cpos(e){const r=cv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]}
+addEventListener('keydown',e=>{if(e.repeat){if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();return}
+ const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(game)game.key(k)});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if((k==='w'||k==='arrowup'||k===' ')&&game&&game.world)game.world.releaseJump()});
+const TB={left:[90,452,58],right:[228,452,58],jump:[872,448,72]};
+function hitTouch(p){for(const k in TB){const b=TB[k];if(Math.hypot(p[0]-b[0],p[1]-b[1])<b[2]+14)return k}
+ if(p[0]>880&&p[1]<66)return'pause';return null}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=cpos(e);ptr={x:p[0],y:p[1]};if(!game)return;
+ if(game.state==='game'){const b=hitTouch(p);if(b==='pause'){game.state='pause';return}if(b){pmap.set(e.pointerId,b);held[b]++;if(b==='jump'&&game.world)game.world.pressJump();try{cv.setPointerCapture(e.pointerId)}catch(_){}return}}
+ game.click(p)});
+cv.addEventListener('pointermove',e=>{const p=cpos(e);ptr={x:p[0],y:p[1]}});
+function rel(e){const b=pmap.get(e.pointerId);if(b){held[b]=Math.max(0,held[b]-1);pmap.delete(e.pointerId);if(b==='jump'&&game&&game.world)game.world.releaseJump()}}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+// ------------------------------------------------------------ igra
+let game=null;
+class Game{
+ constructor(){this.state='menu';this.prog=this.loadProg();this.idx=0;this.world=null;this.meta=null;this.cx=0;this.cy=0;this.banner=0;this.flash=0;this.sel=0;this.finalTime=0;this.totalTime=0;this.decor=[];this.btn={};this.T=0;this.N=LV.length;this.BONUS=999}
+ loadProg(){try{const d=JSON.parse(localStorage.getItem('cropl_prog')||'{}');return{unlocked:+d.unlocked||0,done:d.done||[],best:d.best||{}}}catch(e){return{unlocked:0,done:[],best:{}}}}
+ saveProg(){try{localStorage.setItem('cropl_prog',JSON.stringify(this.prog))}catch(e){}}
+ start(idx){this.idx=idx;const lv=LV[idx];this.world=new World(lv);this.lv=lv;this.facade=lv.theme==='facade';this.cute=lv.theme==='candy';
+  this.theme=lv.theme;this.bird=META.coastal.includes(lv.id)?'gull':'pigeon';this.bgk=BGKEY[lv.id];
+  this.decor=this.facade?this.makeDecor(lv):[];
+  if(this.cute){const r=mulberry(21);this.fh=Array.from({length:14},()=>[r(),r(),Math.floor(r()*3),10+r()*14])}
+  this.snap();this.banner=3.2;this.flash=0;this.state='game';held.left=held.right=held.jump=0;pmap.clear()}
+ makeDecor(lv){const r=mulberry(77),wins=lv.platforms.map(p=>[p.x-40,p.y-100,p.w+80,160]),out=[];
+  for(let gy=0;gy<lv.height;gy+=150)for(let gx=0;gx<lv.width;gx+=200){const x=gx+20+Math.floor(r()*81),y=gy+10+Math.floor(r()*51),w=r()<.5?72:96;
+   if(!wins.some(q=>overlap(x,y,w,48,q[0],q[1],q[2],q[3])))out.push([x,y,w,r()<.3])}return out}
+ camT(){const wd=this.world;let tx=wd.px+PW/2-W/2+wd.facing*70,ty=wd.py+PH/2-H*.58+Math.max(-60,Math.min(140,wd.vy*.10));
+  return[Math.max(0,Math.min(wd.W-W,tx)),Math.max(0,Math.min(wd.H-H,ty))]}
+ snap(){[this.cx,this.cy]=this.camT()}
+ updCam(dt){const[tx,ty]=this.camT(),k=Math.min(1,dt*7);this.cx+=(tx-this.cx)*k;this.cy+=(ty-this.cy)*k}
+ // ---- crtanje svijeta
+ strip(tiles,x,y,w){const n=Math.max(2,Math.ceil(w/24));for(let i=0;i<n;i++){const t=i===0?0:i===n-1?3:1+(i%2),tx=i<n-1?x+i*24:x+w-24;drawF(F[tiles],t,tx,y)}}
+ candy(tiles,x,y,w){y-=2;let xx=x+24;while(xx<x+w-24){drawF(F[tiles],1,xx,y);xx+=24}drawF(F[tiles],0,x,y);drawF(F[tiles],2,x+w-24,y)}
+ windowStrip(tiles,x,y,w){const n=Math.max(2,Math.ceil(w/24));for(let i=0;i<n;i++){const t=i===0?0:i===n-1?2:1,tx=i<n-1?x+i*24:x+w-24;drawF(F[tiles],t,tx,y)}}
+ bg(){const wd=this.world,cx=Math.floor(this.cx),cy=Math.floor(this.cy),t=wd.t;g.imageSmoothingEnabled=true;
+  if(this.cute){g.drawImage(IM.m_world,-cx,-cy);
+   for(const[u,v,f,spd]of this.fh){const sx=((u*1300+Math.sin(t*.8+u*9)*14)%1300+1300)%1300-80,sy=H+40-((t*spd+v*700)%700)*.9;drawF(F.m_float,f,sx,sy)}return}
+  if(!this.facade){const sx=Math.max(1,wd.W-W),sy=Math.max(1,wd.H-H),ox=-Math.floor(cx/sx*240),oy=-Math.floor(cy/sy*135);g.drawImage(IM['bg_'+this.bgk],ox,oy,1200,675);return}
+  const wall=IM.facade_wall;for(let y=-(cy%96);y<H;y+=96)for(let x=-(cx%96);x<W;x+=96)g.drawImage(wall,Math.round(x),Math.round(y));
+  g.imageSmoothingEnabled=false;
+  for(const[x,y,w,lit]of this.decor){const sx=x-cx,sy=y-cy;if(sx>-120&&sx<W&&sy>-60&&sy<H)this.windowStrip(lit?'win_lit':'win_dark',sx,sy,w)}
+  const roof=70;if(cy<roof){const sh=roof-cy;g.imageSmoothingEnabled=true;g.drawImage(IM['bg_'+this.bgk],0,0,W,Math.min(sh,H),0,0,W,Math.min(sh,H));g.fillStyle='rgb(176,176,188)';g.fillRect(0,sh,W,8);g.fillStyle='rgb(116,116,130)';g.fillRect(0,sh+8,W,6)}}
+ drawWorld(){const wd=this.world,cx=Math.floor(this.cx),cy=Math.floor(this.cy),t=wd.t;this.bg();
+  const vx=cx-60,vy=cy-120,vw=W+120,vh=H+240,inView=(x,y)=>x>=vx&&x<vx+vw&&y>=vy&&y<vy+vh;
+  g.imageSmoothingEnabled=!!this.cute?true:false;
+  for(const p of wd.platforms){const px=Math.round(p.x),py=Math.round(p.y);if(!(px<vx+vw&&px+p.w>vx&&py-60<vy+vh&&py+30>vy))continue;const sx=px-cx,sy=py-cy;
+   if(this.cute){if(p.w>1500)continue;
+    if(p.kind==='solid')this.candy('m_solid',sx,sy,p.w);else if(p.kind==='move')this.candy('m_move',sx,sy,p.w);
+    else if(p.kind==='crumble'){if(p.state==='gone')continue;const j=p.state==='shake'?Math.floor(Math.sin(t*90)*2):0;this.candy('m_crumble',sx+j,sy,p.w)}
+    else if(p.kind==='blink'){const on=p.solid&&!(p.warn&&Math.floor(t*14)%2);this.candy(on?'m_blink_on':'m_blink_off',sx,sy,p.w)}continue}
+   if(p.kind==='solid'){if(this.facade){const lit=(Math.floor(p.x0/24)+Math.floor(p.y0/24))%3===0;this.windowStrip(lit?'win_lit':'win_dark',sx,sy-48,p.w)}this.strip('plat_'+this.theme,sx,sy,p.w)}
+   else if(p.kind==='move')this.strip('move',sx,sy,p.w);
+   else if(p.kind==='crumble'){if(p.state==='gone')continue;const j=p.state==='shake'?Math.floor(Math.sin(t*90)*2):0;this.strip('crumble',sx+j,sy,p.w)}
+   else if(p.kind==='blink'){if(this.facade)this.windowStrip(p.solid?'win_lit':'win_dark',sx,sy-48,p.w);
+    if(p.solid&&!(p.warn&&Math.floor(t*14)%2))this.strip('blink_on',sx,sy,p.w);else this.strip('blink_off',sx,sy,p.w)}}
+  if(this.cute){this.cuteActors(inView,cx,cy,t);return}
+  for(const[x,y,w]of wd.spikes){if(x>=vx-100&&x<vx+vw+100&&y>=vy&&y<vy+vh){for(let i=0;i<Math.ceil(w/24);i++)g.drawImage(IM.ui_spike,Math.floor(x)-cx+i*24,Math.floor(y)-cy)}}
+  const frame=Math.floor(t*8);wd.coins.forEach((c,i)=>{if(!c[2]&&inView(c[0],c[1]))drawF(F.coin,frame+i,Math.floor(c[0])-cx-12,Math.floor(c[1])-cy-12+Math.floor(Math.sin(t*3+i)*2))});
+  for(const c of wd.checkpoints)if(inView(c.x,c.y)){const f=!c.on?0:1+Math.floor(t*4)%2;drawF(F.flag,f,Math.floor(c.x)-cx-4,Math.floor(c.y)-cy-48)}
+  const gl=wd.goal;if(inView(gl.x,gl.y))drawF(F.gate,wd.coins_got>=wd.req?1:0,Math.floor(gl.x)-cx-24,Math.floor(gl.y)-cy-72);
+  for(const d of wd.droppers){const[ph,y]=d.state(t);if(!inView(d.x,y))continue;const jx=ph==='shake'?Math.floor(Math.sin(t*70)*2):0;
+   g.fillStyle='rgb(96,96,110)';g.fillRect(Math.floor(d.x)-cx-6,Math.floor(d.y0)-cy+24,32,6);g.drawImage(IM.ui_pot,Math.floor(d.x)-cx+jx,Math.floor(y)-cy)}
+  for(const e of wd.walkers)if(e.alive&&inView(e.x,e.y))drawF(F.crab,Math.floor(t*6)%2,Math.floor(e.x)-cx-5,Math.floor(e.y)-cy-3);
+  for(const e of wd.flyers)if(e.alive&&inView(e.x,e.y))drawF(F[this.bird],Math.floor(t*8)%2,Math.floor(e.x)-cx-6,Math.floor(e.y)-cy-5,{flip:e.dir<0});
+  if(!(wd.inv>0&&Math.floor(wd.inv*14)%2)){const moving=wd.moving&&wd.on_ground,idx=moving?Math.floor(wd.anim)%4:(!wd.on_ground?2:0);
+   drawF(F.hero,idx,Math.floor(wd.px)-cx-8,Math.floor(wd.py)-cy-10,{w:51,h:66,flip:wd.facing<0})}}
+ cuteActors(inView,cx,cy,t){const wd=this.world;const frame=Math.floor(t*6);
+  wd.coins.forEach((c,i)=>{if(!c[2]&&inView(c[0],c[1]))drawF(F.m_heart,frame+i,Math.floor(c[0])-cx-14,Math.floor(c[1])-cy-14+Math.floor(Math.sin(t*3+i)*3))});
+  for(const c of wd.checkpoints)if(inView(c.x,c.y)){const f=!c.on?0:1+Math.floor(t*2.5)%2;drawF(F.m_balloon,f,Math.floor(c.x)-cx-20,Math.floor(c.y)-cy-68)}
+  const gl=wd.goal;if(inView(gl.x,gl.y)){const op=wd.coins_got>=wd.req,bob=op?Math.floor(Math.sin(t*4)*3):0;drawF(F.m_gift,op?1:0,Math.floor(gl.x)-cx-36,Math.floor(gl.y)-cy-84+bob)}
+  for(const e of wd.walkers)if(e.alive&&inView(e.x,e.y))drawF(F.m_lady,Math.floor(t*6)%2,Math.floor(e.x)-cx-4,Math.floor(e.y)-cy-6,{flip:e.dir<0});
+  for(const e of wd.flyers)if(e.alive&&inView(e.x,e.y))drawF(F.m_bee,Math.floor(t*12)%2,Math.floor(e.x)-cx-6,Math.floor(e.y)-cy-15,{flip:e.dir<0});
+  if(!(wd.inv>0&&Math.floor(wd.inv*14)%2)){const idx=!wd.on_ground?5:wd.moving?1+Math.floor(wd.anim)%4:0;drawF(F.m_hero,idx,Math.floor(wd.px)-cx-9,Math.floor(wd.py)-cy-16,{flip:wd.facing<0})}}
+ // ---- HUD
+ hudCute(){const wd=this.world,ink='rgb(150,60,100)',soft='rgb(255,255,255)';panel(14,12,470,62,'rgba(255,238,246,.88)','rgb(255,150,190)');
+  const full=wd.coins_got>=wd.req;txt('SRCA '+wd.coins_got+'/'+wd.req,CUTE_S,full?'rgb(214,60,110)':ink,28,20,false,soft);
+  for(let i=0;i<wd.lives;i++)g.drawImage(IM.m_heart_life,28+i*27,44);
+  txt('BONUS',CUTE_S,ink,190,20,false,soft);
+  const topY=wd.level.goal.y,floorY=wd.H*.98,pct=Math.max(0,Math.min(100,Math.floor(100*(floorY-wd.py)/(floorY-topY))));
+  txt('VISINA '+pct+'%',CUTE_S,ink,190,44,false,soft);txt('VRIJEME '+fmtTime(wd.time),CUTE_S,'rgb(110,90,170)',310,32,false,soft);
+  if(wd.need_coins)txt('SKUPI JOŠ '+(wd.req-wd.coins_got)+' SRCA!',CUTE,'rgb(214,60,110)',W/2,90,true,soft);
+  if(this.banner>0){const a=Math.min(1,this.banner/.6);g.fillStyle='rgba(255,238,246,'+.84*a+')';g.fillRect(0,140,W,100);
+   g.globalAlpha=a;txt('BONUS LEVEL',CUTE,'rgb(214,60,110)',W/2,150,true,soft);txt('MARTINA SLATKA ZEMLJA',CUTE_L,ink,W/2,180,true,soft);g.globalAlpha=1}
+  if(this.flash>0){g.fillStyle='rgba(255,90,140,'+.43*this.flash/.35+')';g.fillRect(0,0,W,H)}}
+ hud(){if(this.cute){this.hudCute();return}const wd=this.world,C=COLORS;panel(14,12,650,62,'rgba(22,30,38,.84)');
+  txt('NOVČIĆI '+wd.coins_got+'/'+wd.req,SMALL,wd.coins_got>=wd.req?C.GOLD:C.WHITE,28,22);
+  g.imageSmoothingEnabled=false;for(let i=0;i<wd.lives;i++)g.drawImage(IM.ui_heart,28+i*25,46);
+  txt('LEVEL '+(this.idx+1)+'/'+this.N,SMALL,C.WHITE,215,22);txt(this.lv.title.split(' - ')[0],TINY,C.GREY,215,48);
+  let row=Math.floor((wd.H-META.botPad-wd.py)/META.rowH)+1;row=Math.max(1,Math.min(wd.level.rows,row));
+  txt((this.facade?'KAT ':'RED ')+row+'/'+wd.level.rows,SMALL,C.WHITE,355,22);txt('VRIJEME '+fmtTime(wd.time),SMALL,'rgb(180,220,255)',480,22);
+  if(wd.need_coins)txt('SKUPI JOŠ '+(wd.req-wd.coins_got)+' NOVČIĆA!',FONT,C.GOLD,W/2,90,true);
+  if(this.banner>0){const a=Math.min(1,this.banner/.6);g.fillStyle='rgba(12,16,24,'+.75*a+')';g.fillRect(0,150,W,90);g.globalAlpha=a;
+   txt('LEVEL '+(this.idx+1),FONT,C.GOLD,W/2,160,true);txt(this.lv.title,FONT,C.WHITE,W/2,194,true);g.globalAlpha=1}
+  if(this.flash>0){g.fillStyle='rgba(200,30,30,'+.43*this.flash/.35+')';g.fillRect(0,0,W,H)}}
+ touchUI(){const sb=g;for(const k in TB){const b=TB[k],on=held[k]>0;g.beginPath();g.arc(b[0],b[1],b[2],0,TAU);g.fillStyle=on?'rgba(255,255,255,.45)':'rgba(255,255,255,.2)';g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.55)';g.stroke();
+   g.fillStyle='rgba(255,255,255,.85)';g.beginPath();
+   if(k==='left'){g.moveTo(b[0]+16,b[1]-24);g.lineTo(b[0]-20,b[1]);g.lineTo(b[0]+16,b[1]+24)}
+   else if(k==='right'){g.moveTo(b[0]-16,b[1]-24);g.lineTo(b[0]+20,b[1]);g.lineTo(b[0]-16,b[1]+24)}
+   else{g.moveTo(b[0],b[1]-28);g.lineTo(b[0]+28,b[1]+14);g.lineTo(b[0]-28,b[1]+14)}g.closePath();g.fill()}
+  g.fillStyle='rgba(255,255,255,.25)';rr(884,14,52,46,10);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(898,26,8,22);g.fillRect(914,26,8,22)}
+ // ---- ekrani
+ button(key,x,y,w,h,label,selected,enabled){if(enabled===undefined)enabled=true;this.btn[key]=[x,y,w,h];
+  const hov=enabled&&ptr.x>=x&&ptr.x<x+w&&ptr.y>=y&&ptr.y<y+h;
+  panel(x,y,w,h,!enabled?'rgb(60,64,76)':(hov||selected)?'rgb(170,70,58)':COLORS.RED,enabled?'rgb(229,190,115)':'rgb(110,112,126)');
+  txt(label,FONT,enabled?COLORS.WHITE:COLORS.GREY,x+w/2,y+11,true)}
+ drawMenu(){g.imageSmoothingEnabled=true;g.drawImage(IM.bg_pula_arena,0,0,W,H);g.fillStyle='rgba(9,17,25,.55)';g.fillRect(0,0,W,H);
+  txt('CROPLATFORMER',TITLE,COLORS.GOLD,W/2,52,true);txt('AVANTURA KROZ HRVATSKU',FONT,COLORS.WHITE,W/2,112,true);this.btn={};
+  const has=this.prog.unlocked>0;this.button('play',330,160,300,48,'IGRAJ');
+  this.button('continue',330,214,300,48,has?'NASTAVI (LEVEL '+(this.prog.unlocked+1)+')':'NASTAVI',false,has);this.button('select',330,268,300,48,'ODABIR LEVELA');
+  txt('Na mobitelu: strelice lijevo/desno i veliki gumb za skok',SMALL,COLORS.WHITE,W/2,420,true);txt('Tipkovnica: A/D kretanje, W skok (drži za viši), R restart, ESC pauza',SMALL,COLORS.GOLD,W/2,452,true);
+  txt('10 levela - svaki traje barem 2 minute čak i kad igraš savršeno',TINY,COLORS.GREY,W/2,500,true)}
+ drawSelect(){g.fillStyle='rgb(22,30,40)';g.fillRect(0,0,W,H);txt('ODABERI LEVEL',FONT,COLORS.GOLD,W/2,22,true);this.btn={};g.imageSmoothingEnabled=true;
+  for(let i=0;i<this.N;i++){const sp=LV[i],col=i%5,row=Math.floor(i/5),x=27+col*186,y=80+row*215,sel=i===this.sel;this.btn['lv'+i]=[x,y,176,200];
+   panel(x,y,176,200,sel?'rgb(40,52,64)':'rgb(28,38,48)',sel?COLORS.GOLD:'rgb(110,100,80)');g.drawImage(IM['bg_'+BGKEY[sp.id]],x+2,y+6,172,97);
+   txt(''+(i+1),FONT,COLORS.GOLD,x+10,y+108);const[city,,name]=sp.title.split(/( - )/);const xo=x+(i>=9?52:38);
+   txt(name?city:sp.title,TINY,COLORS.WHITE,xo,y+108);txt(META.short[i],TINY,COLORS.GREY,xo,y+124);
+   if(this.prog.done.includes(i)){txt('PROĐEN',TINY,'rgb(130,230,140)',x+12,y+140);const b=this.prog.best[sp.id];if(b)txt('najbolje '+fmtTime(b),TINY,COLORS.GREY,x+12,y+160)}
+   else txt('težina '+Math.floor((sp.d||0.5)*100)+'%',TINY,COLORS.GREY,x+12,y+140)}
+  this.btn.back=[20,490,130,38];panel(20,490,130,38,COLORS.RED);txt('NATRAG',SMALL,COLORS.WHITE,85,500,true);
+  txt('dodirni level za igru',SMALL,COLORS.WHITE,W/2+40,502,true)}
+ drawHistoryCute(){g.imageSmoothingEnabled=true;g.drawImage(IM.m_bg,0,0,W,540);g.fillStyle='rgba(255,245,250,.47)';g.fillRect(0,0,W,H);
+  panel(40,22,880,496,'rgba(255,246,250,.93)','rgb(255,150,190)',26);const t=this.T;
+  for(let i=0;i<10;i++){const hx=70+(i*97)%820,hy=500-((t*(14+i*3)+i*90)%470);drawF(F.m_float,i%3,hx,Math.floor(hy))}
+  const ph=IM.m_photo,pw=ph.width,phh=ph.height;g.save();g.translate(66+(pw+24)/2+10,62+(phh+62)/2+10);g.rotate(-3*Math.PI/180);
+  rr(-(pw+24)/2,-(phh+62)/2,pw+24,phh+62,14);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle='rgb(255,170,200)';g.stroke();g.drawImage(ph,-(pw+24)/2+12,-(phh+62)/2+12);g.restore();
+  const ink='rgb(150,60,100)',soft='#fff',cx=650;txt('BRAVO, MARTA!',CUTE_L,'rgb(214,60,110)',cx,56,true,soft);txt('Bonus level je gotov!',CUTE,ink,cx,122,true,soft);
+  let y=178;for(const l of wrap('Popela si se po cijeloj slici sve do vrha glave, skupila srca i otvorila poklon. Ovaj je level napravljen samo za tebe.',CUTE_S,430)){txt(l,CUTE_S,ink,cx,y,true,soft);y+=30}
+  for(let i=0;i<5;i++)drawF(F.m_heart,Math.floor(t*6+i),cx-85+i*36,y+14);
+  txt('Srca: '+this.world.coins_got+'   Vrijeme: '+fmtTime(this.finalTime),CUTE_S,'rgb(110,90,170)',cx,y+62,true,soft);this.btn={};this.button('next',500,440,300,46,'NATRAG U MENI')}
+ drawHistory(){const id=this.lv.id,loc=META.loc[id];g.fillStyle='rgb(25,34,43)';g.fillRect(0,0,W,H);panel(55,20,850,500,'rgb(37,48,57)');
+  txt('LEVEL '+(this.idx+1)+' ZAVRŠEN',TINY,'rgb(130,230,140)',W/2,30,true);txt(this.lv.title,FONT,COLORS.GOLD,W/2,48,true);g.imageSmoothingEnabled=true;g.drawImage(IM['loc_'+BGKEY[id]],(W-480)/2,84,480,252);
+  let y=346;for(const l of wrap(loc.history,SMALL,780).slice(0,4)){txt(l,SMALL,COLORS.WHITE,W/2,y,true);y+=25}
+  txt('Vrijeme: '+fmtTime(this.finalTime),TINY,'rgb(180,220,255)',85,478);this.btn={};this.button('next',300,460,360,46,this.idx+1<this.N?'NASTAVI NA SLJEDEĆI LEVEL':'KRAJ IGRE')}
+ overlay(title,lines,color,buttons){g.fillStyle='rgba(8,10,16,.59)';g.fillRect(0,0,W,H);panel(230,100,500,340);txt(title,TITLE,color||COLORS.GOLD,W/2,118,true);
+  let y=190;for(const[l,c]of lines){txt(l,c===COLORS.WHITE?FONT:SMALL,c,W/2,y,true);y+=34}
+  this.btn={};buttons.forEach((b,i)=>this.button(b[0],300,y+10+i*54,360,46,b[1]))}
+ drawDone(){g.imageSmoothingEnabled=true;g.drawImage(IM.bg_mamutica_travno,0,0,W,H);g.fillStyle='rgba(9,17,25,.67)';g.fillRect(0,0,W,H);
+  txt('SVAKA ČAST!',TITLE,COLORS.GOLD,W/2,150,true);txt('OBIŠAO SI SVIH 10 LOKACIJA!',FONT,COLORS.WHITE,W/2,225,true);
+  txt('Ukupno vrijeme: '+fmtTime(this.totalTime),FONT,'rgb(180,220,255)',W/2,275,true);txt('Dodirni za povratak u meni',SMALL,COLORS.WHITE,W/2,340,true);
+}
+ // ---- tijek
+ newGame(){this.totalTime=0;this.start(0)}
+ won(){const wd=this.world,sp=this.lv;this.finalTime=wd.time;this.totalTime+=wd.time;const best=this.prog.best[sp.id];
+  if(this.idx<this.BONUS){if(!this.prog.done.includes(this.idx))this.prog.done.push(this.idx);this.prog.unlocked=Math.max(this.prog.unlocked,Math.min(this.N-1,this.idx+1))}
+  if(best===undefined||wd.time<best)this.prog.best[sp.id]=Math.round(wd.time*10)/10;this.saveProg();this.state='history'}
+ advance(){if(this.idx>=this.BONUS)this.state='menu';else if(this.idx+1<this.N)this.start(this.idx+1);else this.state='done'}
+ click(p){let k=null;for(const key in this.btn){const b=this.btn[key];if(p[0]>=b[0]&&p[0]<b[0]+b[2]&&p[1]>=b[1]&&p[1]<b[1]+b[3]){k=key;break}}
+  const st=this.state;
+  if(st==='menu'){if(k==='play')this.newGame();else if(k==='continue'&&this.prog.unlocked>0)this.start(this.prog.unlocked);else if(k==='select'){this.sel=this.prog.unlocked;this.state='select'}}
+  else if(st==='select'){if(k==='back')this.state='menu';else if(k&&k.startsWith('lv')){this.totalTime=0;this.start(+k.slice(2))}}
+  else if(st==='history'&&k==='next')this.advance();
+  else if(st==='pause'){if(k==='resume')this.state='game';else if(k==='retry')this.start(this.idx);else if(k==='menu')this.state='menu'}
+  else if(st==='gameover'){if(k==='retry')this.start(this.idx);else if(k==='menu')this.state='menu'}
+  else if(st==='done')this.state='menu'}
+ key(k){const st=this.state;
+  if(st==='menu'){if(k==='enter'||k===' ')this.newGame();else if(k==='c'&&this.prog.unlocked>0)this.start(this.prog.unlocked);else if(k==='l'){this.sel=this.prog.unlocked;this.state='select'}}
+  else if(st==='select'){if(k==='escape')this.state='menu';else if(k==='arrowright'||k==='d')this.sel=(this.sel+1)%this.N;else if(k==='arrowleft'||k==='a')this.sel=(this.sel+this.N-1)%this.N;
+   else if(k==='arrowdown'||k==='s')this.sel=(this.sel+5)%this.N;else if(k==='arrowup'||k==='w')this.sel=(this.sel+this.N-5)%this.N;else if(k==='enter'||k===' '){this.totalTime=0;this.start(this.sel)}}
+  else if(st==='game'){if(k==='escape')this.state='pause';else if(k==='w'||k==='arrowup'||k===' ')this.world.pressJump();else if(k==='r')this.start(this.idx)}
+  else if(st==='pause'){if(k==='escape')this.state='game';else if(k==='m')this.state='menu';else if(k==='r')this.start(this.idx)}
+  else if(st==='history'){if(k==='enter'||k===' ')this.advance();else if(k==='escape')this.state='menu'}
+  else if(st==='gameover'){if(k==='enter'||k===' '||k==='r')this.start(this.idx);else if(k==='escape')this.state='menu'}
+  else if(st==='done'){if(k==='enter'||k===' '||k==='escape')this.state='menu'}}
+ update(dt){this.T+=dt;if(this.state!=='game')return;let move=0;
+  if(keys.a||keys.arrowleft||held.left>0)move-=1;if(keys.d||keys.arrowright||held.right>0)move+=1;
+  const wd=this.world;wd.update(dt,move);
+  for(const ev of wd.events){if(ev==='death')this.flash=.35;else if(ev==='win')this.won();else if(ev==='gameover')this.state='gameover'}wd.events.length=0;
+  this.updCam(dt);this.banner=Math.max(0,this.banner-dt);this.flash=Math.max(0,this.flash-dt)}
+ draw(){const st=this.state;g.imageSmoothingEnabled=true;
+  if(st==='menu')this.drawMenu();else if(st==='select')this.drawSelect();
+  else if(st==='game'||st==='pause'||st==='gameover'){this.drawWorld();g.imageSmoothingEnabled=true;this.hud();
+   if(st==='game')this.touchUI();
+   if(st==='pause')this.overlay('PAUZA',[],COLORS.GOLD,[['resume','NASTAVI'],['retry','PONOVI LEVEL'],['menu','GLAVNI MENI']]);
+   if(st==='gameover')this.overlay('KRAJ IGRE',[['Ostao si bez života.',COLORS.WHITE],['Novčići: '+this.world.coins_got+'/'+this.world.req,COLORS.GOLD]],'rgb(200,70,60)',[['retry','POKUŠAJ PONOVNO'],['menu','MENI']])}
+  else if(st==='history')this.drawHistory();else if(st==='done')this.drawDone()}}
+// ------------------------------------------------------------ start
+function loadingScreen(p){g.fillStyle='#0b1219';g.fillRect(0,0,W,H);txt('Učitavanje... '+Math.floor(p*100)+'%',FONT,COLORS.WHITE,W/2,250,true)}
+(async function init(){
+ loadingScreen(0);
+ try{
+  const[lv,meta]=await Promise.all([fetch('levels.json').then(r=>r.json()),fetch('meta.json').then(r=>r.json())]);LV=lv;META=meta;
+  let done=0;await Promise.all(imgList.map(async([k,p])=>{IM[k]=await loadImg(p);done++;if(done%6===0)loadingScreen(done/imgList.length)}));
+ }catch(e){g.fillStyle='#0b1219';g.fillRect(0,0,W,H);txt('Greška pri učitavanju igre',FONT,'#f88',W/2,250,true);return}
+ makeFrames();game=new Game();
+ let last=performance.now();
+ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;game.update(dt);game.draw();requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+})();
+})();
+</script>
+</body>
+</html>
