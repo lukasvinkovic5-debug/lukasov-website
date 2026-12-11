@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lukasov website</title>
-<meta name="claude:search" content="Lukasov website is a personal games hub with seven free browser games: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
+<meta name="claude:search" content="Lukasov website is a personal games hub with eleven free browser games, including a pastel section with four drawing and catching games for a little girl: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
 <style>
 :root{--bg:#07060d;--ink:#f5f2ff;--mut:#9d96bd;--a:#ff3d81;--b:#7c5cff;--c:#00e5ff;--d:#ffd23a}
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:560px){nav a.hide{display:none}}
 </style>
-<nav><b>Lukas<i>ov</i></b><a href="#igre">Igre</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
+<nav><b>Lukas<i>ov</i></b><a href="#igre">Igre</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
 
 <style>
 .hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 60px}
@@ -51,11 +51,11 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 </style>
 <section class="hero">
-  <div class="pill"><s></s> 7 igara spremno za igranje</div>
+  <div class="pill"><s></s> 11 igara spremno za igranje</div>
   <h1 id="title"></h1>
   <p class="sub"><em id="typed"></em></p>
   <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
-  <div class="stats"><div><b data-n="7">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="stats"><div><b data-n="11">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
   <div class="scroll"></div>
 </section>
 
@@ -107,6 +107,28 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 </main>
 
 <style>
+.marta{position:relative;z-index:2;max-width:1200px;margin:60px auto 0;padding:70px 20px 70px}
+.marta::before{content:"";position:absolute;inset:0 -4vw;border-radius:44px;background:linear-gradient(135deg,rgba(255,122,192,.22),rgba(165,139,255,.18) 50%,rgba(255,210,58,.14));border:1px solid rgba(255,154,208,.3);z-index:-1}
+.mhead{display:grid;grid-template-columns:200px 1fr;gap:34px;align-items:center;margin-bottom:34px}
+.av{width:200px;height:200px;border-radius:50%;background:linear-gradient(135deg,#ff9ad0,#ffd23a);padding:6px;animation:float 4s ease-in-out infinite;box-shadow:0 20px 60px -15px rgba(255,122,192,.7)}
+.av svg{width:100%;height:100%;border-radius:50%;background:#ffe9f4;display:block}
+@keyframes float{50%{transform:translateY(-12px) rotate(3deg)}}
+.marta h2{margin:0 0 8px;font-size:clamp(34px,6vw,64px);letter-spacing:-1.5px;font-weight:900}
+.marta h2 i{font-style:normal;background:linear-gradient(90deg,#ff7ac0,#ffd23a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marta .bio{margin:0;color:#e4d9ff;font-size:18px;line-height:1.65;max-width:640px}
+.sp{position:absolute;pointer-events:none;font-size:22px;animation:tw 3s ease-in-out infinite;z-index:-1}
+@keyframes tw{50%{transform:scale(1.5) rotate(20deg);opacity:.4}}
+@media(max-width:700px){.mhead{grid-template-columns:1fr;text-align:center;justify-items:center}}
+</style>
+<section class="marta" id="marta">
+  <span class="sp" style="left:2%;top:6%">✨</span><span class="sp" style="right:4%;top:10%;animation-delay:.8s">💖</span><span class="sp" style="right:10%;bottom:6%;animation-delay:1.4s">⭐</span><span class="sp" style="left:8%;bottom:8%;animation-delay:2s">🌈</span>
+  <div class="mhead">
+    <div class="av"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#ffe9f4"/><path d="M42 118c-8-60 22-92 58-92s66 32 58 92c-8 40-24 44-58 44s-50-4-58-44z" fill="#c99a5b"/><ellipse cx="100" cy="112" rx="50" ry="54" fill="#ffd9bf"/><path d="M52 98c4-40 28-58 48-58s44 18 48 58c-14-18-30-26-48-26s-34 8-48 26z" fill="#c99a5b"/><path d="M62 74c16 8 30 4 38-8 8 12 24 16 38 8-6-24-22-34-38-34S68 50 62 74z" fill="#c99a5b"/><circle cx="80" cy="112" r="7" fill="#3b2a24"/><circle cx="120" cy="112" r="7" fill="#3b2a24"/><circle cx="82" cy="109" r="2.4" fill="#fff"/><circle cx="122" cy="109" r="2.4" fill="#fff"/><ellipse cx="66" cy="132" rx="9" ry="6" fill="#ff9ab8" opacity=".7"/><ellipse cx="134" cy="132" rx="9" ry="6" fill="#ff9ab8" opacity=".7"/><path d="M80 138q20 22 40 0z" fill="#fff" stroke="#c2185b" stroke-width="4" stroke-linejoin="round"/><path d="M60 178c10-14 26-20 40-20s30 6 40 20v22H60z" fill="#ff7ac0"/></svg></div>
+    <div><h2>Za <i>Martu</i> 💖</h2><p class="bio">Marta je mala umjetnica. Za nju je svaki papir veliko platno, svaka boja najbolji prijatelj, a svaki crtež priča koja tek počinje. Njezin osmijeh osvijetli cijelu sobu, pa su ove igrice napravljene da joj dani budu puni boja, srca i zvjezdica.</p></div>
+  </div>
+  <div class="grid" id="grid2"></div>
+</section>
+<style>
 .about{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:90px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .about .box{padding:30px;border-radius:22px;background:rgba(22,18,42,.7);border:1px solid rgba(255,255,255,.09);opacity:0;transform:translateY(40px);transition:.8s cubic-bezier(.2,.9,.2,1)}
 .about .box.in{opacity:1;transform:none}
@@ -150,6 +172,12 @@ const GAMES=[
 {id:"crogalebi",name:"CroGalebi",icon:"GA",c:["#6ad1e8","#2f6fd0"],cc:"#6ad1e8",desc:"Preživi navalu galebova, rakova i osa. Pucanje je automatsko, biraš nadogradnje.",tags:["Akcija","PC"],cat:"Akcija"},
 {id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
 ];
+const MARTA=[
+{id:"crtaonica",marta:1,name:"Crtaonica",icon:"🎨",c:["#ff7ac0","#ffb347"],cc:"#ff7ac0",desc:"Crtaj prstom ili mišem: duga-kist, zvjezdice, srca i gumica. Spremi svoj crtež kad je gotov.",tags:["Crtanje"]},
+{id:"bojanka",marta:1,name:"Bojanka",icon:"🌸",c:["#a58bff","#ff9ad0"],cc:"#a58bff",desc:"Dodirni crtež i oboji ga: cvijet, mačka, sladoled i kućica čekaju svoje boje.",tags:["Bojanje"]},
+{id:"memory",marta:1,name:"Memory",icon:"🦄",c:["#6fd3ff","#c9a6ff"],cc:"#6fd3ff",desc:"Okreni kartice i nađi parove slatkih životinjica, slatkiša i duge.",tags:["Pamćenje"]},
+{id:"zvjezdice",marta:1,name:"Hvataj zvjezdice",icon:"🌟",c:["#ffd23a","#ff6fa8"],cc:"#ffd23a",desc:"Pomiči košaru i hvataj zvjezdice, srca, cupcakeove i jagode koje padaju s neba.",tags:["Hvatanje"]}
+];
 const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 $("#yr").textContent=new Date().getFullYear();
@@ -160,7 +188,7 @@ function word(txt,cls){const w=document.createElement("span");w.style.display="i
 t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
 
 /* tipkanje */
-const lines=["7 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+const lines=["11 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
 let li=0,ci=0,del=false;const typed=$("#typed");
 function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
  typed.textContent=s.slice(0,ci);
@@ -193,25 +221,25 @@ addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;glow.style.transfor
 glow.style.transform="translate(50vw,30vh)";
 
 /* kartice */
-const grid=$("#grid");const cards=[];
+const grid=$("#grid");const cards=[],mcards=[];
 function artCanvas(cv,c){const x=cv.getContext("2d");let w,h,bl=[];function fit(){w=cv.width=cv.clientWidth||300;h=cv.height=170;bl=[0,1,2,3].map(i=>({x:Math.random()*w,y:Math.random()*h,r:50+Math.random()*50,a:Math.random()*6.28,s:.004+Math.random()*.01,col:i%2?c[0]:c[1]}))}
  fit();new ResizeObserver(fit).observe(cv);
  let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
  function draw(){if(vis){x.fillStyle=c[0];x.fillRect(0,0,w,h);for(const b of bl){b.a+=b.s;const px=b.x+Math.cos(b.a)*60,py=b.y+Math.sin(b.a*1.3)*30;const g=x.createRadialGradient(px,py,0,px,py,b.r);g.addColorStop(0,b.col);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,w,h)}}
   if(!reduce)requestAnimationFrame(draw)}draw()}
-for(const g of GAMES){
+for(const g of [...GAMES,...MARTA]){
  const b=document.createElement("button");b.type="button";b.className="card";b.style.setProperty("--cc",g.cc);b.dataset.cat=g.cat;
  b.innerHTML='<div class="shine"></div><div class="art"><canvas></canvas><b></b></div><div class="body"><h3></h3><p></p><div class="tags"></div></div><div class="play"></div>';
  if(g.isNew){const n=document.createElement("div");n.className="new";n.textContent="NOVO";b.append(n)}
  b.querySelector(".art b").textContent=g.icon;b.querySelector("h3").textContent=g.name;b.querySelector("p").textContent=g.desc;
  const tg=b.querySelector(".tags");for(const x of g.tags){const s=document.createElement("span");s.className="tag";s.textContent=x;tg.append(s)}
- grid.append(b);cards.push(b);artCanvas(b.querySelector("canvas"),g.c);
+ (g.marta?$("#grid2"):grid).append(b);if(g.marta)mcards.push(b);else cards.push(b);artCanvas(b.querySelector("canvas"),g.c);
  b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;b.style.setProperty("--mx",px*100+"%");b.style.setProperty("--my",py*100+"%");if(e.pointerType==="mouse"&&b.classList.contains("in")){b.classList.add("tilt");b.style.transform="rotateY("+(px-.5)*10+"deg) rotateX("+(.5-py)*10+"deg) translateY(-6px)"}});
  b.addEventListener("pointerleave",()=>{b.classList.remove("tilt");b.style.transform=""});
  b.addEventListener("click",e=>openGame(g,e.clientX,e.clientY));
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;setTimeout(()=>el.classList.add("in"),(el._d||0));io.unobserve(el)}}),{threshold:.12});
-cards.forEach((c,i)=>{c._d=(i%3)*120;io.observe(c)});
+cards.forEach((c,i)=>{c._d=(i%3)*120;io.observe(c)});mcards.forEach((c,i)=>{c._d=(i%4)*120;io.observe(c)});
 document.querySelectorAll(".about .box").forEach((b,i)=>{b._d=i*140;io.observe(b)});
 
 /* filteri */
@@ -232,6 +260,6 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&player.classList.contains("o
 $("#fs").onclick=()=>{try{const p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g,e&&e.clientX,e&&e.clientY)}
 $("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
-function route(){const g=GAMES.find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
+function route(){const g=[...GAMES,...MARTA].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
 addEventListener("hashchange",route);route();
 </script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hvataj zvjezdice</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1347;touch-action:none;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas>
+<script>
+const cv=document.getElementById("c"),x=cv.getContext("2d");let W,H,r;
+function fit(){r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0)}
+addEventListener("resize",fit);fit();
+const ITEMS=["⭐","💖","🧁","🌈","🍓","🦄","🍭"];
+let st="menu",score=0,time=45,items=[],px=W/2,spawn=0,best=0,pop=[],stars=[];
+try{best=+localStorage.getItem("mz_best")||0}catch(e){}
+for(let i=0;i<60;i++)stars.push({x:Math.random(),y:Math.random(),s:Math.random()*2+.5,t:Math.random()*6});
+function bw(){return Math.min(150,W*.28)}
+function begin(){st="play";score=0;time=45;items=[];pop=[];spawn=0}
+function pt(e){px=e.clientX}
+addEventListener("pointermove",pt);
+addEventListener("pointerdown",e=>{px=e.clientX;if(st!=="play")begin()});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1a73");g.addColorStop(1,"#c0509c");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const s of stars){s.t+=dt*2;x.fillStyle="rgba(255,255,255,"+(.4+.5*Math.sin(s.t))+")";x.fillRect(s.x*W,s.y*H*.8,s.s,s.s)}
+ x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";
+ if(st==="play"){time-=dt;spawn-=dt;if(spawn<=0){spawn=.55-Math.min(.3,score/400);items.push({x:30+Math.random()*(W-60),y:-30,v:120+Math.random()*120+score*1.5,e:ITEMS[Math.floor(Math.random()*ITEMS.length)],a:Math.random()*6})}
+  const bwid=bw(),by=H-60;
+  for(const it of items){it.y+=it.v*dt;it.a+=dt*3;
+   if(!it.d&&it.y>by-30&&it.y<by+30&&Math.abs(it.x-px)<bwid/2+16){it.d=1;score++;pop.push({x:it.x,y:by-20,t:0})}}
+  items=items.filter(i=>!i.d&&i.y<H+40);
+  for(const it of items){x.save();x.translate(it.x,it.y);x.rotate(Math.sin(it.a)*.3);x.font="44px serif";x.fillText(it.e,0,0);x.restore()}
+  for(const p of pop){p.t+=dt;x.globalAlpha=Math.max(0,1-p.t*2);x.font="bold 28px system-ui";x.fillStyle="#fff";x.fillText("+1",p.x,p.y-p.t*80)}x.globalAlpha=1;pop=pop.filter(p=>p.t<.5);
+  x.font="64px serif";x.fillText("🧺",Math.max(bwid/2,Math.min(W-bwid/2,px)),by);
+  x.fillStyle="#fff";x.font="bold 26px system-ui";x.textAlign="left";x.fillText("⭐ "+score,16,30);x.textAlign="right";x.fillText("⏰ "+Math.max(0,Math.ceil(time)),W-16,30);
+  if(time<=0){st="over";if(score>best){best=score;try{localStorage.setItem("mz_best",best)}catch(e){}}}}
+ else{x.fillStyle="#fff";x.textAlign="center";x.font="bold "+Math.min(54,W/10)+"px system-ui";
+  x.fillText(st==="menu"?"Hvataj zvjezdice! 🌟":"Bravo, Marta! 🎉",W/2,H*.3);
+  x.font="bold "+Math.min(30,W/16)+"px system-ui";
+  if(st==="over")x.fillText("Uhvatila si "+score+"!   Rekord: "+best,W/2,H*.42);
+  else x.fillText("Pomiči košaru prstom ili mišem",W/2,H*.42);
+  x.font="80px serif";x.fillText("🧺",W/2,H*.58+Math.sin(now/300)*10);
+  x.fillStyle="#ffd91f";x.font="bold "+Math.min(34,W/14)+"px system-ui";x.fillText("Dodirni za igru",W/2,H*.75)}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

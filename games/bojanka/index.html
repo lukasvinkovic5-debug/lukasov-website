@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Martina bojanka</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:linear-gradient(160deg,#fff0f8,#e8f0ff);font-family:system-ui,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#top{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px}
+button{font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:7px 14px;background:#fff;color:#c2185b;box-shadow:0 3px 0 #f2a3c8;cursor:pointer}
+button.on{background:#ff4fa3;color:#fff}
+#stage{flex:1;min-height:0;display:grid;place-items:center;padding:6px}
+svg{max-width:100%;max-height:100%;width:auto;height:100%;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(194,24,91,.2)}
+svg .z{cursor:pointer;stroke:#333;stroke-width:4;stroke-linejoin:round;transition:fill .2s}
+svg .n{pointer-events:none;fill:none;stroke:#333;stroke-width:4;stroke-linecap:round}
+#pal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:#ffe3f1;border-top:3px solid #ffb6d9}
+.sw{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+.sw.on{transform:scale(1.25);box-shadow:0 0 0 3px #ff4fa3}
+</style></head><body>
+<div id="top"></div><div id="stage"></div><div id="pal"></div>
+<script>
+const W="#ffffff";
+const PICS={
+"🌸 Cvijet":`<svg viewBox="0 0 400 400"><rect class="z" x="0" y="0" width="400" height="400" fill="#fff" stroke="none"/><rect class="z" x="0" y="320" width="400" height="80" fill="#fff"/><rect class="z" x="190" y="200" width="20" height="130" fill="#fff"/><ellipse class="z" cx="150" cy="270" rx="40" ry="18" fill="#fff" transform="rotate(-25 150 270)"/><ellipse class="z" cx="255" cy="250" rx="40" ry="18" fill="#fff" transform="rotate(25 255 250)"/><g>${[0,1,2,3,4,5,6,7].map(i=>`<ellipse class="z" cx="200" cy="105" rx="26" ry="50" fill="#fff" transform="rotate(${i*45} 200 160)"/>`).join("")}</g><circle class="z" cx="200" cy="160" r="38" fill="#fff"/><circle class="z" cx="60" cy="60" r="32" fill="#fff"/><path class="z" d="M300 80 q20-30 50 0 q30 0 20 30 h-80 q-15-20 10-30z" fill="#fff"/></svg>`,
+"🐱 Mačka":`<svg viewBox="0 0 400 400"><rect class="z" x="0" y="0" width="400" height="400" fill="#fff" stroke="none"/><path class="z" d="M90 150 L90 40 L170 100 Z" fill="#fff"/><path class="z" d="M310 150 L310 40 L230 100 Z" fill="#fff"/><ellipse class="z" cx="200" cy="230" rx="130" ry="120" fill="#fff"/><path class="z" d="M112 90 L112 70 L140 92 Z" fill="#fff"/><path class="z" d="M288 90 L288 70 L260 92 Z" fill="#fff"/><ellipse class="z" cx="150" cy="200" rx="26" ry="32" fill="#fff"/><ellipse class="z" cx="250" cy="200" rx="26" ry="32" fill="#fff"/><circle class="z" cx="150" cy="205" r="12" fill="#fff"/><circle class="z" cx="250" cy="205" r="12" fill="#fff"/><path class="z" d="M185 250 h30 l-15 20z" fill="#fff"/><ellipse class="z" cx="120" cy="260" rx="22" ry="14" fill="#fff"/><ellipse class="z" cx="280" cy="260" rx="22" ry="14" fill="#fff"/><path class="n" d="M200 270 q-20 25-45 15 M200 270 q20 25 45 15 M60 240 l55 8 M60 270 l55-6 M340 240 l-55 8 M340 270 l-55-6"/></svg>`,
+"🍦 Sladoled":`<svg viewBox="0 0 400 400"><rect class="z" x="0" y="0" width="400" height="400" fill="#fff" stroke="none"/><path class="z" d="M120 210 L200 380 L280 210 Z" fill="#fff"/><path class="z" d="M150 262 L250 262 L238 238 L162 238 Z" fill="#fff"/><circle class="z" cx="200" cy="175" r="75" fill="#fff"/><circle class="z" cx="200" cy="100" r="58" fill="#fff"/><circle class="z" cx="200" cy="48" r="18" fill="#fff"/><circle class="z" cx="165" cy="95" r="9" fill="#fff"/><circle class="z" cx="225" cy="112" r="9" fill="#fff"/><circle class="z" cx="175" cy="170" r="9" fill="#fff"/><circle class="z" cx="230" cy="185" r="9" fill="#fff"/><circle class="z" cx="60" cy="60" r="30" fill="#fff"/><circle class="z" cx="340" cy="320" r="30" fill="#fff"/></svg>`,
+"🏠 Kućica":`<svg viewBox="0 0 400 400"><rect class="z" x="0" y="0" width="400" height="400" fill="#fff" stroke="none"/><rect class="z" x="0" y="320" width="400" height="80" fill="#fff"/><rect class="z" x="90" y="190" width="220" height="140" fill="#fff"/><path class="z" d="M70 195 L200 85 L330 195 Z" fill="#fff"/><rect class="z" x="170" y="250" width="60" height="80" fill="#fff"/><rect class="z" x="110" y="220" width="45" height="45" fill="#fff"/><rect class="z" x="245" y="220" width="45" height="45" fill="#fff"/><rect class="z" x="260" y="100" width="30" height="55" fill="#fff"/><circle class="z" cx="60" cy="60" r="30" fill="#fff"/><path class="z" d="M300 40 q20-25 45 0 q25 0 15 25 h-70 q-12-18 10-25z" fill="#fff"/></svg>`};
+const COLS=["#ff4fa3","#ff3b3b","#ff9a1f","#ffd91f","#4cd964","#1fc8ff","#6a5cff","#a05a2c","#8d8d8d","#ffffff"];
+let col=COLS[0],cur=Object.keys(PICS)[0];const tb=document.getElementById("top"),stage=document.getElementById("stage"),pal=document.getElementById("pal");
+function show(n){cur=n;stage.innerHTML=PICS[n];stage.querySelectorAll(".z").forEach((z,i)=>{if(i===0&&z.getAttribute("stroke")==="none")z.setAttribute("fill","#ffffff");z.addEventListener("pointerdown",e=>{e.preventDefault();z.setAttribute("fill",col)})});tb.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.n===n))}
+Object.keys(PICS).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.dataset.n=n;b.onclick=()=>show(n);tb.append(b)});
+const rs=document.createElement("button");rs.textContent="🗑️ Očisti";rs.onclick=()=>show(cur);tb.append(rs);
+COLS.forEach(c=>{const d=document.createElement("div");d.className="sw"+(c===col?" on":"");d.style.background=c;d.onclick=()=>{col=c;pal.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on",s===d))};pal.append(d)});
+show(cur);
+</script></body></html>

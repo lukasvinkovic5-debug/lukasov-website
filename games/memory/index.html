@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Martin memory</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:linear-gradient(160deg,#ffe3f1,#e3e9ff);font-family:system-ui,Arial,sans-serif;color:#c2185b;overflow:hidden}
+h1{margin:0;text-align:center;font-size:clamp(24px,5vw,40px);padding:14px 10px 4px}
+#info{text-align:center;font-weight:700;font-size:clamp(16px,3vw,22px);height:28px}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,16px);max-width:min(92vw,86vh*0.78,560px);margin:10px auto;padding:0 4px}
+.c{aspect-ratio:1;perspective:600px;cursor:pointer;border:0;background:none;padding:0}
+.c i{position:relative;display:block;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.c.f i{transform:rotateY(180deg)}
+.c b,.c u{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none}
+.c b{background:linear-gradient(135deg,#ff7ac0,#ffb347);font-size:clamp(26px,7vw,50px);color:#fff;box-shadow:0 5px 0 #d65a9d}
+.c u{background:#fff;transform:rotateY(180deg);font-size:clamp(34px,9vw,70px);box-shadow:0 5px 0 #c9c9f0}
+.c.m u{background:#d8ffd8;animation:pop .5s}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.15)}}
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,230,245,.92);text-align:center;z-index:10}
+#win.on{display:grid}
+#win div{font-size:clamp(32px,8vw,64px);font-weight:900}
+button.n{margin-top:18px;font:inherit;font-size:24px;font-weight:800;border:0;border-radius:16px;padding:12px 28px;background:#ff4fa3;color:#fff;box-shadow:0 5px 0 #c2185b;cursor:pointer}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:11}
+</style></head><body>
+<h1>🧠 Memory</h1><div id="info"></div><div id="g"></div>
+<div id="win"><div>Bravo, Marta! 🎉<br><span id="mv" style="font-size:.5em"></span><br><button class="n" id="again">Igraj opet</button></div></div>
+<canvas id="cf"></canvas>
+<script>
+const E=["🐱","🐶","🦄","🌈","🍓","🦋","🐰","🍭"];let first=null,lock=false,moves=0,pairs=0;
+const g=document.getElementById("g"),info=document.getElementById("info");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){g.innerHTML="";first=null;lock=false;moves=0;pairs=0;document.getElementById("win").classList.remove("on");upd();
+ shuffle([...E,...E]).forEach(e=>{const b=document.createElement("button");b.className="c";b.dataset.e=e;b.innerHTML="<i><b>?</b><u>"+e+"</u></i>";b.onclick=()=>flip(b);g.append(b)})}
+function upd(){info.textContent="Potezi: "+moves+"   Parovi: "+pairs+"/"+E.length}
+function flip(b){if(lock||b.classList.contains("f"))return;b.classList.add("f");
+ if(!first){first=b;return}
+ moves++;const a=first;first=null;
+ if(a.dataset.e===b.dataset.e){a.classList.add("m");b.classList.add("m");pairs++;upd();if(pairs===E.length)setTimeout(win,600)}
+ else{lock=true;upd();setTimeout(()=>{a.classList.remove("f");b.classList.remove("f");lock=false},900)}}
+function win(){document.getElementById("mv").textContent="Potezi: "+moves;document.getElementById("win").classList.add("on");confetti()}
+document.getElementById("again").onclick=start;
+function confetti(){const c=document.getElementById("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=[];for(let i=0;i<120;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,s:6+Math.random()*8,h:Math.random()*360,r:Math.random()*6});let t=0;
+ (function f(){x.clearRect(0,0,c.width,c.height);for(const p of P){p.y+=p.v;p.r+=.1;x.fillStyle="hsl("+p.h+",90%,60%)";x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+start();
+</script></body></html>

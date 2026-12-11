@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Martina crtaonica</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff6fb;font-family:system-ui,Arial,sans-serif;touch-action:none}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px;background:#ffe3f1;border-bottom:3px solid #ffb6d9;z-index:5}
+.sw{width:38px;height:38px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;transition:transform .15s}
+.sw.on{transform:scale(1.25);box-shadow:0 0 0 3px #ff4fa3}
+.rb{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
+button{font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:7px 13px;background:#fff;color:#c2185b;box-shadow:0 3px 0 #f2a3c8;cursor:pointer}
+button.on{background:#ff4fa3;color:#fff}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #f2a3c8}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bar"></div>
+<script>
+const cv=document.getElementById("c"),x=cv.getContext("2d"),bar=document.getElementById("bar");
+let col="#ff4fa3",size=10,mode="pen",hue=0,hist=[],drawing=false,lx=0,ly=0,topH=70;
+const COLS=["#ff4fa3","#ff3b3b","#ff9a1f","#ffd91f","#4cd964","#1fc8ff","#6a5cff","#a05a2c","#222222"];
+function fit(){const img=hist.length?x.getImageData(0,0,cv.width,cv.height):null;const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;x.setTransform(r,0,0,r,0,0);x.fillStyle="#fff";x.fillRect(0,0,innerWidth,innerHeight);if(img)x.putImageData(img,0,0);topH=bar.offsetHeight}
+addEventListener("resize",fit);
+function snap(){try{hist.push(x.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift()}catch(e){}}
+function sw(c,rb){const d=document.createElement("div");d.className="sw"+(rb?" rb":"");if(!rb)d.style.background=c;d.onclick=()=>{col=c;mode=rb?"rainbow":"pen";sync()};d.dataset.c=rb?"rb":c;bar.append(d)}
+COLS.forEach(c=>sw(c));sw("rb",true);
+function btn(t,f,id){const b=document.createElement("button");b.textContent=t;b.onclick=f;if(id)b.id=id;bar.append(b);return b}
+btn("🖌️ Tanko",()=>{size=6;sync()},"s1");btn("🖍️ Debelo",()=>{size=16;sync()},"s2");btn("🌈 Ogromno",()=>{size=34;sync()},"s3");
+btn("🧽 Gumica",()=>{mode="erase";sync()},"er");
+btn("⭐ Zvijezde",()=>{mode="star";sync()},"st");btn("💖 Srca",()=>{mode="heart";sync()},"ht");
+btn("↩️",()=>{if(hist.length){x.putImageData(hist.pop(),0,0)}});
+btn("🗑️",()=>{snap();x.fillStyle="#fff";x.fillRect(0,0,innerWidth,innerHeight)});
+btn("💾",()=>{try{const a=document.createElement("a");a.download="martin-crtez.png";a.href=cv.toDataURL("image/png");a.click()}catch(e){}});
+function sync(){document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on",(mode!=="erase"&&mode!=="star"&&mode!=="heart"&&((mode==="rainbow"&&s.dataset.c==="rb")||(mode==="pen"&&s.dataset.c===col)))));
+ [["s1",6],["s2",16],["s3",34]].forEach(([i,v])=>document.getElementById(i).classList.toggle("on",size===v));
+ document.getElementById("er").classList.toggle("on",mode==="erase");document.getElementById("st").classList.toggle("on",mode==="star");document.getElementById("ht").classList.toggle("on",mode==="heart")}
+function star(px,py,r,c){x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}x.closePath();x.fill()}
+function heart(px,py,r,c){x.fillStyle=c;x.beginPath();x.moveTo(px,py+r*.9);x.bezierCurveTo(px-r*1.6,py-r*.2,px-r*.6,py-r*1.2,px,py-r*.4);x.bezierCurveTo(px+r*.6,py-r*1.2,px+r*1.6,py-r*.2,px,py+r*.9);x.fill()}
+function clr(){if(mode==="rainbow"){hue=(hue+6)%360;return "hsl("+hue+",95%,55%)"}return col}
+function down(e){if(e.clientY<topH)return;e.preventDefault();snap();drawing=true;lx=e.clientX;ly=e.clientY;
+ if(mode==="star")star(lx,ly,size*2.2+14,clr());else if(mode==="heart")heart(lx,ly,size*1.6+12,clr());else dot(lx,ly)}
+function dot(px,py){x.fillStyle=mode==="erase"?"#fff":clr();x.beginPath();x.arc(px,py,(mode==="erase"?size*1.6:size)/2,0,6.283);x.fill()}
+function move(e){if(!drawing)return;e.preventDefault();const px=e.clientX,py=e.clientY;
+ if(mode==="star"||mode==="heart"){if(Math.hypot(px-lx,py-ly)>size*2.5+30){(mode==="star"?star:heart)(px,py,(mode==="star"?size*2.2:size*1.6)+12,clr());lx=px;ly=py}return}
+ x.strokeStyle=mode==="erase"?"#fff":clr();x.lineWidth=mode==="erase"?size*1.6:size;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}
+function up(){drawing=false}
+cv.addEventListener("pointerdown",down);addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+fit();sync();
+</script></body></html>
