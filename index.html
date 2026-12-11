@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lukasov website</title>
-<meta name="claude:search" content="Lukasov website is a personal games hub with eleven free browser games, including a pastel section with four drawing and catching games for a little girl: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
+<meta name="claude:search" content="Lukasov website is a personal games hub with twelve free browser games, including a pastel section with four drawing and catching games for a little girl: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
 <style>
 :root{--bg:#07060d;--ink:#f5f2ff;--mut:#9d96bd;--a:#ff3d81;--b:#7c5cff;--c:#00e5ff;--d:#ffd23a}
 *{box-sizing:border-box}
@@ -10,6 +10,38 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-u
 ::selection{background:var(--a);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 30%,#2a1850,#07060d);transition:opacity .6s,visibility .6s}
+#gate.off{opacity:0;visibility:hidden}
+.gbox{width:min(460px,100%);text-align:center;padding:36px 28px;border-radius:28px;background:rgba(22,18,42,.8);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);animation:up .8s both}
+.gbox .t{font-size:64px;animation:float 3s ease-in-out infinite;display:inline-block}
+.gbox h2{margin:8px 0 6px;font-size:30px;letter-spacing:-.5px}
+.gbox p{margin:0 0 20px;color:var(--mut);line-height:1.5}
+.gbox input{width:100%;font:inherit;font-size:20px;text-align:center;color:#fff;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:14px;outline:none;transition:border-color .2s}
+.gbox input:focus{border-color:var(--a)}
+.gbox .btn{width:100%;margin-top:14px}
+#gerr{height:20px;margin-top:8px;font-size:14px;color:#ff8aa8}
+.tree{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:90px 20px 20px}
+.tree h2{font-size:clamp(34px,6vw,64px);margin:0 0 8px;letter-spacing:-1.5px;font-weight:900}
+.tree h2 i{font-style:normal;background:linear-gradient(90deg,#3dff9a,#ffd23a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#tsvg{width:100%;height:auto;display:block;margin-top:10px;overflow:visible}
+#tsvg .lf{transition:transform 1.1s cubic-bezier(.2,.9,.2,1);cursor:pointer}
+#tsvg .lf g{transform-box:fill-box;transform-origin:center;animation:sway 4s ease-in-out infinite}
+#tsvg .lf.new g{animation:grow 1.2s cubic-bezier(.3,1.5,.5,1) both,sway 4s 1.2s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(8deg)}}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+#tsvg text{fill:#eafff2;font-size:13px;font-weight:700;pointer-events:none;paint-order:stroke;stroke:#07060d;stroke-width:3px;text-anchor:middle}
+#ttip{position:fixed;z-index:60;pointer-events:none;background:#fff;color:#111;font-weight:700;padding:8px 12px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .15s;transform:translate(-50%,-130%);white-space:nowrap}
+#tcount{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:99px;background:rgba(61,255,154,.12);border:1px solid rgba(61,255,154,.3);color:#b6ffd6;font-weight:700;margin-bottom:6px}
+#tnote{font-size:13px;color:var(--mut);margin:8px 0 0}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-height:160px;overflow:auto;padding:4px}
+.chip{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.07);font-size:14px}
+.chip.me{background:linear-gradient(135deg,var(--a),var(--b));font-weight:700}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:120;background:#fff;color:#111;font-weight:700;padding:14px 22px;border-radius:14px;transition:transform .5s cubic-bezier(.3,1.4,.5,1);max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+</style>
+<div id="gate"><div class="gbox"><span class="t">🌳</span><h2>Dobrodošao!</h2><p>Upiši svoje ime i postani list na obiteljskom stablu. Što nas je više, stablo je veće.</p><input id="gname" maxlength="24" placeholder="Tvoje ime" autocomplete="off"><div id="gerr"></div><button class="btn" id="gbtn">Uđi na stranicu</button></div></div>
+<div id="toast"></div><div id="ttip"></div>
 <canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0"></canvas>
 <div id="glow" style="position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.28),transparent 65%);pointer-events:none;z-index:1;transition:opacity .3s"></div>
 
@@ -22,7 +54,7 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:560px){nav a.hide{display:none}}
 </style>
-<nav><b>Lukas<i>ov</i></b><a href="#igre">Igre</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
+<nav><b>Lukas<i>ov</i></b><a href="#igre">Igre</a><a href="#stablo" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
 
 <style>
 .hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 60px}
@@ -51,11 +83,11 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 </style>
 <section class="hero">
-  <div class="pill"><s></s> 11 igara spremno za igranje</div>
+  <div class="pill"><s></s> 12 igara spremno za igranje</div>
   <h1 id="title"></h1>
   <p class="sub"><em id="typed"></em></p>
   <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
-  <div class="stats"><div><b data-n="11">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="stats"><div><b data-n="12">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
   <div class="scroll"></div>
 </section>
 
@@ -128,6 +160,13 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
   </div>
   <div class="grid" id="grid2"></div>
 </section>
+<section class="tree" id="stablo">
+  <h2>Obiteljsko <i>stablo</i> 🌳</h2>
+  <div id="tcount">🍃 <span id="tn">0</span> imena</div>
+  <p class="lead" style="margin-bottom:0">Svatko tko uđe na stranicu postaje list. Dodirni list da vidiš tko je upisao ime.</p>
+  <svg id="tsvg" viewBox="0 0 800 760" role="img" aria-label="Stablo s imenima"></svg>
+  <div id="chips"></div><p id="tnote"></p>
+</section>
 <style>
 .about{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:90px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .about .box{padding:30px;border-radius:22px;background:rgba(22,18,42,.7);border:1px solid rgba(255,255,255,.09);opacity:0;transform:translateY(40px);transition:.8s cubic-bezier(.2,.9,.2,1)}
@@ -162,11 +201,13 @@ footer{position:relative;z-index:2;text-align:center;color:var(--mut);padding:60
 </style>
 <div id="player"><div id="bar"><button id="back">← Natrag</button><b id="ptitle"></b><button class="alt" id="fs">Cijeli zaslon</button></div><iframe id="frame" title="Igra" allow="fullscreen; autoplay"></iframe><div id="load"><i></i></div></div>
 
+<script src="tree-config.js"></script>
 <script>
 const GAMES=[
 {id:"crogta",name:"CroGTA",icon:"GTA",c:["#ff3d81","#ffd23a"],cc:"#ff3d81",desc:"2D otvoreni svijet odozgo: auta, policija, misije, tutorial i tajni cheatovi. Bez krvi, s kontrolama za mobitel.",tags:["Akcija","PC","Mobitel"],cat:"Akcija",isNew:true},
 {id:"crocraft",name:"CroCraft",icon:"CC",c:["#3fd16f","#2a7bd6"],cc:"#3fd16f",desc:"Voxel svijet u kojem kopaš, gradiš i preživljavaš. Kreativni mod, inventar i komande.",tags:["Sandbox","PC"],cat:"Sandbox"},
-{id:"neonpakao",name:"NEON PAKAO",icon:"NP",c:["#00e5ff","#b100ff"],cc:"#00e5ff",desc:"Neon pucačina iz prvog lica. WASD i miš, klikni da zaključaš miš.",tags:["Akcija","PC"],cat:"Akcija"},
+{id:"crodrift",name:"CroDrift",icon:"DR",c:["#ff7a2f","#7a1fff"],cc:"#ff7a2f",desc:"Driftanje po hrvatskim planinama: Velebit, Biokovo, Medvednica i Požeška gora. Zanosi za bodove i hvataj kontrolne točke.",tags:["Vožnja","PC","Mobitel"],cat:"Vožnja",isNew:true},
+{id:"crogorje",name:"CroGorje",icon:"GO",c:["#2dd4bf","#3b82f6"],cc:"#2dd4bf",desc:"Lagana vožnja do vrha iste četiri planine. Bez zanosa i žurbe, samo juriš za najboljim vremenom.",tags:["Vožnja","PC","Mobitel"],cat:"Vožnja",isNew:true},
 {id:"crolegende",name:"CroLegende 3D",icon:"3D",c:["#ff9a3c","#d62a4b"],cc:"#ff9a3c",desc:"Akcijska igra preživljavanja: napadaš automatski, uz dash i specijalni napad.",tags:["Akcija","PC"],cat:"Akcija"},
 {id:"croplatformer",name:"CroPlatformer",icon:"PL",c:["#4aa8ff","#7d5cff"],cc:"#4aa8ff",desc:"Platformer kroz hrvatske gradove: Pula, Split, Dubrovnik, Zagreb i još.",tags:["Platformer","PC"],cat:"Platformer"},
 {id:"crogalebi",name:"CroGalebi",icon:"GA",c:["#6ad1e8","#2f6fd0"],cc:"#6ad1e8",desc:"Preživi navalu galebova, rakova i osa. Pucanje je automatsko, biraš nadogradnje.",tags:["Akcija","PC"],cat:"Akcija"},
@@ -188,7 +229,7 @@ function word(txt,cls){const w=document.createElement("span");w.style.display="i
 t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
 
 /* tipkanje */
-const lines=["11 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+const lines=["12 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
 let li=0,ci=0,del=false;const typed=$("#typed");
 function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
  typed.textContent=s.slice(0,ci);
@@ -202,8 +243,8 @@ setTimeout(type,1000);
 document.querySelectorAll(".stats b").forEach(b=>{const n=+b.dataset.n,tx=b.dataset.t;let k=0;const iv=setInterval(()=>{k++;b.textContent=Math.min(k,n);if(k>=n){clearInterval(iv);if(tx)b.textContent=tx}},90);if(n===0)b.textContent=tx;});
 
 /* marquee */
-const tr=$("#track");const names=GAMES.map(g=>g.name.toUpperCase());
-for(let r=0;r<2;r++)for(const n of [...names,...names]){const s=document.createElement("span");s.textContent=n+" ✦";tr.append(s)}
+const tr=$("#track");const gnames=GAMES.map(g=>g.name.toUpperCase());
+for(let r=0;r<2;r++)for(const n of [...gnames,...gnames]){const s=document.createElement("span");s.textContent=n+" ✦";tr.append(s)}
 
 /* pozadina: čestice koje prate miš */
 const cv=$("#bg"),cx=cv.getContext("2d");let W,H,P=[],mx=-999,my=-999;
@@ -262,4 +303,64 @@ function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g
 $("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
 function route(){const g=[...GAMES,...MARTA].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
 addEventListener("hashchange",route);route();
+/* ===== OBITELJSKO STABLO ===== */
+const DB=(window.TREE_DB||"").replace(/\/$/,"");
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+let myName=ls("lk_name")||"",names=[];
+function clean(n){return (n||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,24)}
+async function loadNames(){
+  if(DB){try{const r=await fetch(DB+"/names.json");const o=await r.json();names=o?Object.entries(o).map(([k,v])=>({id:k,n:clean(v&&v.n),t:(v&&v.t)||0})).filter(x=>x.n):[];names.sort((a,b)=>a.t-b.t);return}catch(e){}}
+  try{names=JSON.parse(ls("lk_names")||"[]")}catch(e){names=[]}
+}
+async function addName(n){
+  const rec={n,t:Date.now()};
+  if(DB){try{const r=await fetch(DB+"/names.json",{method:"POST",body:JSON.stringify(rec)});const o=await r.json();names.push({id:o.name,...rec});return true}catch(e){}}
+  const id="l"+rec.t;names.push({id,...rec});ls("lk_names",JSON.stringify(names));return false;
+}
+const SVGNS="http://www.w3.org/2000/svg",tsvg=$("#tsvg"),leafMap=new Map(),ttip=$("#ttip");
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+const trunk=document.createElementNS(SVGNS,"path");trunk.setAttribute("fill","#6b4a2b");
+const gnd=document.createElementNS(SVGNS,"ellipse");gnd.setAttribute("cx",400);gnd.setAttribute("cy",706);gnd.setAttribute("rx",260);gnd.setAttribute("ry",16);gnd.setAttribute("fill","#1d3a2a");
+const crown=document.createElementNS(SVGNS,"ellipse");crown.setAttribute("fill","rgba(61,255,154,.07)");
+tsvg.append(gnd,crown,trunk);
+function renderTree(){
+  const n=names.length;$("#tn").textContent=n;
+  const R=Math.min(300,60+18*Math.sqrt(n)),trunkH=90+R*.6,cx=400,cy=700-trunkH-R*.55,rx=R*1.1,ry=R*.85;
+  const tw=14+R*.1;trunk.setAttribute("d","M"+(400-tw)+" 706 Q"+(400-tw*.5)+" "+(700-trunkH*.6)+" "+(400-tw*.35)+" "+(700-trunkH-R*.2)+" L"+(400+tw*.35)+" "+(700-trunkH-R*.2)+" Q"+(400+tw*.5)+" "+(700-trunkH*.6)+" "+(400+tw)+" 706Z");
+  {const vt=Math.max(0,cy-ry-70),hw=Math.max(260,rx+80);tsvg.setAttribute("viewBox",(400-hw)+" "+vt+" "+(2*hw)+" "+(730-vt))}crown.setAttribute("cx",cx);crown.setAttribute("cy",cy);crown.setAttribute("rx",rx);crown.setAttribute("ry",ry);
+  const sz=Math.min(24,140/Math.sqrt(Math.max(n,1))+4),labels=n<=30;
+  names.forEach((it,i)=>{
+    const r=Math.sqrt((i+.5)/n),a=i*2.39996,x=cx+rx*r*Math.cos(a),y=cy+ry*r*Math.sin(a);
+    let g=leafMap.get(it.id);
+    if(!g){g=document.createElementNS(SVGNS,"g");g.setAttribute("class","lf"+(leafMap.size?" new":""));g.innerHTML='<g><path/><text></text></g>';
+      g.dataset.n=it.n;g.dataset.t=it.t;
+      const show=e=>{const b=g.getBoundingClientRect();ttip.textContent=it.n+(it.t?" · "+new Date(it.t).toLocaleDateString("hr-HR"):"");ttip.style.left=(b.left+b.width/2)+"px";ttip.style.top=b.top+"px";ttip.style.opacity=1};
+      g.addEventListener("pointerenter",show);g.addEventListener("pointerdown",show);g.addEventListener("pointerleave",()=>ttip.style.opacity=0);
+      tsvg.append(g);leafMap.set(it.id,g)}
+    const p=g.querySelector("path"),t=g.querySelector("text");
+    p.setAttribute("d","M0 "+sz+" C"+(-sz*1.1)+" "+(sz*.2)+" "+(-sz*.5)+" "+(-sz*.9)+" 0 "+(-sz)+" C"+(sz*.5)+" "+(-sz*.9)+" "+(sz*1.1)+" "+(sz*.2)+" 0 "+sz+"Z");
+    const mine=myName&&it.n===myName;
+    p.setAttribute("fill","hsl("+(90+hue(it.n)%80)+",70%,"+(mine?62:48)+"%)");p.setAttribute("stroke",mine?"#ffd23a":"rgba(255,255,255,.25)");p.setAttribute("stroke-width",mine?3:1.2);
+    t.textContent=labels?it.n:"";t.setAttribute("y",sz+16);
+    g.style.transform="translate("+x+"px,"+y+"px)";
+  });
+  const ch=$("#chips");ch.textContent="";
+  [...names].reverse().forEach(it=>{const c=document.createElement("span");c.className="chip"+(myName&&it.n===myName?" me":"");c.textContent=it.n;ch.append(c)});
+  $("#tnote").textContent=DB?"":"Napomena: stablo je za sada samo na ovom uređaju. Zajedničko stablo se uključuje u tree-config.js.";
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),4200)}
+async function enter(){
+  const v=clean($("#gname").value);
+  if(v.length<2){$("#gerr").textContent="Upiši barem 2 slova.";return}
+  myName=v;ls("lk_name",v);$("#gate").classList.add("off");
+  const shared=await addName(v);renderTree();
+  toast("Dobrodošao, "+v+"! Tvoj list raste na stablu 🌳"+(DB&&!shared?" (nije uspjelo spremanje online)":""));
+  setTimeout(()=>{try{$("#stablo").scrollIntoView({behavior:"smooth"})}catch(e){}},900);
+}
+$("#gbtn").onclick=enter;$("#gname").addEventListener("keydown",e=>{if(e.key==="Enter")enter()});
+(async()=>{await loadNames();renderTree();
+  if(myName){$("#gate").classList.add("off");if(!names.some(x=>x.n===myName)){await addName(myName);renderTree()}}else{setTimeout(()=>{try{$("#gname").focus()}catch(e){}},400)}
+  if(DB)setInterval(async()=>{await loadNames();renderTree()},20000);
+})();
+
 </script></body></html>
