@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Popikaj gležnjeve</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#fff0d6,#e9c9a0)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+
+</style></head><body>
+<div class="top">🦶 <span id="sc">0</span> · ❌ <span id="es">0</span>/5</div><canvas id="c"></canvas><div style="position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#6a3d1f;font-weight:800;z-index:5">Dodirni kad noga prođe pored Maxa. Pazi da ti ne pobjegnu!</div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
+const CL=[["#3b5b8c","#fff"],["#7a4a8a","#f5d0e0"],["#444","#ffe14d"],["#2e7d5b","#fff"],["#c25b3a","#ddd"]],SAY=["AU!","Max!","Pusti me!","Opet?!","Ajme!","Mačkooo!"];
+let W_=[],sc=0,es=0,sp=0,run=false,bite=0,msg=null,flash=0;
+function start(){W_=[];sc=0;es=0;sp=.6;run=true;$("#sc").textContent=0;$("#es").textContent=0;$("#ov").classList.remove("on")}
+$("#again").onclick=start;
+function mxp(){return W*.3}
+function tap(){if(!run)return;let hit=false;for(const w of W_){if(!w.n&&Math.abs(w.x-mxp())<Math.max(55,W*.07)){w.n=true;hit=true;sc++;bite=.35;msg={t:SAY[Math.floor(Math.random()*SAY.length)],x:w.x,y:H*.45,l:1};PETS.crunch();PETS.meow();PETS.pop(w.x,H*.72,["💢","⭐"],5);$("#sc").textContent=sc;break}}
+ if(!hit){flash=.25;PETS.bad()}}
+addEventListener("pointerdown",tap);addEventListener("keydown",e=>{if(e.code==="Space")tap()});
+PETS.loop((dt,t)=>{
+ if(run){sp-=dt;if(sp<=0){sp=Math.max(.7,2.3-sc*.05)*rnd(.8,1.3);W_.push({x:W+60,v:rnd(110,170)+sc*4,n:false,c:CL[Math.floor(Math.random()*CL.length)],ph:Math.random()*6})}}
+ const gy=H*.78,S=Math.min(H*.36,230);
+ x.clearRect(0,0,W,H);x.fillStyle="#b98a5a";x.fillRect(0,gy,W,H-gy);x.fillStyle="rgba(0,0,0,.08)";for(let i=0;i<12;i++)x.fillRect(i*W/11,gy,2,H-gy);
+ for(let i=W_.length-1;i>=0;i--){const w=W_[i];w.x-=w.v*dt*(w.n?1.8:1);w.ph+=dt*w.v*.05;
+  if(w.x<mxp()-S*.7&&!w.n&&run){w.n=true;w.esc=true;es++;$("#es").textContent=es;PETS.bad();if(es>=5){run=false;PETS.best("maxgl",sc);if(sc>=15)PETS.reward();over("Gležnjevi pobjegli! 🦶","Popikao si <b>"+sc+"</b> gležnjeva. Rekord: "+PETS.best("maxgl")+(sc>=15?"<br>🔩 +1 zlatni vijak":""))}}
+  if(w.x<-80){W_.splice(i,1);continue}
+  const j=w.n&&!w.esc?-Math.abs(Math.sin(w.ph))*30:0;
+  for(const s of[0,1]){const sw=Math.sin(w.ph+s*3.14)*18,lx=w.x+sw;
+   x.fillStyle=w.c[0];x.fillRect(lx-14,gy-170+j,28,120);x.fillStyle=w.c[1];x.fillRect(lx-13,gy-52+j,26,40);x.fillStyle="#f0c9a6";x.beginPath();x.ellipse(lx+6,gy-8+j,24,10,0,0,7);x.fill()}}
+ bite=Math.max(0,bite-dt);flash=Math.max(0,flash-dt);
+ PETS.drawMax(x,mxp(),gy+S*.12,S,{mouth:bite>0?1:0,t:t,fat:1.05,blink:Math.sin(t*1.3)>.98,lx:3,ly:0});
+ if(msg){msg.l-=dt;if(msg.l<=0)msg=null;else{x.globalAlpha=msg.l;x.font="900 34px system-ui";x.textAlign="center";x.fillStyle="#d33";x.fillText(msg.t,msg.x,msg.y-(1-msg.l)*40);x.globalAlpha=1}}
+ if(flash>0){x.fillStyle="rgba(255,0,0,"+flash*.3+")";x.fillRect(0,0,W,H)}
+});
+over("Popikaj gležnjeve 🦶","Max voli popikavati Lukasa dok hoda. Dodirni (ili Space) kad noga prođe pored njega.");$("#again").textContent="Kreni!";
+
+}
+</script></body></html>

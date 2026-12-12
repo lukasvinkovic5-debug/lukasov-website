@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Maxov memory</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#ffe2c4,#ffc08a)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.w{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-top:44px}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,62vh,460px)}.cd{aspect-ratio:1;border:0;border-radius:18px;font-size:clamp(30px,9vw,56px);background:linear-gradient(135deg,#fff,#ffe9d6);box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .2s}.cd.f{background:#fff}.cd.m{background:#d8ffd8}.cd:active{transform:scale(.94)}
+</style></head><body>
+<div class="top">🐾 Potezi: <span id="mv">0</span></div><div class="w"><div id="g"></div><button class="btn" id="rs">Nova igra</button></div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const F=["🐟","🍗","🧀","🥓","🥛","🍤"];let a,b,lock,mv,found;
+function init(){$("#ov").classList.remove("on");const g=$("#g");g.innerHTML="";mv=0;found=0;a=b=null;lock=false;$("#mv").textContent=0;
+ shuffle([...F,...F]).forEach(e=>{const c=document.createElement("button");c.className="cd";c.textContent="🐱";c.dataset.e=e;c.onclick=()=>flip(c);g.append(c)})}
+function flip(c){if(lock||c.classList.contains("f")||c.classList.contains("m"))return;c.classList.add("f");c.textContent=c.dataset.e;PETS.tone(500+Math.random()*300,.1,"triangle");
+ if(!a){a=c;return}b=c;mv++;$("#mv").textContent=mv;lock=true;
+ if(a.dataset.e===b.dataset.e){a.classList.add("m");b.classList.add("m");PETS.crunch();found++;a=b=null;lock=false;if(found===6){PETS.win();if(mv<=12)PETS.reward();PETS.best("maxmem",0);over("Max je našao svu hranu! 😻","Potrebno poteza: <b>"+mv+"</b>"+(mv<=12?"<br>🔩 +1 zlatni vijak":""))}}
+ else setTimeout(()=>{a.classList.remove("f");b.classList.remove("f");a.textContent=b.textContent="🐱";a=b=null;lock=false},700)}
+$("#rs").onclick=init;$("#again").onclick=init;init();
+
+}
+</script></body></html>

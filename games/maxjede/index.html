@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Max jede</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#ffe8c8,#f4b98a)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+
+</style></head><body>
+<div class="top">🐟 <span id="sc">0</span> · ⏱ <span id="tm">45</span> s</div><canvas id="c"></canvas><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
+const GOOD=[["🐟",1],["🍗",2],["🧀",1],["🥓",3],["🍤",2]],BAD=["🥦","🥕","🥬"];
+let mx=0,tx=0,sc=0,tl=45,it=[],sp=0,run=false,mouth=0,sad=0,t0=0;
+function start(){sc=0;tl=45;it=[];sp=0;run=true;mx=tx=W/2;$("#ov").classList.remove("on")}
+addEventListener("pointermove",e=>{tx=e.clientX});addEventListener("pointerdown",e=>{tx=e.clientX});
+const K={};addEventListener("keydown",e=>K[e.key]=1);addEventListener("keyup",e=>K[e.key]=0);
+$("#again").onclick=start;
+PETS.loop((dt,t)=>{t0=t;
+ if(run){tl-=dt;if(tl<=0){run=false;PETS.best("maxjede",sc);if(sc>=25)PETS.reward();over("Max je sit! 😻","Pojeo je <b>"+sc+"</b> bodova hrane. Rekord: "+PETS.best("maxjede")+(sc>=25?"<br>🔩 +1 zlatni vijak":""))}
+  if(K.ArrowLeft||K.a)tx-=520*dt;if(K.ArrowRight||K.d)tx+=520*dt;tx=Math.max(40,Math.min(W-40,tx));
+  sp-=dt;if(sp<=0){sp=Math.max(.28,.8-sc*.01);const bad=Math.random()<.25,g=GOOD[Math.floor(Math.random()*GOOD.length)];it.push({x:rnd(40,W-40),y:-30,v:rnd(150,250)+sc*2,e:bad?BAD[Math.floor(Math.random()*BAD.length)]:g[0],p:bad?-3:g[1],bad})}}
+ mx+=(tx-mx)*Math.min(1,dt*12);
+ const S=Math.min(H*.34,230),fat=1+Math.min(.4,sc*.008);
+ x.clearRect(0,0,W,H);x.fillStyle="#c98d5a";x.fillRect(0,H-S*.2,W,S*.2+10);x.fillStyle="rgba(255,255,255,.25)";for(let i=0;i<8;i++)x.fillRect(i*W/7,H-S*.2,3,S*.2+10);
+ mouth=Math.max(0,mouth-dt*3);sad=Math.max(0,sad-dt);
+ for(let i=it.length-1;i>=0;i--){const o=it[i];o.y+=o.v*dt;
+  if(run&&o.y>H-S*1.05&&o.y<H-S*.3&&Math.abs(o.x-mx)<S*.5*fat){it.splice(i,1);if(o.bad){sc=Math.max(0,sc+o.p);sad=.8;PETS.bad();PETS.pop(o.x,o.y,"💢",4)}else{sc+=o.p;mouth=1;PETS.crunch();PETS.pop(o.x,o.y,"✨",5)}$("#sc").textContent=sc;continue}
+  if(o.y>H+40){it.splice(i,1);continue}
+  x.font="46px serif";x.textAlign="center";x.fillText(o.e,o.x,o.y)}
+ $("#tm").textContent=Math.max(0,Math.ceil(tl||0));
+ PETS.drawMax(x,mx,H-S*.1,S,{fat,mouth:mouth,t:t,happy:false,blink:sad>0||Math.sin(t*1.7)>.985})
+});
+over("Max jede 🐟","Miči Maxa prstom, mišem ili strelicama. Hvataj ribu, piletinu i sir. <b>Povrće ne voli!</b>");$("#again").textContent="Kreni!";
+
+}
+</script></body></html>

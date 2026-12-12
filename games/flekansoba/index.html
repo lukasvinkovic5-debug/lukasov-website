@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Put do krastavca</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#f3dcb7,#d9b283)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+
+</style></head><body>
+<div class="top">🥒 Level <span id="lv">1</span> · ⏱ <span id="tm">0</span> s</div><canvas id="c"></canvas><div style="position:fixed;bottom:8px;left:0;right:0;text-align:center;color:#5a3a1a;font-weight:800;z-index:5">Dodirni smjer, povuci prstom ili koristi strelice</div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
+let lv=1,N,M,cells,px_,py_,gx,gy,tm=0,run=true,won=0,vis=0;
+function gen(){N=Math.min(19,6+lv*2);M=Math.min(13,5+lv*2);cells=[];for(let i=0;i<N*M;i++)cells.push(15);
+ const st=[[0,0]],seen=new Set(["0,0"]);const D=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+ while(st.length){const [cx,cy]=st[st.length-1];const nb=shuffle(D).map(d=>[cx+d[0],cy+d[1],d]).filter(a=>a[0]>=0&&a[1]>=0&&a[0]<N&&a[1]<M&&!seen.has(a[0]+","+a[1]));
+  if(!nb.length){st.pop();continue}const [nx,ny,d]=nb[0];cells[cy*N+cx]&=~d[2];cells[ny*N+nx]&=~d[3];seen.add(nx+","+ny);st.push([nx,ny])}
+ px_=0;py_=0;gx=N-1;gy=M-1;tm=0}
+function mv(dx,dy){const b=dx==0?(dy<0?1:4):(dx>0?2:8);if(cells[py_*N+px_]&b)return;px_+=dx;py_+=dy;PETS.tone(900,.05,"triangle",.04);
+ if(px_===gx&&py_===gy){won=1.1;PETS.wheek();PETS.win();PETS.pop(innerWidth/2,innerHeight/2,["🥒","✨"],10);if(lv>=3)PETS.reward();setTimeout(()=>{lv++;$("#lv").textContent=lv;gen();won=0},1100)}}
+const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener("keydown",e=>{const k=K[e.key];if(k&&!won){e.preventDefault();mv(k[0],k[1])}});
+function lay(){const cs=Math.min((W-24)/N,(H-110)/M);return{cs,ox:(W-cs*N)/2,oy:(H-cs*M)/2+6}}
+let sx=0,sy=0;addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});
+addEventListener("pointerup",e=>{if(won)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>26){Math.abs(dx)>Math.abs(dy)?mv(dx>0?1:-1,0):mv(0,dy>0?1:-1)}else{const L=lay(),cx=L.ox+(px_+.5)*L.cs,cy=L.oy+(py_+.5)*L.cs,ax=e.clientX-cx,ay=e.clientY-cy;Math.abs(ax)>Math.abs(ay)?mv(ax>0?1:-1,0):mv(0,ay>0?1:-1)}});
+gen();
+PETS.loop((dt,t)=>{if(!won)tm+=dt;$("#tm").textContent=Math.floor(tm);x.clearRect(0,0,W,H);const L=lay(),cs=L.cs;
+ x.fillStyle="#c69a63";x.fillRect(L.ox,L.oy,cs*N,cs*M);x.fillStyle="rgba(0,0,0,.05)";for(let i=0;i<N;i+=2)x.fillRect(L.ox+i*cs,L.oy,cs,cs*M);
+ x.strokeStyle="#5a3a1a";x.lineWidth=Math.max(3,cs*.12);x.lineCap="round";x.beginPath();
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){const c=cells[j*N+i],X=L.ox+i*cs,Y=L.oy+j*cs;if(c&1){x.moveTo(X,Y);x.lineTo(X+cs,Y)}if(c&8){x.moveTo(X,Y);x.lineTo(X,Y+cs)}if(j===M-1&&(c&4)){x.moveTo(X,Y+cs);x.lineTo(X+cs,Y+cs)}if(i===N-1&&(c&2)){x.moveTo(X+cs,Y);x.lineTo(X+cs,Y+cs)}}
+ x.stroke();x.font=cs*.8+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🥒",L.ox+(gx+.5)*cs,L.oy+(gy+.55)*cs+Math.sin(t*4)*2);x.textBaseline="alphabetic";
+ vis+=(px_-vis)*Math.min(1,dt*18);PETS.drawFlekan(x,L.ox+(vis+.5)*cs,L.oy+(py_+1)*cs-cs*.05,cs*.95,{t,mouth:won>0?1:0});
+});
+
+}
+</script></body></html>

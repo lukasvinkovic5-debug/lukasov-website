@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fućkanje</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#e6f7ff,#9fd6ee)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.pd{position:fixed;left:50%;transform:translateX(-50%);bottom:6%;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,46vh,400px)}.p{aspect-ratio:1.3;border:0;border-radius:24px;box-shadow:0 7px 0 rgba(0,0,0,.2);cursor:pointer;font-size:34px;opacity:.75;transition:opacity .1s,transform .1s}.p.on{opacity:1;transform:scale(1.06);filter:brightness(1.35)}#fc{position:fixed;left:50%;transform:translateX(-50%);top:10%;width:min(55vw,230px);height:min(55vw,230px);max-height:30vh}
+</style></head><body>
+<div class="top">Niz: <span id="sc">0</span></div><canvas id="fc" width="230" height="230"></canvas><div class="pd" id="pd"></div><div id="hint" style="position:fixed;top:44%;left:0;right:0;text-align:center;font-weight:900;font-size:22px;color:#1d5b78"></div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const fc=$("#fc").getContext("2d");let mouth=0;PETS.loop((dt,t)=>{fc.clearRect(0,0,230,230);mouth=Math.max(0,mouth-dt*3);PETS.drawFlekan(fc,115,224,200,{mouth,t})});
+const COL=["#4cc76a","#ff5c6c","#ffd23a","#4c9cff"],FQ=[[1300,1700],[1500,1900],[1750,2200],[2000,2500]];
+const pd=$("#pd");const pads=COL.map((c,i)=>{const b=document.createElement("button");b.className="p";b.style.background=c;b.textContent=["🥒","🍎","🥕","🫐"][i];b.onclick=()=>press(i);pd.append(b);return b});
+let seq,pos,lock,run=false;
+function snd(i){PETS.tone(FQ[i][0],.14,"square",.05,FQ[i][1]);setTimeout(()=>PETS.tone(FQ[i][1],.12,"square",.05,FQ[i][1]*1.15),120)}
+function flash(i){pads[i].classList.add("on");mouth=1;snd(i);setTimeout(()=>pads[i].classList.remove("on"),320)}
+function play(){lock=true;pos=0;$("#hint").textContent="Slušaj Flekana…";let k=0;(function s(){if(k>=seq.length){lock=false;$("#hint").textContent="Sada ti!";return}flash(seq[k++]);setTimeout(s,Math.max(320,620-seq.length*14))})()}
+function add(){seq.push(Math.floor(Math.random()*4));setTimeout(play,800)}
+function start(){seq=[];run=true;$("#sc").textContent=0;$("#ov").classList.remove("on");add()}
+function press(i){if(lock||!run)return;flash(i);if(i!==seq[pos]){run=false;PETS.bad();const n=seq.length-1;PETS.best("flfuk",n);if(n>=7)PETS.reward();setTimeout(()=>over("Flekan se zbunio 🥒","Zapamtio si niz od <b>"+n+"</b>. Rekord: "+PETS.best("flfuk")+(n>=7?"<br>🔩 +1 zlatni vijak":"")),600);return}
+ pos++;if(pos===seq.length){$("#sc").textContent=seq.length;lock=true;$("#hint").textContent="Bravo!";PETS.wheek();add()}}
+$("#again").onclick=start;over("Fućkanje 🎶","Flekan fućka niz tonova. Zapamti ih i ponovi istim redom!");$("#again").textContent="Kreni!";
+
+}
+</script></body></html>

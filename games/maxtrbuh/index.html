@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mazi Maxa</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#ffd9e8,#ffb7c9)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+
+</style></head><body>
+<div class="top">💗 Razina <span id="lv">1</span></div><canvas id="c"></canvas><div id="mt" style="position:fixed;top:92px;left:12%;right:12%;height:18px;border-radius:99px;background:rgba(255,255,255,.4);overflow:hidden;z-index:5"><div id="mf" style="height:100%;width:0;background:linear-gradient(90deg,#ff7aa8,#ffd23a)"></div></div><div style="position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5">Pomiluj Maxa po trbuščiću: drži i miluj prstom</div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
+let meter=0,lv=1,down=false,px=0,py=0,rub=0,pt=0,hearts=[],cheer=0;
+function geo(){const rx=Math.min(W*.4,H*.42,320),cx=W/2,cy=H*.6;return{cx,cy,rx,ry:rx*.62}}
+function inBelly(a,b){const g=geo();return(((a-g.cx)/(g.rx*.62))**2+((b-(g.cy+g.ry*.12))/(g.ry*.6))**2)<1}
+addEventListener("pointerdown",e=>{down=true;px=e.clientX;py=e.clientY});addEventListener("pointerup",()=>down=false);addEventListener("pointercancel",()=>down=false);
+addEventListener("pointermove",e=>{if(!down){return}const d=Math.hypot(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;
+ if(inBelly(px,py)){rub=.25;meter+=Math.min(d,40)*.035;if(Math.random()<d*.02)hearts.push({x:px,y:py,v:rnd(40,90),l:1,e:["💗","💖","💕"][Math.floor(Math.random()*3)]});const n=performance.now();if(n-pt>380){pt=n;PETS.purr(.4)}}});
+PETS.loop((dt,t)=>{
+ rub=Math.max(0,rub-dt);if(!rub)meter=Math.max(0,meter-6*dt);
+ if(meter>=100){meter=0;lv++;cheer=1.2;PETS.meow();$("#lv").textContent=lv;if(lv>=3)PETS.reward();PETS.pop(W/2,H*.4,["💖","⭐","😻"],12)}
+ cheer=Math.max(0,cheer-dt);$("#mf").style.width=Math.min(100,meter)+"%";
+ x.clearRect(0,0,W,H);const g=geo(),br=Math.sin(t*(2+rub*6))*5;
+ // pokrivač
+ x.fillStyle="#fff6";x.beginPath();x.ellipse(g.cx,g.cy+g.ry*.9,g.rx*1.25,g.ry*.45,0,0,7);x.fill();
+ // šape
+ for(const s of[-1,1]){P2(x,g.cx+s*g.rx*.78,g.cy-g.ry*.5+br,g.rx*.15,g.rx*.2,s*.5,"#fffdf8");P2(x,g.cx+s*g.rx*.55,g.cy+g.ry*.75,g.rx*.17,g.rx*.12,0,"#fffdf8")}
+ // tijelo
+ PETS.ell(x,g.cx,g.cy+br*.3,g.rx,g.ry+br,"#efe6d6");PETS.ell(x,g.cx,g.cy-4+br*.3,g.rx*.97,g.ry*.97+br,"#fffaf1");
+ PETS.ell(x,g.cx,g.cy+g.ry*.12,g.rx*.6,g.ry*.58+br*.5,"#ffe9ee");
+ x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=3;for(let i=0;i<14;i++){const a=i/14*6.28;x.beginPath();x.moveTo(g.cx+Math.cos(a)*g.rx*.6,g.cy+g.ry*.12+Math.sin(a)*g.ry*.58);x.lineTo(g.cx+Math.cos(a)*g.rx*.72,g.cy+g.ry*.12+Math.sin(a)*g.ry*.7);x.stroke()}
+ // glava (na vrhu)
+ const hx=g.cx,hy=g.cy-g.ry*1.05;
+ for(const s of[-1,1]){x.fillStyle="#fffaf1";x.beginPath();x.moveTo(hx+s*g.rx*.3,hy-g.rx*.1);x.lineTo(hx+s*g.rx*.34,hy-g.rx*.42);x.lineTo(hx+s*g.rx*.08,hy-g.rx*.28);x.fill();x.fillStyle="#ffc4cf";x.beginPath();x.moveTo(hx+s*g.rx*.28,hy-g.rx*.17);x.lineTo(hx+s*g.rx*.3,hy-g.rx*.34);x.lineTo(hx+s*g.rx*.14,hy-g.rx*.26);x.fill()}
+ PETS.ell(x,hx,hy,g.rx*.38,g.rx*.32,"#f1e8d8");PETS.ell(x,hx,hy-2,g.rx*.36,g.rx*.3,"#fffdf8");
+ x.strokeStyle="#6b5a50";x.lineWidth=4;x.lineCap="round";for(const s of[-1,1]){x.beginPath();x.arc(hx+s*g.rx*.15,hy,g.rx*.06,3.3,6.1);x.stroke()}
+ x.fillStyle="#ff9fb3";x.beginPath();x.moveTo(hx-8,hy+g.rx*.08);x.lineTo(hx+8,hy+g.rx*.08);x.lineTo(hx,hy+g.rx*.14);x.fill();
+ x.strokeStyle="#b98a8a";x.lineWidth=2.5;x.beginPath();x.arc(hx-8,hy+g.rx*.15,8,.2,3);x.arc(hx+8,hy+g.rx*.15,8,.1,2.9);x.stroke();
+ if(cheer>0){x.font="44px serif";x.fillText("😻",hx+g.rx*.5,hy-20);x.fillText("💖",hx-g.rx*.6,hy-30)}
+ for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.l-=dt;h.y-=h.v*dt;if(h.l<=0){hearts.splice(i,1);continue}x.globalAlpha=h.l;x.font="26px serif";x.fillText(h.e,h.x,h.y);x.globalAlpha=1}
+});
+function P2(c,a,b,rx,ry,rot,f){c.beginPath();c.ellipse(a,b,rx,ry,rot,0,7);c.fillStyle=f;c.fill();c.strokeStyle="#e6dac6";c.lineWidth=2;c.stroke()}
+
+}
+</script></body></html>

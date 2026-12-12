@@ -53,7 +53,7 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:560px){nav a.hide{display:none}}
 </style>
-<nav><b>Lukas<i>ov</i></b><a href="#" id="premNav" style="color:#ffd23a">⭐ Premium</a><a href="#igre">Igre</a><a href="#popis" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
+<nav><b>Lukas<i>ov</i></b><a href="#" id="premNav" style="color:#ffd23a">⭐ Premium</a><a href="#igre">Igre</a><a href="#popis" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#max" class="hide" style="color:#ffb36b">Max</a><a href="#flekan" class="hide" style="color:#8fe06f">Flekan</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
 
 <style>
 .hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 60px}
@@ -83,11 +83,11 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 </style>
 <section class="hero">
   <div class="pill" id="onl" style="display:none;margin-bottom:10px"><s></s> Sada igra: <b id="onn">1</b></div>
-  <div class="pill"><s></s> 26 igara spremno za igranje</div>
+  <div class="pill"><s></s> 36 igara spremno za igranje</div>
   <h1 id="title"></h1>
   <p class="sub"><em id="typed"></em></p>
   <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
-  <div class="stats"><div><b data-n="26">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="stats"><div><b data-n="36">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
   <div class="scroll"></div>
 </section>
 
@@ -159,6 +159,38 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
     <div><h2>Za <i>Martu</i> 💖</h2><p class="bio">Marta je mala umjetnica. Za nju je svaki papir veliko platno, svaka boja najbolji prijatelj, a svaki crtež priča koja tek počinje. Njezin osmijeh osvijetli cijelu sobu, pa su ove igrice napravljene da joj dani budu puni boja, srca i zvjezdica.</p></div>
   </div>
   <div class="grid" id="grid2"></div>
+</section>
+<style>
+.petsec{position:relative;z-index:2;max-width:1200px;margin:60px auto 0;padding:70px 20px 70px}
+.petsec::before{content:"";position:absolute;inset:0 -4vw;border-radius:44px;z-index:-1;border:1px solid}
+.petsec.max::before{background:linear-gradient(135deg,rgba(255,176,107,.24),rgba(255,236,214,.1) 55%,rgba(255,122,92,.15));border-color:rgba(255,176,107,.4)}
+.petsec.flekan::before{background:linear-gradient(135deg,rgba(127,208,106,.22),rgba(143,110,66,.2) 55%,rgba(255,210,58,.1));border-color:rgba(127,208,106,.4)}
+.phead{display:grid;grid-template-columns:200px 1fr;gap:34px;align-items:center;margin-bottom:34px}
+.pav{width:200px;height:200px;border-radius:50%;padding:6px;animation:float 4s ease-in-out infinite}
+.max .pav{background:linear-gradient(135deg,#ffb36b,#ffe9d2);box-shadow:0 20px 60px -15px rgba(255,150,90,.7)}
+.flekan .pav{background:linear-gradient(135deg,#7fd06a,#d9b283);box-shadow:0 20px 60px -15px rgba(100,200,90,.6)}
+.pav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.petsec h2{margin:0 0 8px;font-size:clamp(34px,6vw,64px);letter-spacing:-1.5px;font-weight:900}
+.petsec.max h2 i{font-style:normal;background:linear-gradient(90deg,#ffb36b,#ff7a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.petsec.flekan h2 i{font-style:normal;background:linear-gradient(90deg,#8fe06f,#ffd23a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.petsec .bio{margin:0 0 12px;color:#e9e1ff;font-size:18px;line-height:1.65;max-width:680px}
+.plk{display:inline-flex;gap:6px;align-items:center;padding:7px 14px;border-radius:99px;background:rgba(255,210,58,.13);border:1px solid rgba(255,210,58,.4);color:#ffe27a;font-weight:700;font-size:14px}
+.plk a{color:#fff}
+@media(max-width:700px){.phead{grid-template-columns:1fr;text-align:center;justify-items:center}}
+</style>
+<section class="petsec max" id="max">
+  <div class="phead">
+    <div class="pav"><img src="games/shared/pets/max.jpg" alt="Max" loading="lazy"></div>
+    <div><h2><i>Max</i> 🐱</h2><p class="bio">Max je debela maza i ponosni maine coon: veliki, pahuljasti i uvijek spreman za zalogaj. Najviše na svijetu voli jesti, a odmah iza hrane dolazi maženje. Kad Lukas prođe hodnikom, Max mu rado popika gležnjeve, jer ga samo želi privući da ga pomazi. Najsretniji je kad ga se miluje po trbuščiću.</p><span class="plk"></span></div>
+  </div>
+  <div class="grid" id="gridMax"></div>
+</section>
+<section class="petsec flekan" id="flekan">
+  <div class="phead">
+    <div class="pav"><img src="games/shared/pets/flekan.jpg" alt="Flekan" loading="lazy"></div>
+    <div><h2><i>Flekan</i> 🐹</h2><p class="bio">Flekan je buckasti zamorac koji živi u Lukasovoj sobi. Obožava krastavce, a kad se razveseli, glasno fućka da ga čuje cijela kuća. Najviše voli kad ga se nježno mazi po nosu.</p><span class="plk"></span></div>
+  </div>
+  <div class="grid" id="gridFlekan"></div>
 </section>
 <section class="tree" id="popis">
   <h2>Stablo <i>imena</i> 🌳</h2>
@@ -235,6 +267,20 @@ const MARTA=[
 {id:"sjene",marta:1,name:"Pogodi sjenu",icon:"👤",c:["#ffecd2","#fcb69f"],cc:"#ffecd2",desc:"Čija je ova crna sjena? Dodirni pravu životinju ili stvar.",tags:["Pogađanje"]},
 {id:"bozicnibor",marta:1,name:"Božićni bor",icon:"🎄",c:["#22c55e","#ef4444"],cc:"#22c55e",desc:"Ukrasi božićni bor s više od 50 ukrasa, svjetlima i poklonima. Bor može biti zelen, šaren, duga ili disco!",tags:["Ukrašavanje"]}
 ];
+const MAX=[
+{id:"maxjede",pet:"max",name:"Max jede",icon:"🐟",c:["#ffb36b","#ff7a5c"],cc:"#ff9a5c",desc:"Miči Maxa i hvataj ribu, piletinu i sir. Što više jede, to je deblji. Povrće ne voli!",tags:["Hvatanje","Premium"]},
+{id:"maxtrbuh",pet:"max",name:"Mazi Maxa",icon:"💗",c:["#ff9ec4","#ffd1e0"],cc:"#ff7aa8",desc:"Pomiluj Maxa po trbuščiću i punjenjem mjerača napravi ga najsretnijom mačkom na svijetu.",tags:["Maženje","Premium"]},
+{id:"maxgleznjevi",pet:"max",name:"Popikaj gležnjeve",icon:"🦶",c:["#ffd08a","#c98d5a"],cc:"#e0a060",desc:"Max voli popikavati Lukasa dok hoda. Dodirni u pravi tren i ne daj nogama da pobjegnu.",tags:["Refleksi","Premium"]},
+{id:"maxmemory",pet:"max",name:"Maxov memory",icon:"🧀",c:["#ffe2c4","#ffb070"],cc:"#ffb070",desc:"Nađi parove Maxove najdraže hrane: riba, piletina, sir, slanina, mlijeko i škampi.",tags:["Pamćenje","Premium"]},
+{id:"maxzdjelica",pet:"max",name:"Gdje je hrana?",icon:"🥣",c:["#9fc4ee","#6fa0d8"],cc:"#6fa0d8",desc:"Max sakrije ribu ispod zdjelice pa ih zamijeni. Zapamti gdje je i pogodi!",tags:["Pogađanje","Premium"]}
+];
+const FLEKAN=[
+{id:"flekankrast",pet:"flekan",name:"Krastavci!",icon:"🥒",c:["#7fd06a","#3ea35a"],cc:"#5cc060",desc:"Krastavci iskaču iz rupa, a Flekan ih žudi. Hvataj ih brzo, ali pazi na ljutu papričicu.",tags:["Refleksi","Premium"]},
+{id:"flekannos",pet:"flekan",name:"Boop nosa",icon:"👃",c:["#ff9ec4","#d6709a"],cc:"#e07aa8",desc:"Flekan voli mazanje po nosu. Dodirni kad se krug poklopi s nosićem i izvuci mu veseli fućkić.",tags:["Ritam","Premium"]},
+{id:"flekanfuk",pet:"flekan",name:"Fućkanje",icon:"🎶",c:["#6fd0f0","#4c9cff"],cc:"#4cb0f0",desc:"Flekan fućka niz tonova. Zapamti ih i ponovi istim redom, što dulje možeš.",tags:["Pamćenje","Premium"]},
+{id:"flekansoba",pet:"flekan",name:"Put do krastavca",icon:"🌀",c:["#d9b283","#8a5a2b"],cc:"#c9904a",desc:"Provedi Flekana kroz labirint Lukasove sobe do krastavca. Svaki level je veći.",tags:["Labirint","Premium"]},
+{id:"flekanbuca",pet:"flekan",name:"Buckasti Flekan",icon:"🐹",c:["#b9e89a","#6fbf5a"],cc:"#8fd070",desc:"Hrani Flekana krastavcima i gledaj kako postaje sve buckastiji. Nadogradnje, titule i puno fućkanja.",tags:["Klikanje","Premium"]}
+];
 const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 $("#yr").textContent=new Date().getFullYear();
@@ -245,7 +291,7 @@ function word(txt,cls){const w=document.createElement("span");w.style.display="i
 t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
 
 /* tipkanje */
-const lines=["26 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+const lines=["36 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
 let li=0,ci=0,del=false;const typed=$("#typed");
 function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
  typed.textContent=s.slice(0,ci);
@@ -284,13 +330,15 @@ function artCanvas(cv,c){const x=cv.getContext("2d");let w,h,bl=[];function fit(
  let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
  function draw(){if(vis){x.fillStyle=c[0];x.fillRect(0,0,w,h);for(const b of bl){b.a+=b.s;const px=b.x+Math.cos(b.a)*60,py=b.y+Math.sin(b.a*1.3)*30;const g=x.createRadialGradient(px,py,0,px,py,b.r);g.addColorStop(0,b.col);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,w,h)}}
   if(!reduce)requestAnimationFrame(draw)}draw()}
-for(const g of [...GAMES,...MARTA]){
+const lockEls=[];
+for(const g of [...GAMES,...MARTA,...MAX,...FLEKAN]){
  const b=document.createElement("button");b.type="button";b.className="card";b.style.setProperty("--cc",g.cc);b.dataset.cat=g.cat;
  b.innerHTML='<div class="shine"></div><div class="art"><canvas></canvas><b></b></div><div class="body"><h3></h3><p></p><div class="tags"></div></div><div class="play"></div>';
  if(g.isNew){const n=document.createElement("div");n.className="new";n.textContent="NOVO";b.append(n)}
+ if(g.pet){const n=document.createElement("div");n.className="new";n.style.cssText="background:#ffd23a;color:#2a1a00";n.textContent="🔒 PREMIUM";b.append(n);lockEls.push(n)}
  b.querySelector(".art b").textContent=g.icon;b.querySelector("h3").textContent=g.name;b.querySelector("p").textContent=g.desc;
  const tg=b.querySelector(".tags");for(const x of g.tags){const s=document.createElement("span");s.className="tag";s.textContent=x;tg.append(s)}
- (g.marta?$("#grid2"):grid).append(b);if(g.marta)mcards.push(b);else cards.push(b);artCanvas(b.querySelector("canvas"),g.c);
+ (g.pet==="max"?$("#gridMax"):g.pet==="flekan"?$("#gridFlekan"):g.marta?$("#grid2"):grid).append(b);if(g.marta||g.pet)mcards.push(b);else cards.push(b);artCanvas(b.querySelector("canvas"),g.c);
  b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;b.style.setProperty("--mx",px*100+"%");b.style.setProperty("--my",py*100+"%");if(e.pointerType==="mouse"&&b.classList.contains("in")){b.classList.add("tilt");b.style.transform="rotateY("+(px-.5)*10+"deg) rotateX("+(.5-py)*10+"deg) translateY(-6px)"}});
  b.addEventListener("pointerleave",()=>{b.classList.remove("tilt");b.style.transform=""});
  b.addEventListener("click",e=>openGame(g,e.clientX,e.clientY));
@@ -306,6 +354,7 @@ for(const c of cats){const f=document.createElement("button");f.className="fb"+(
 /* player */
 const player=$("#player"),fr=$("#frame"),load=$("#load");
 function openGame(g,x,y){
+ if(g.pet&&!(window.LK&&LK.premium())){toast("🔒 Ova igra je samo za Premium. Prođi Lukasov Maraton!");try{LK.open("acc")}catch(e){}return}
  player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
  $("#ptitle").textContent=g.name;load.classList.remove("off");
  fr.onload=()=>{load.classList.add("off");try{fr.focus();fr.contentWindow.focus()}catch(e){}};
@@ -317,7 +366,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&player.classList.contains("o
 $("#fs").onclick=()=>{try{const p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g,e&&e.clientX,e&&e.clientY)}
 $("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
-function route(){const g=[...GAMES,...MARTA].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
+function route(){const g=[...GAMES,...MARTA,...MAX,...FLEKAN].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
 addEventListener("hashchange",route);route();
 /* ===== STABLO IMENA ===== */
 const DB=(window.TREE_DB||"").replace(/\/$/,"");
@@ -409,5 +458,12 @@ $("#gbtn").onclick=enter;$("#gname").addEventListener("keydown",e=>{if(e.key==="
 })();
 
 document.getElementById("premNav").onclick=function(e){e.preventDefault();LK.open("acc")};
-</script><script src="games/shared/lk.js"></script>
+</script><script src="games/shared/lk.js"></script><script>
+(function(){function u(){var p=false;try{p=LK.premium()}catch(e){}
+ lockEls.forEach(function(e){e.style.display=p?"none":""});
+ document.querySelectorAll(".plk").forEach(function(e){e.innerHTML=p?"✅ Premium otključan: sve igre su tvoje":'🔒 Samo za Premium račune · <a href="#" class="plka">otključaj</a>'})}
+ u();try{LK.onChange(u)}catch(e){}
+ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".plka");if(a){e.preventDefault();try{LK.open("acc")}catch(x){}}})})();
+</script>
+
 </body></html>

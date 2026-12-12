@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Buckasti Flekan</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#e7ffd9,#a8dd8a)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.ub{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:10px;z-index:6;width:min(94vw,520px)}.ub button{flex:1;border:0;border-radius:16px;padding:10px 6px;background:#fff;color:#2a5a1a;font-weight:800;font-size:clamp(12px,3vw,15px);box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}.ub button:disabled{opacity:.45}
+</style></head><body>
+<div class="top"><span id="tier">Mali Flekan</span><br>🥒 <span id="sc">0</span></div><canvas id="c"></canvas><div class="ub"><button id="u1"></button><button id="u2"></button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
+let S={c:0,tot:0,per:1,auto:0};try{Object.assign(S,JSON.parse(localStorage.getItem("pets_flbuca")||"{}"))}catch(e){}
+const TI=[[0,"Mali Flekan"],[30,"Buckasti Flekan"],[120,"Okrugli Flekan"],[400,"Debeli Flekan"],[1000,"MEGA FLEKAN"],[3000,"Kralj krastavaca"]];
+let mouth=0,eat=0,wob=0,pa=0;
+const c1=()=>Math.floor(20*Math.pow(1.7,S.per-1)),c2=()=>Math.floor(60*Math.pow(1.6,S.auto));
+function ui(){$("#sc").textContent=Math.floor(S.c);let t=TI[0][1];for(const a of TI)if(S.tot>=a[0])t=a[1];$("#tier").textContent=t;
+ $("#u1").textContent="🥒 Veći zalogaj (+1) · "+c1();$("#u2").textContent="🤖 Hranitelj (+1/s) · "+c2();$("#u1").disabled=S.c<c1();$("#u2").disabled=S.c<c2()}
+function save(){try{localStorage.setItem("pets_flbuca",JSON.stringify(S))}catch(e){}}
+function feed(){S.c+=S.per;S.tot+=S.per;mouth=1;wob=.2;PETS.crunch();if(Math.random()<.4)PETS.wheek();if(S.tot>=100)PETS.reward();ui()}
+function geo(){const s=Math.min(H*.55,W*.8,440);return{s,cx:W/2,cy:H*.74}}
+addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;const g=geo();feed();PETS.pop(e.clientX,e.clientY,"🥒",3)});
+$("#u1").onclick=()=>{if(S.c>=c1()){S.c-=c1();S.per++;save();ui()}};$("#u2").onclick=()=>{if(S.c>=c2()){S.c-=c2();S.auto++;save();ui()}};
+setInterval(()=>{if(S.auto){S.c+=S.auto;S.tot+=S.auto;mouth=.6;ui()}save()},1000);ui();
+PETS.loop((dt,t)=>{mouth=Math.max(0,mouth-dt*3);wob=Math.max(0,wob-dt);x.clearRect(0,0,W,H);const g=geo(),fat=1+Math.min(.9,Math.log10(1+S.tot)*.3);
+ const sq=1+Math.sin(t*14)*wob*.8;x.save();x.translate(g.cx,g.cy);x.scale(1/sq,sq);x.translate(-g.cx,-g.cy);
+ PETS.drawFlekan(x,g.cx,g.cy,g.s*(1+Math.min(.3,S.tot*.0003)),{mouth,fat,t});x.restore()});
+
+}
+</script></body></html>

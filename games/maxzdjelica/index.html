@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gdje je hrana?</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#e7f2ff,#a9c9ee)}
+.top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:22px;font-size:clamp(16px,3.6vw,24px);padding:12px 22px;background:#fff;color:#6a3d1f;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px}
+.ov.on{display:flex}.ov h2{margin:0;font-size:clamp(28px,7vw,48px)}.ov p{margin:0;font-size:clamp(16px,4vw,22px);opacity:.9}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.st{position:fixed;left:50%;transform:translateX(-50%);bottom:12%;width:min(92vw,520px);height:130px}.bw{position:absolute;top:0;width:30%;height:120px;font-size:90px;text-align:center;cursor:pointer;transition:left .35s,transform .3s;line-height:120px}.bw.up{transform:translateY(-50px)}.bw span{position:absolute;left:0;right:0;bottom:-6px;font-size:46px;line-height:1;opacity:0}.bw.sh span{opacity:1}#mc{position:fixed;left:50%;transform:translateX(-50%);top:14%;width:min(70vw,300px);height:min(70vw,300px);max-height:40vh}
+</style></head><body>
+<div class="top">Runda <span id="rd">1</span> · ❤ <span id="li">3</span></div><canvas id="mc" width="300" height="300"></canvas><div class="st" id="st"></div><div id="hint" style="position:fixed;bottom:4%;left:0;right:0;text-align:center;font-weight:800;color:#26466b"></div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
+<script>
+if(PETS.gate()){
+const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
+function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
+const mc=$("#mc").getContext("2d");let mouth=0,happy=0,t0=0;PETS.loop((dt,t)=>{mc.clearRect(0,0,300,300);mouth=Math.max(0,mouth-dt*2);happy=Math.max(0,happy-dt);PETS.drawMax(mc,132,285,215,{mouth,happy:happy>0,t,blink:Math.sin(t*1.5)>.98,fat:1.08})});
+const bw=[],slot=[0,1,2];let round,lives,tr,busy,run;
+const st=$("#st");for(let i=0;i<3;i++){const b=document.createElement("div");b.className="bw";b.textContent="🥣";b.innerHTML="🥣<span>🐟</span>";b.style.left=(i*35)+"%";b.onclick=()=>pick(i);st.append(b);bw.push(b)}
+function place(){bw.forEach((b,i)=>b.style.left=(slot[i]*35)+"%")}
+function start(){round=1;lives=3;run=true;$("#ov").classList.remove("on");next()}
+function next(){busy=true;$("#rd").textContent=round;$("#li").textContent=lives;slot[0]=0;slot[1]=1;slot[2]=2;place();tr=Math.floor(Math.random()*3);$("#hint").textContent="Gledaj gdje je riba…";
+ bw.forEach((b,i)=>{b.classList.toggle("sh",i===tr);b.classList.add("up")});
+ setTimeout(()=>{bw.forEach(b=>{b.classList.remove("up");b.classList.remove("sh")});setTimeout(shuf,500)},1100)}
+function shuf(){let n=3+round*2,d=Math.max(240,620-round*50);$("#hint").textContent="";
+ (function s(){if(n--<=0){busy=false;$("#hint").textContent="Gdje je riba? Dodirni zdjelicu!";return}
+  bw.forEach(b=>b.style.transition="left "+d/1000+"s");let i=Math.floor(Math.random()*3),j=(i+1+Math.floor(Math.random()*2))%3;const t=slot[i];slot[i]=slot[j];slot[j]=t;place();setTimeout(s,d+40)})()}
+function pick(i){if(busy||!run)return;busy=true;bw.forEach((b,k)=>{b.classList.toggle("sh",k===tr);b.classList.add("up")});
+ if(i===tr){mouth=1;happy=1.2;PETS.crunch();PETS.meow();$("#hint").textContent="Bravo! 😻";round++;setTimeout(next,1400)}
+ else{PETS.bad();lives--;$("#li").textContent=lives;$("#hint").textContent="Ups! Riba je bila tu.";if(lives<=0){run=false;PETS.best("maxzd",round-1);if(round-1>=6)PETS.reward();setTimeout(()=>over("Max je ostao gladan 😿","Prošao si <b>"+(round-1)+"</b> rundi. Rekord: "+PETS.best("maxzd")+(round-1>=6?"<br>🔩 +1 zlatni vijak":"")),1300)}else setTimeout(next,1500)}}
+$("#again").onclick=start;over("Gdje je hrana? 🥣","Zapamti ispod koje zdjelice je riba, pa prati dok ih Max mijenja!");$("#again").textContent="Kreni!";
+
+}
+</script></body></html>
