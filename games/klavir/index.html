@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Klavir</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#2b1055,#7597de)}
+.top{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:24px;font-size:clamp(18px,4vw,28px);padding:12px 22px;background:#fff;color:#a23d8c;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .35s}
+.k{position:fixed;left:0;right:0;bottom:0;top:90px;display:flex;gap:6px;padding:8px}.k div{flex:1;border-radius:0 0 22px 22px;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(20px,5vw,40px);padding-bottom:14px;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer}.k div.on{filter:brightness(1.35);transform:translateY(5px)}
+</style></head><body>
+<div class="top">🎹 Klavir</div><div class="k" id="k"></div>
+<script>
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hr-HR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,type,v){d=d||.25;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function boom(x,y,em){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=em||["⭐","💖","🌸","✨","🎈"][i%5];s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;font-size:"+(20+Math.random()*20)+"px;pointer-events:none;z-index:99;transition:all .9s ease-out;opacity:1";document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform="translate("+((Math.random()-.5)*300)+"px,"+((Math.random()-.8)*300)+"px) rotate("+(Math.random()*360)+"deg)";s.style.opacity=0});setTimeout(()=>s.remove(),1000)}}
+function win(){tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)}
+function bad(el){tone(180,.25,"sawtooth",.08);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+const N=[["#ff4d6d",261.63,"🍎"],["#ff9a3c",293.66,"🍊"],["#ffd23a",329.63,"🍋"],["#7be07b",349.23,"🍏"],["#4cc9f0",392,"🫐"],["#4361ee",440,"🍇"],["#b388ff",493.88,"🍆"],["#ff7ac0",523.25,"🍓"]];
+N.forEach(n=>{const d=document.createElement("div");d.style.background=n[0];d.textContent=n[2];const on=e=>{e.preventDefault();d.classList.add("on");tone(n[1],.7,"triangle",.22);boom(e.clientX,e.clientY-40,"🎵")};d.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("on")));$("#k").appendChild(d)});
+</script></body></html>

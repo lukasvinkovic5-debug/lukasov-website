@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ukrasi tortu</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#ffe0f0,#ffc2d9)}
+.top{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:24px;font-size:clamp(18px,4vw,28px);padding:12px 22px;background:#fff;color:#a23d8c;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .35s}
+.w{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:56px 8px 10px;gap:10px}
+#cake{position:relative;width:min(92vw,520px);height:min(56vh,380px);margin-top:auto}
+.l{position:absolute;left:8%;right:8%;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+#l1{bottom:0;height:34%;background:var(--c1)}#l2{bottom:30%;left:18%;right:18%;height:30%;background:var(--c2)}#l3{bottom:56%;left:28%;right:28%;height:26%;background:var(--c1)}
+.fr{position:absolute;bottom:0;left:0;right:0;height:14px;background:repeating-radial-gradient(circle at 10px 0,#fff 0 10px,transparent 10px 20px);opacity:.9}
+#pl{position:absolute;bottom:-10px;left:-6%;right:-6%;height:20px;background:#fff;border-radius:50%;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.d{position:absolute;font-size:34px;transform:translate(-50%,-50%);pointer-events:none}
+.tb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.tb button{font-size:34px;width:64px;height:64px;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15);cursor:pointer}.tb button.on{outline:5px solid #ff3b8a}
+</style></head><body>
+<div class="top">🎂 Ukrasi tortu</div><div class="w"><div id="cake" style="--c1:#ff9ec4;--c2:#fff4d6"><div id="pl"></div><div class="l" id="l1"><div class="fr"></div></div><div class="l" id="l2"><div class="fr"></div></div><div class="l" id="l3"><div class="fr"></div></div></div><div class="tb" id="tb"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hr-HR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,type,v){d=d||.25;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function boom(x,y,em){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=em||["⭐","💖","🌸","✨","🎈"][i%5];s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;font-size:"+(20+Math.random()*20)+"px;pointer-events:none;z-index:99;transition:all .9s ease-out;opacity:1";document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform="translate("+((Math.random()-.5)*300)+"px,"+((Math.random()-.8)*300)+"px) rotate("+(Math.random()*360)+"deg)";s.style.opacity=0});setTimeout(()=>s.remove(),1000)}}
+function win(){tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)}
+function bad(el){tone(180,.25,"sawtooth",.08);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+const T=["🕯️","🍒","🍓","✨","🍭","🌸","⭐","🍬"];let cur=0;const tb=$("#tb");
+T.forEach((e,i)=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>{cur=i;[...tb.children].forEach((c,j)=>c.classList.toggle("on",j===i))};tb.appendChild(b)});tb.children[0].classList.add("on");
+[["#ff9ec4","#fff4d6"],["#8d5a3b","#ffd1e6"],["#fff4d6","#b388ff"],["#7fd3ff","#ffe27f"]].forEach((p,i)=>{const b=document.createElement("button");b.textContent="🎨";b.style.background="linear-gradient(90deg,"+p[0]+" 50%,"+p[1]+" 50%)";b.onclick=()=>{$("#cake").style.setProperty("--c1",p[0]);$("#cake").style.setProperty("--c2",p[1]);tone(500,.1)};tb.appendChild(b)});
+const clr=document.createElement("button");clr.textContent="🧹";clr.onclick=()=>document.querySelectorAll(".d").forEach(d=>d.remove());tb.appendChild(clr);
+const blow=document.createElement("button");blow.textContent="💨";blow.onclick=()=>{const c=[...document.querySelectorAll(".d")].filter(d=>d.textContent==="🕯️");c.forEach(d=>{d.textContent="💨";setTimeout(()=>d.remove(),600)});if(c.length){win();say("Sretan rođendan!")}};tb.appendChild(blow);
+$("#cake").addEventListener("pointerdown",e=>{const r=$("#cake").getBoundingClientRect();const d=document.createElement("div");d.className="d";d.textContent=T[cur];d.style.left=(e.clientX-r.left)+"px";d.style.top=(e.clientY-r.top)+"px";$("#cake").appendChild(d);tone(500+Math.random()*400,.1,"triangle")});
+</script></body></html>

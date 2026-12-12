@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lukasov Kviz</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;min-height:100%;background:linear-gradient(135deg,#1b1347,#3a1c71 50%,#d76d77);font-family:system-ui,Arial,sans-serif;color:#fff}
+.w{max-width:620px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.bar{height:10px;border-radius:9px;background:#ffffff30;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#3dff9a);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-weight:800;opacity:.9}
+.q{font-size:clamp(22px,5.5vw,32px);font-weight:900;line-height:1.25;text-align:center;padding:10px 4px;min-height:96px;display:flex;align-items:center;justify-content:center}
+.a{display:grid;gap:10px}
+.a button{font:inherit;font-size:clamp(17px,4.4vw,22px);font-weight:800;border:0;border-radius:16px;padding:16px;background:#ffffff1f;color:#fff;border:2px solid #ffffff33;cursor:pointer;text-align:left;transition:transform .12s,background .2s}
+.a button:active{transform:scale(.97)}
+.a button.ok{background:#1fbf6a;border-color:#8dffc0}.a button.no{background:#d9374f;border-color:#ff9aa8;animation:sh .35s}.a button:disabled{cursor:default}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.big{font-size:64px;text-align:center}.res{text-align:center;font-size:20px;line-height:1.5}
+.go{border:0;border-radius:99px;padding:16px 30px;font-size:22px;font-weight:900;background:#ffd23f;color:#2a1a00;cursor:pointer;margin:6px auto;display:block;box-shadow:0 6px 0 #b8901b}
+h1{margin:0;text-align:center;font-size:clamp(30px,8vw,48px)}
+</style></head><body><div class="w" id="w"></div>
+<script>
+const Q=[
+["Glavni grad Hrvatske je…",["Zagreb","Split","Rijeka","Osijek"],0],
+["Koje more oplakuje hrvatsku obalu?",["Jadransko","Crno","Sjeverno","Crveno"],0],
+["Koji je najviši vrh Hrvatske?",["Dinara","Sljeme","Učka","Velebit"],0],
+["Koja je valuta u Hrvatskoj?",["Euro","Kuna","Dolar","Funta"],0],
+["Koliko planeta ima Sunčev sustav?",["8","7","9","10"],0],
+["Koja je najveća životinja na svijetu?",["Plavi kit","Slon","Žirafa","Morski pas"],0],
+["Miješanjem plave i žute nastaje…",["Zelena","Ljubičasta","Narančasta","Smeđa"],0],
+["Koliko je 7 × 8?",["56","54","48","64"],0],
+["Koji je najveći planet?",["Jupiter","Saturn","Mars","Zemlja"],0],
+["Glavni grad Francuske je…",["Pariz","Rim","Madrid","London"],0],
+["Koliko nogu ima pauk?",["8","6","10","4"],0],
+["Najbrža kopnena životinja je…",["Gepard","Lav","Konj","Zec"],0],
+["U kojem gradu je Dioklecijanova palača?",["Split","Zadar","Pula","Šibenik"],0],
+["Plitvička jezera su…",["Nacionalni park","Grad","Otok","Planina"],0],
+["Nikola Tesla rođen je u mjestu…",["Smiljan","Zagreb","Gospić","Karlovac"],0],
+["Koliko igrača ima jedna nogometna momčad na terenu?",["11","9","10","12"],0],
+["Koje je mjesto Hrvatska osvojila na SP-u 2018.?",["Drugo","Prvo","Treće","Četvrto"],0],
+["Koja je država najveća na svijetu?",["Rusija","Kina","SAD","Kanada"],0],
+["Što proizvode pčele?",["Med","Mlijeko","Svilu","Sir"],0],
+["Koliko minuta ima jedan sat?",["60","100","30","24"],0],
+["Koji plin udišemo da bismo živjeli?",["Kisik","Dušik","Helij","Vodik"],0],
+["Na kojoj se temperaturi voda smrzava?",["0 °C","10 °C","−10 °C","100 °C"],0],
+["Koja stvar u Minecraftu eksplodira?",["Creeper","Zombi","Svinja","Kostur"],0],
+["Od čega se u Minecraftu pravi crafting table?",["Daske","Kamen","Pijesak","Željezo"],0],
+["Koliko kontinenata ima na Zemlji?",["7","5","6","8"],0],
+["Koji grad zovu 'Biser Jadrana'?",["Dubrovnik","Osijek","Varaždin","Karlovac"],0],
+["Koji je od ovih hrvatski otok?",["Hvar","Kreta","Malta","Sicilija"],0],
+["Koliko strana ima kocka?",["6","4","8","12"],0],
+["Koji je najveći ocean?",["Tihi","Atlantski","Indijski","Arktički"],0],
+["Tko je naslikao Mona Lisu?",["Leonardo da Vinci","Picasso","Van Gogh","Michelangelo"],0],
+["Koja životinja daje mlijeko?",["Krava","Kokoš","Riba","Žaba"],0],
+["Koliko je 100 ÷ 4?",["25","20","40","50"],0],
+["Koji se planet zove 'crveni planet'?",["Mars","Venera","Merkur","Neptun"],0],
+["Glavni grad Njemačke je…",["Berlin","Beč","Prag","Varšava"],0],
+["Koje su boje na hrvatskoj zastavi?",["Crvena, bijela, plava","Crvena, žuta, zelena","Plava, bijela, crna","Zelena, bijela, crvena"],0],
+["Koja je najviša planina na svijetu?",["Mount Everest","Mont Blanc","Triglav","Kilimandžaro"],0],
+["U kojem je gradu stadion Maksimir?",["Zagreb","Split","Rijeka","Pula"],0],
+["Što je Sunce?",["Zvijezda","Planet","Mjesec","Komet"],0],
+["Koliko je 9 + 10?",["19","18","21","20"],0],
+["Kako se zove naša galaksija?",["Mliječni put","Andromeda","Orion","Sirius"],0],
+["Koji metal je tekući na sobnoj temperaturi?",["Živa","Željezo","Zlato","Bakar"],0],
+["Koja životinja leti kroz cijevi u Flappy Lukas?",["Ptica","Riba","Zec","Krava"],0],
+["Koji je glavni sastojak kruha?",["Brašno","Šećer","Sol","Med"],0]
+];
+const w=document.getElementById("w");let best=+(localStorage.getItem("kv_best")||0);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function home(){w.innerHTML='<div class="big">🧠</div><h1>Lukasov Kviz</h1><div class="res">'+Q.length+' pitanja, svaki put 10 nasumičnih.<br>4 ponuđena odgovora, samo jedan je točan.<br>Rekord: <b>'+best+'/10</b></div><button class="go" id="st">▶ Kreni</button>';document.getElementById("st").onclick=run}
+function run(){const qs=shuffle(Q).slice(0,10);let i=0,s=0,streak=0;
+ function show(){const q=qs[i],opts=shuffle(q[1].map((t,k)=>({t,k})));
+  w.innerHTML='<div class="meta"><span>Pitanje '+(i+1)+'/10</span><span>⭐ '+s+(streak>1?' 🔥'+streak:'')+'</span></div><div class="bar"><i style="width:'+(i*10)+'%"></i></div><div class="q">'+q[0]+'</div><div class="a" id="a"></div>';
+  const a=document.getElementById("a");opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.onclick=()=>{[...a.children].forEach(x=>x.disabled=true);const ok=o.k===q[2];if(ok){b.classList.add("ok");s++;streak++}else{b.classList.add("no");streak=0;[...a.children].forEach((x,j)=>{if(opts[j].k===q[2])x.classList.add("ok")})}
+   setTimeout(()=>{i++;i<10?show():end()},ok?650:1300)};a.appendChild(b)})}
+ function end(){if(s>best){best=s;localStorage.setItem("kv_best",best)}const t=s===10?"🏆 Savršeno! Genije!":s>=8?"🔥 Odlično!":s>=5?"👍 Dobro!":"💪 Probaj opet, bit će bolje!";
+  w.innerHTML='<div class="big">'+(s>=8?"🎉":"🎯")+'</div><h1>'+s+' / 10</h1><div class="res">'+t+'<br>Rekord: <b>'+best+'/10</b></div><button class="go" id="again">🔄 Opet</button>';document.getElementById("again").onclick=run}
+ show()}
+home();window.__q=Q;
+</script></body></html>

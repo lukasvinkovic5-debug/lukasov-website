@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pogodi životinju</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#ffd68a,#ff9ec4)}
+.top{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:24px;font-size:clamp(18px,4vw,28px);padding:12px 22px;background:#fff;color:#a23d8c;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .35s}
+.c{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:60px 12px 12px}
+.q{font-size:clamp(26px,6vw,44px);font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.2);text-align:center}
+.o{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.o button{border:0;border-radius:28px;background:#fff;box-shadow:0 7px 0 rgba(0,0,0,.18);cursor:pointer;font-size:clamp(60px,16vw,120px);width:clamp(100px,26vw,190px);height:clamp(100px,26vw,190px);line-height:1;padding:0;transition:transform .15s}
+.o button:active{transform:scale(.92)}
+.big{font-size:clamp(60px,16vw,120px);line-height:1;min-height:1.3em;text-align:center;word-break:break-all;max-width:94vw}
+#sc{position:fixed;right:14px;top:10px;color:#fff;font-weight:900;font-size:28px}
+</style></head><body>
+<div class="top">🐾 Pogodi životinju</div><div id="sc">⭐ 0</div><div class="c"><div class="q" id="q"></div><div class="o" id="o"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hr-HR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,type,v){d=d||.25;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function boom(x,y,em){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=em||["⭐","💖","🌸","✨","🎈"][i%5];s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;font-size:"+(20+Math.random()*20)+"px;pointer-events:none;z-index:99;transition:all .9s ease-out;opacity:1";document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform="translate("+((Math.random()-.5)*300)+"px,"+((Math.random()-.8)*300)+"px) rotate("+(Math.random()*360)+"deg)";s.style.opacity=0});setTimeout(()=>s.remove(),1000)}}
+function win(){tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)}
+function bad(el){tone(180,.25,"sawtooth",.08);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+const A=[["🐱","mačka"],["🐶","pas"],["🐮","krava"],["🐷","svinja"],["🐴","konj"],["🐑","ovca"],["🐔","kokoš"],["🐸","žaba"],["🐘","slon"],["🦁","lav"],["🐰","zec"],["🐻","medvjed"],["🐟","riba"],["🦆","patka"],["🐵","majmun"],["🐯","tigar"]];let s=0,cur;
+function next(){const t=shuffle(A).slice(0,3);cur=t[0];$("#q").textContent="Gdje je "+cur[1]+"?";say("Gdje je "+cur[1]+"?");const o=$("#o");o.innerHTML="";shuffle(t).forEach(a=>{const b=document.createElement("button");b.textContent=a[0];b.onclick=e=>{if(a===cur){s++;$("#sc").textContent="⭐ "+s;win();boom(e.clientX,e.clientY);say("Bravo!");setTimeout(next,1100)}else{bad(b);say("Pokušaj opet")}};o.appendChild(b)})}
+next();$("#q").onclick=()=>say("Gdje je "+cur[1]+"?");
+</script></body></html>

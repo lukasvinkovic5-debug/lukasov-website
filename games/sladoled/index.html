@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sladoledarna</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#a8edea,#fed6e3)}
+.top{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:24px;font-size:clamp(18px,4vw,28px);padding:12px 22px;background:#fff;color:#a23d8c;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .35s}
+.w{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:56px 8px 14px;gap:14px}
+#cone{position:relative;width:200px;flex:1;min-height:260px;max-height:62vh}
+#cn{position:absolute;bottom:0;left:50%;margin-left:-60px;width:0;height:0;border-left:60px solid transparent;border-right:60px solid transparent;border-top:150px solid #e0a458;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.sp{position:absolute;left:50%;width:110px;height:84px;margin-left:-55px;border-radius:50% 50% 45% 45%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.1);animation:pop .3s}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.fl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.fl button{width:66px;height:66px;border-radius:50%;border:5px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+</style></head><body>
+<div class="top">🍦 Sladoledarna</div><div class="w"><div id="cone"><div id="cn"></div></div><div class="fl" id="fl"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hr-HR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,type,v){d=d||.25;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function boom(x,y,em){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=em||["⭐","💖","🌸","✨","🎈"][i%5];s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;font-size:"+(20+Math.random()*20)+"px;pointer-events:none;z-index:99;transition:all .9s ease-out;opacity:1";document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform="translate("+((Math.random()-.5)*300)+"px,"+((Math.random()-.8)*300)+"px) rotate("+(Math.random()*360)+"deg)";s.style.opacity=0});setTimeout(()=>s.remove(),1000)}}
+function win(){tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)}
+function bad(el){tone(180,.25,"sawtooth",.08);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+const F=["#ff9ec4","#8d5a3b","#fff2b0","#7be07b","#b388ff","#ff9a3c","#7fd3ff","#ff4d4d"];const cone=$("#cone");let k=0;
+function add(c){if(k>=6){say("Sad pojedi!");return}const s=document.createElement("div");s.className="sp";s.style.background=c;s.style.bottom=(120+k*52)+"px";cone.appendChild(s);k++;tone(380+k*70,.15,"triangle")}
+F.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.onclick=()=>add(c);$("#fl").appendChild(b)});
+const e=document.createElement("button");e.textContent="😋";e.style.cssText="background:#fff;font-size:34px";e.onclick=ev=>{if(!k)return;cone.querySelectorAll(".sp").forEach(s=>s.remove());k=0;win();say("Mljac mljac, ukusno!");boom(ev.clientX,ev.clientY,"🍦")};$("#fl").appendChild(e);
+</script></body></html>

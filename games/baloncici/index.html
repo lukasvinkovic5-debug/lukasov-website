@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Balončići</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#8fd8ff,#e8f9ff)}
+.top{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:5;pointer-events:none}
+.btn{border:0;border-radius:24px;font-size:clamp(18px,4vw,28px);padding:12px 22px;background:#fff;color:#a23d8c;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.shake{animation:shake .35s}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+</style></head><body>
+<div class="top">🎈 <span id="n">0</span></div><canvas id="c"></canvas>
+<script>
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hr-HR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,type,v){d=d||.25;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function boom(x,y,em){for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent=em||["⭐","💖","🌸","✨","🎈"][i%5];s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;font-size:"+(20+Math.random()*20)+"px;pointer-events:none;z-index:99;transition:all .9s ease-out;opacity:1";document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform="translate("+((Math.random()-.5)*300)+"px,"+((Math.random()-.8)*300)+"px) rotate("+(Math.random()*360)+"deg)";s.style.opacity=0});setTimeout(()=>s.remove(),1000)}}
+function win(){tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)}
+function bad(el){tone(180,.25,"sawtooth",.08);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+const cv=$("#c"),x=cv.getContext("2d");let W,H,R;function fit(){R=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;x.setTransform(R,0,0,R,0,0)}addEventListener("resize",fit);fit();
+const COL=["#ff5c8a","#ffd23a","#5cc8ff","#7be07b","#b388ff","#ff9a3c"];let B=[],P=[],n=0;
+function add(y){B.push({x:40+Math.random()*(W-80),y:y===undefined?H+60:y,r:34+Math.random()*22,v:35+Math.random()*45,c:COL[Math.floor(Math.random()*COL.length)],ph:Math.random()*6})}
+for(let i=0;i<9;i++)add(Math.random()*H);
+function hit(e){const px=e.clientX,py=e.clientY;for(let i=B.length-1;i>=0;i--){const b=B[i];if(Math.hypot(px-b.x,py-b.y*1)<b.r*1.15){B.splice(i,1);n++;$("#n").textContent=n;tone(500+Math.random()*500,.15,"triangle");for(let k=0;k<16;k++)P.push({x:b.x,y:b.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.8)*300,l:.8,c:b.c});add();return}}}
+addEventListener("pointerdown",hit);
+let last=performance.now();(function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;x.clearRect(0,0,W,H);
+ for(const b of B){b.y-=b.v*dt;b.ph+=dt*2;b.x+=Math.sin(b.ph)*18*dt;if(b.y<-80){b.y=H+60;b.x=40+Math.random()*(W-80)}
+  x.strokeStyle="rgba(0,0,0,.25)";x.beginPath();x.moveTo(b.x,b.y+b.r*1.2);x.quadraticCurveTo(b.x+8,b.y+b.r*2,b.x,b.y+b.r*2.6);x.stroke();
+  x.fillStyle=b.c;x.beginPath();x.ellipse(b.x,b.y,b.r*.82,b.r,0,0,7);x.fill();x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.ellipse(b.x-b.r*.3,b.y-b.r*.35,b.r*.15,b.r*.3,.4,0,7);x.fill()}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<=0){P.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,7,7)}x.globalAlpha=1;requestAnimationFrame(loop)})(last);
+</script></body></html>
