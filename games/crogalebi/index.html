@@ -14,7 +14,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;displa
 <body>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje</div>
-<script>
+<script src="../shared/lk.js"></script><script>
 (function(){
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540,WW=1800,WH=1100,TAU=Math.PI*2;
@@ -115,6 +115,18 @@ addEventListener('blur',()=>{if(S==='game')S='pause'});
 window.__dbg={get:()=>({S,t,kills,hp:P&&P.hp,lvl,n:E&&E.length}),force:s=>{S=s}};
 let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(S==='game')update(dt);draw();requestAnimationFrame(loop)}
 reset();S='menu';requestAnimationFrame(loop);
+LK.register("crogalebi",{run:function(k){
+ if(typeof S==="undefined"||S!=="game"||!P){LK.toast("Cheat radi dok igraš");return}
+ switch(k){
+  case"heal":P.hp=P.max;break;
+  case"god":P.inv=30;break;
+  case"lvl":gain(need);break;
+  case"nuke":E.slice().forEach(function(e){hit(e,999)});break;
+  case"fire":P.cd*=.7;P.shots++;break;
+  case"dmg":P.dmg*=2;break;
+  case"speed":P.spd*=1.25;break;
+  case"mag":P.mag*=2.5;break;
+ }}});
 })();
 </script>
 </body>

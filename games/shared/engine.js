@@ -299,5 +299,13 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;try{update(dt);draw
   buildMenu();state="menu";showUI("menu")
  }catch(e){$("#load").textContent="Greška pri učitavanju: "+e.message}
  requestAnimationFrame(loop)})();
+if(window.LK){LK.register(window.MODE==="gorje"?"crogorje":"crodrift",{run:function(k){
+ if(typeof state==="undefined"||state!=="race"||!car){LK.toast("Cheat radi dok voziš");return}
+ switch(k){
+  case"time":timeLeft+=30;break;
+  case"score":score+=2000;break;
+  case"nitro":car.u=car.u*1.35+6;break;
+  case"stop":car.u=0;car.v=0;car.r=0;break;
+ }}});}
 window.__dbg={get car(){return car},get state(){return state},get tr(){return tr},start,get idx(){return idx},set idx(v){idx=v}};
 })();

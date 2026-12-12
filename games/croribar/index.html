@@ -17,7 +17,7 @@ canvas{width:100vw;height:100vh;object-fit:contain;display:block;touch-action:no
 <body>
 <div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje 🌊</div>
-<script>
+<script src="../shared/lk.js"></script><script>
 (function(){
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const W=960,H=540;
@@ -146,6 +146,16 @@ reset();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+LK.register("croribar",{run:function(k){
+ if(typeof st==="undefined"||st!=="play"||!S){LK.toast("Cheat radi dok igraš");return}
+ switch(k){
+  case"time":S.time=Math.min(99,S.time+20);break;
+  case"combo":S.combo=16;S.ct=8;break;
+  case"score":S.score+=500;break;
+  case"nojelly":S.jelly.length=0;S.jt=25;break;
+  case"fish":for(var i=0;i<12;i++)spawn(true);break;
+  case"turbo":S.vx+=Math.cos(S.a)*380;S.vy+=Math.sin(S.a)*380;break;
+ }}});
 })();
 </script>
 </body>

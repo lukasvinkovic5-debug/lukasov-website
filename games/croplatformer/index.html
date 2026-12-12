@@ -16,7 +16,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;displa
 <body>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje</div>
-<script>
+<script src="../shared/lk.js"></script><script>
 (function(){
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -305,6 +305,14 @@ function loadingScreen(p){g.fillStyle='#0b1219';g.fillRect(0,0,W,H);txt('Učitav
  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;game.update(dt);game.draw();requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 })();
+LK.register("croplatformer",{run:function(k){
+ var w=game&&game.world;if(!w||w.game_over||w.won){LK.toast("Cheat radi dok igraš level");return}
+ switch(k){
+  case"life":w.lives=Math.min(9,w.lives+4);break;
+  case"shield":w.inv=30;break;
+  case"coins":w.coins.forEach(function(c){c[2]=true});w.coins_got=Math.max(w.coins_got,w.req);break;
+  case"goal":w.coins.forEach(function(c){c[2]=true});w.coins_got=Math.max(w.coins_got,w.req);w.px=w.goal.x-PW/2;w.py=w.goal.y-PH-1;w.vy=0;w.inv=3;break;
+ }}});
 })();
 </script>
 </body>

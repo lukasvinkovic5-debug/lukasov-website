@@ -15,7 +15,7 @@ canvas{background:transparent;position:fixed;inset:0;width:100vw;height:100vh;ob
 <canvas id="gl" width="960" height="540"></canvas>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje</div>
-<script>
+<script src="../shared/lk.js"></script><script>
 (function(){
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540,TAU=Math.PI*2;
@@ -566,6 +566,17 @@ window.__dbg={get cls(){return P&&P.cls},gold:n=>{P.gold=n},get:()=>({S,run:run&
  start:c=>{sel=c;SAVE.chars[c]=1;newRun()},god:v=>{god=v},jump:(b,r)=>{run.biome=b;run.ri=r;loadRoom()},clear:()=>{for(const e of E)if(!e.dead)killE(e)},tp:(x,y)=>{P.x=x;P.y=y},ents:()=>E.map(e=>[e.t,e.x|0,e.y|0,e.hp,e.boss]),take:i=>takeBoon(i),save:()=>SAVE,key:(k,v)=>{keys[k]=v},setS:s=>{S=s},hit:()=>{for(const e of E)if(e.boss)e.hp=Math.round(e.mhp*.45)}};
 let last=performance.now();function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;tm+=S==='play'?0:dt;if(S==='play')update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+LK.register("crolegende",{run:function(k){
+ if(typeof S==="undefined"||S!=="play"||!P){LK.toast("Cheat radi dok igraš");return}
+ switch(k){
+  case"god":god=!god;LK.toast("God mode "+(god?"UKLJUČEN":"ISKLJUČEN"));break;
+  case"heal":P.hp=P.mhp;break;
+  case"dmg":P.dmg*=1.5;break;
+  case"speed":P.spd*=1.2;break;
+  case"crit":P.crit=Math.min(.9,P.crit+.3);break;
+  case"nuke":E.slice().forEach(function(e){if(!e.dead)killE(e)});break;
+  case"gold":P.gold=(P.gold||0)+100;break;
+ }}});
 })();
 </script>
 </body>

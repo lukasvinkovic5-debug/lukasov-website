@@ -35,9 +35,57 @@ var CAT=[
  {id:"gt_night",g:"crogta",c:"Cheat",n:"Ponoć",d:"CroGTA: postaje noć",p:2,t:"cheat",k:"midnight"},
  {id:"gt_slow",g:"crogta",c:"Cheat",n:"Usporeno vrijeme",d:"CroGTA: slow-mo, uključi/isključi",p:6,t:"cheat",k:"slowmo"},
  {id:"gt_fast",g:"crogta",c:"Cheat",n:"Super sprint",d:"CroGTA: brže trčanje",p:5,t:"cheat",k:"fastrun"},
- {id:"gt_nuke",g:"crogta",c:"Cheat",n:"Eksplozija",d:"CroGTA: razneseš sve oko sebe",p:10,t:"cheat",k:"nukem"}
+ {id:"gt_nuke",g:"crogta",c:"Cheat",n:"Eksplozija",d:"CroGTA: razneseš sve oko sebe",p:10,t:"cheat",k:"nukem"},
+ {id:"cc_creative",g:"crocraft",c:"Cheat",n:"Kreativni mod (uklj/isklj)",d:"CroCraft: prebacuje kreativno/preživljavanje",p:10,t:"cheat",k:"creative"},
+ {id:"cc_fly",g:"crocraft",c:"Cheat",n:"Letenje",d:"CroCraft: uključi/isključi letenje",p:6,t:"cheat",k:"fly"},
+ {id:"cc_god",g:"crocraft",c:"Cheat",n:"God mode",d:"CroCraft: neranjiv, uključi/isključi",p:8,t:"cheat",k:"god"},
+ {id:"cc_speed",g:"crocraft",c:"Cheat",n:"Super brzina",d:"CroCraft: trčiš 3x brže, uključi/isključi",p:4,t:"cheat",k:"speed"},
+ {id:"cc_jump",g:"crocraft",c:"Cheat",n:"Super skok",d:"CroCraft: skačeš mnogo više, uključi/isključi",p:4,t:"cheat",k:"jump"},
+ {id:"cc_moon",g:"crocraft",c:"Cheat",n:"Mjesečeva gravitacija",d:"CroCraft: lagana gravitacija, uključi/isključi",p:4,t:"cheat",k:"moon"},
+ {id:"cc_tools",g:"crocraft",c:"Cheat",n:"Dijamantni alati",d:"CroCraft: dijamantni pijuk, sjekira, lopata i mač",p:8,t:"cheat",k:"tools"},
+ {id:"cc_ores",g:"crocraft",c:"Cheat",n:"Rudarski paket",d:"CroCraft: dijamanti, zlato, željezo, ugljen, obsidijan",p:5,t:"cheat",k:"ores"},
+ {id:"cc_blocks",g:"crocraft",c:"Cheat",n:"Građevinski paket",d:"CroCraft: po 64 bloka za gradnju",p:4,t:"cheat",k:"blocks"},
+ {id:"cc_food",g:"crocraft",c:"Cheat",n:"Hrana i zdravlje",d:"CroCraft: pun život, puna glad i pečene svinjetine",p:2,t:"cheat",k:"food"},
+ {id:"cc_noon",g:"crocraft",c:"Cheat",n:"Podne",d:"CroCraft: postaje dan",p:1,t:"cheat",k:"noon"},
+ {id:"cc_night",g:"crocraft",c:"Cheat",n:"Ponoć",d:"CroCraft: postaje noć",p:1,t:"cheat",k:"night"},
+ {id:"cc_peace",g:"crocraft",c:"Cheat",n:"Mir (bez zombija)",d:"CroCraft: makne zombije i drži mir",p:5,t:"cheat",k:"peace"},
+ {id:"cc_keep",g:"crocraft",c:"Cheat",n:"Zadrži inventar",d:"CroCraft: ne gubiš stvari kad umreš",p:4,t:"cheat",k:"keep"},
+ {id:"cc_zoo",g:"crocraft",c:"Cheat",n:"Svinjarija",d:"CroCraft: dozove 8 svinja",p:3,t:"cheat",k:"zoo"},
+ {id:"cc_home",g:"crocraft",c:"Cheat",n:"Dom (postavi i vrati se)",d:"CroCraft: prvi put postavi dom, svaki sljedeći te vrati",p:2,t:"cheat",k:"home"},
+ {id:"cc_glass",g:"crocraft",c:"Cheat",n:"Staklena platforma",d:"CroCraft: 7x7 staklo ispod nogu",p:4,t:"cheat",k:"glass"},
+ {id:"gb_heal",g:"crogalebi",c:"Cheat",n:"Pun život",d:"CroGalebi: život na maksimum",p:2,t:"cheat",k:"heal"},
+ {id:"gb_god",g:"crogalebi",c:"Cheat",n:"Neranjiv 30 s",d:"CroGalebi: 30 sekundi bez štete",p:6,t:"cheat",k:"god"},
+ {id:"gb_lvl",g:"crogalebi",c:"Cheat",n:"Level up odmah",d:"CroGalebi: odmah dobiješ novi level",p:4,t:"cheat",k:"lvl"},
+ {id:"gb_nuke",g:"crogalebi",c:"Cheat",n:"Bomba",d:"CroGalebi: uništi sve neprijatelje",p:5,t:"cheat",k:"nuke"},
+ {id:"gb_fire",g:"crogalebi",c:"Cheat",n:"Brža paljba + metak više",d:"CroGalebi: jača paljba",p:6,t:"cheat",k:"fire"},
+ {id:"gb_dmg",g:"crogalebi",c:"Cheat",n:"Dvostruka šteta",d:"CroGalebi: šteta x2",p:5,t:"cheat",k:"dmg"},
+ {id:"gb_speed",g:"crogalebi",c:"Cheat",n:"Brže noge",d:"CroGalebi: +25% brzine",p:3,t:"cheat",k:"speed"},
+ {id:"gb_mag",g:"crogalebi",c:"Cheat",n:"Veliki magnet",d:"CroGalebi: skupljaš s daleka",p:3,t:"cheat",k:"mag"},
+ {id:"rb_time",g:"croribar",c:"Cheat",n:"+20 sekundi",d:"CroRibar: produži vrijeme",p:3,t:"cheat",k:"time"},
+ {id:"rb_combo",g:"croribar",c:"Cheat",n:"Combo x5",d:"CroRibar: odmah najveći množitelj",p:4,t:"cheat",k:"combo"},
+ {id:"rb_score",g:"croribar",c:"Cheat",n:"+500 bodova",d:"CroRibar: bodovi gratis",p:4,t:"cheat",k:"score"},
+ {id:"rb_nojelly",g:"croribar",c:"Cheat",n:"Bez meduza",d:"CroRibar: makne meduze na neko vrijeme",p:4,t:"cheat",k:"nojelly"},
+ {id:"rb_fish",g:"croribar",c:"Cheat",n:"Puno ribe",d:"CroRibar: more se napuni ribom",p:3,t:"cheat",k:"fish"},
+ {id:"rb_turbo",g:"croribar",c:"Cheat",n:"Turbo",d:"CroRibar: gurne brod naprijed",p:3,t:"cheat",k:"turbo"},
+ {id:"pl_life",g:"croplatformer",c:"Cheat",n:"+4 života",d:"CroPlatformer: dodaje 4 života",p:3,t:"cheat",k:"life"},
+ {id:"pl_shield",g:"croplatformer",c:"Cheat",n:"Štit 30 s",d:"CroPlatformer: 30 s neranjivosti",p:5,t:"cheat",k:"shield"},
+ {id:"pl_coins",g:"croplatformer",c:"Cheat",n:"Sve skupljeno",d:"CroPlatformer: sva srca/novčići skupljeni",p:6,t:"cheat",k:"coins"},
+ {id:"pl_goal",g:"croplatformer",c:"Cheat",n:"Teleport do cilja",d:"CroPlatformer: skupi sve i teleportira te na cilj",p:10,t:"cheat",k:"goal"},
+ {id:"lg_god",g:"crolegende",c:"Cheat",n:"God mode",d:"CroLegende: neranjiv, uključi/isključi",p:8,t:"cheat",k:"god"},
+ {id:"lg_heal",g:"crolegende",c:"Cheat",n:"Pun život",d:"CroLegende: život na maksimum",p:2,t:"cheat",k:"heal"},
+ {id:"lg_dmg",g:"crolegende",c:"Cheat",n:"+50% šteta",d:"CroLegende: jači udarci",p:5,t:"cheat",k:"dmg"},
+ {id:"lg_speed",g:"crolegende",c:"Cheat",n:"+20% brzina",d:"CroLegende: brže trčanje",p:3,t:"cheat",k:"speed"},
+ {id:"lg_crit",g:"crolegende",c:"Cheat",n:"Kritični udarci",d:"CroLegende: veća šansa za kritični pogodak",p:4,t:"cheat",k:"crit"},
+ {id:"lg_nuke",g:"crolegende",c:"Cheat",n:"Očisti sobu",d:"CroLegende: ubije sve neprijatelje u sobi",p:6,t:"cheat",k:"nuke"},
+ {id:"lg_gold",g:"crolegende",c:"Cheat",n:"+100 zlata",d:"CroLegende: zlato za ovaj run",p:3,t:"cheat",k:"gold"},
+ {id:"dr_time",g:"crodrift",c:"Cheat",n:"+30 sekundi",d:"CroDrift: produži vrijeme",p:5,t:"cheat",k:"time"},
+ {id:"dr_score",g:"crodrift",c:"Cheat",n:"+2000 bodova",d:"CroDrift: bodovi gratis",p:4,t:"cheat",k:"score"},
+ {id:"dr_nitro",g:"crodrift",c:"Cheat",n:"Nitro",d:"CroDrift: nagli ubrzaj",p:4,t:"cheat",k:"nitro"},
+ {id:"dr_stop",g:"crodrift",c:"Cheat",n:"Stani odmah",d:"CroDrift: auto stane",p:2,t:"cheat",k:"stop"},
+ {id:"gj_nitro",g:"crogorje",c:"Cheat",n:"Nitro",d:"CroGorje: nagli ubrzaj",p:4,t:"cheat",k:"nitro"},
+ {id:"gj_stop",g:"crogorje",c:"Cheat",n:"Stani odmah",d:"CroGorje: auto stane",p:2,t:"cheat",k:"stop"}
 ];
-var GN={site:"Stranica",flappy:"Flappy Lukas",crogta:"CroGTA"};
+var GN={site:"Stranica",flappy:"Flappy Lukas",crogta:"CroGTA",crocraft:"CroCraft",crolegende:"CroLegende 3D",croplatformer:"CroPlatformer",crogalebi:"CroGalebi",croribar:"CroRibar",crodrift:"CroDrift",crogorje:"CroGorje"};
 function defAcc(){return{v:1,name:"",prem:false,bolts:0,total:0,own:{},on:{},eq:{},cp:1,made:0}}
 var acc=defAcc(),consent=false,handlers={},cbs=[],game="site";
 function chk(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -95,7 +143,7 @@ function ready(f){if(document.body)f();else document.addEventListener("DOMConten
 function paint(){badge.textContent=(acc.prem?"⭐ PREMIUM":"🔩")+" "+acc.bolts+(acc.eq.badge?" "+acc.eq.badge:"");if(panel)render()}
 function toast(t){ready(function(){var d=document.createElement("div");d.className="lkt";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)})}
 var panel=null,tab="acc";
-function openPanel(t){if(panel)return;tab=t||(game!=="site"&&LK.premium()?"ch":"acc");panel=document.createElement("div");panel.className="lkp";panel.onclick=function(e){if(e.target===panel)closePanel()};document.body.appendChild(panel);render()}
+function openPanel(t){if(panel)return;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}tab=t||(game!=="site"&&LK.premium()?"ch":"acc");panel=document.createElement("div");panel.className="lkp";panel.onclick=function(e){if(e.target===panel)closePanel()};document.body.appendChild(panel);render()}
 function closePanel(){if(panel){panel.remove();panel=null}}
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
 function render(){if(!panel)return;var h='<div><button class="x" id="lkx">✕</button><h2>🔩 Lukasov račun</h2>';
@@ -107,7 +155,7 @@ function render(){if(!panel)return;var h='<div><button class="x" id="lkx">✕</b
    if(!acc.prem)h+='<p><a class="bt g" style="text-decoration:none;display:inline-block" href="'+base()+'maraton/index.html">🏁 Kreni u Lukasov Maraton</a></p>'}}
  else if(tab==="shop"){
   if(!acc.prem)h+='<p>🔒 Trgovina je samo za <b>Premium</b> račune. Prođi Lukasov Maraton da je otključaš. Vijke ćeš zadržati.</p>';
-  var gs=["site","flappy","crogta"];gs.forEach(function(g){h+='<h2 style="font-size:17px;margin-top:14px">'+GN[g]+'</h2>';CAT.filter(function(c){return c.g===g}).forEach(function(c){var own=!!acc.own[c.id];
+  var gs=["site","flappy","crogta","crocraft","crolegende","croplatformer","crogalebi","croribar","crodrift","crogorje"];gs.forEach(function(g){h+='<h2 style="font-size:17px;margin-top:14px">'+GN[g]+'</h2>';CAT.filter(function(c){return c.g===g}).forEach(function(c){var own=!!acc.own[c.id];
    h+='<div class="row"><div><b>'+c.c+': '+c.n+'</b><small>'+c.d+'</small></div>'+(own?'<span style="color:#7dffb0;font-weight:800">✔ tvoje</span>':'<button class="bt g" data-b="'+c.id+'" '+((!acc.prem||acc.bolts<c.p)?"disabled":"")+'>'+c.p+' 🔩</button>')+'</div>'})})}
  else if(tab==="ch"){
   var mine=CAT.filter(function(c){return c.g===game&&acc.own[c.id]&&acc.prem});
@@ -136,5 +184,6 @@ function hideBanner(){if(banner){banner.remove();banner=null}}
 function showBanner(){if(consent||banner)return;banner=el('<div class="lkc"><span>🍪 Ova stranica koristi kolačiće za <b>Lukasov račun</b>, zlatne vijke i otključane stvari. Spremaju se samo u tvom pregledniku.</span><span><button class="bt g" id="lka" style="border:0;border-radius:12px;padding:9px 14px;font:800 14px system-ui;background:#ffd23a;color:#2a1a00;cursor:pointer">Prihvaćam</button></span></div>');
  document.body.appendChild(banner);banner.querySelector("#lka").onclick=function(){LK.giveConsent();hideBanner();if(!acc.name)setTimeout(function(){openPanel("acc")},300)}}
 load();
+addEventListener("keydown",function(e){if(e.code==="F4"&&game!=="site"){e.preventDefault();panel?closePanel():openPanel()}});
 ready(function(){document.body.appendChild(badge);paint();applyTheme();setTimeout(showBanner,700)});
 })();

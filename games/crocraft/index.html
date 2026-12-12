@@ -1041,4 +1041,27 @@ function boot(){loadSettings();App.touch=App.S.touchUI;
  window.__app=App;}
 window.addEventListener('DOMContentLoaded',boot);
 
+</script><script src="../shared/lk.js"></script><script>
+LK.register("crocraft",{run:function(k){
+ var g=App.g;if(!g||!g.p||App.menu){LK.toast("Prvo pokreni ili učitaj svijet");return}
+ var p=g.p,R=function(c){runCommand(g,c)};
+ switch(k){
+  case"creative":R("/gm "+(g.mode==="creative"?"s":"c"));break;
+  case"fly":R("/fly");break;
+  case"god":R("/god");break;
+  case"speed":R("/speed "+((p.speedMul||1)>1?1:3));break;
+  case"jump":R("/jump "+((p.jumpBoost||0)>0?0:4));break;
+  case"moon":R("/gravity "+((p.grav==null?1:p.grav)<1?1:.4));break;
+  case"tools":["diamond_pickaxe","diamond_axe","diamond_shovel","diamond_sword"].forEach(function(n){R("/give "+n+" 1")});break;
+  case"ores":R("/give diamond 32");R("/give gold_ingot 32");R("/give iron_ingot 64");R("/give coal 64");R("/give obsidian 16");break;
+  case"blocks":["oak_planks","cobblestone","glass","stone","oak_log","sandstone","snow_block","ice"].forEach(function(n){R("/give "+n+" 64")});break;
+  case"food":R("/heal");R("/feed");R("/give cooked_porkchop 16");break;
+  case"noon":R("/sun");break;
+  case"night":R("/night");break;
+  case"peace":R("/difficulty peaceful");R("/killall");break;
+  case"keep":R("/gamerule keepInventory true");break;
+  case"zoo":R("/summon pig 8");break;
+  case"home":R(g.home?"/home":"/sethome");break;
+  case"glass":R("/fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 glass");break;
+ }}});
 </script></body></html>
