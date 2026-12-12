@@ -15,6 +15,7 @@ html,body{margin:0;min-height:100%;background:linear-gradient(135deg,#1b1347,#3a
 .go{border:0;border-radius:99px;padding:16px 30px;font-size:22px;font-weight:900;background:#ffd23f;color:#2a1a00;cursor:pointer;margin:6px auto;display:block;box-shadow:0 6px 0 #b8901b}
 h1{margin:0;text-align:center;font-size:clamp(30px,8vw,48px)}
 </style></head><body><div class="w" id="w"></div>
+<script src="../_shared/lk.js"></script>
 <script>
 const Q=[
 ["Glavni grad Hrvatske je…",["Zagreb","Split","Rijeka","Osijek"],0],
@@ -69,7 +70,7 @@ function run(){const qs=shuffle(Q).slice(0,10);let i=0,s=0,streak=0;
   w.innerHTML='<div class="meta"><span>Pitanje '+(i+1)+'/10</span><span>⭐ '+s+(streak>1?' 🔥'+streak:'')+'</span></div><div class="bar"><i style="width:'+(i*10)+'%"></i></div><div class="q">'+q[0]+'</div><div class="a" id="a"></div>';
   const a=document.getElementById("a");opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.onclick=()=>{[...a.children].forEach(x=>x.disabled=true);const ok=o.k===q[2];if(ok){b.classList.add("ok");s++;streak++}else{b.classList.add("no");streak=0;[...a.children].forEach((x,j)=>{if(opts[j].k===q[2])x.classList.add("ok")})}
    setTimeout(()=>{i++;i<10?show():end()},ok?650:1300)};a.appendChild(b)})}
- function end(){if(s>best){best=s;localStorage.setItem("kv_best",best)}const t=s===10?"🏆 Savršeno! Genije!":s>=8?"🔥 Odlično!":s>=5?"👍 Dobro!":"💪 Probaj opet, bit će bolje!";
+ function end(){try{if(s===10&&window.LK&&LK.consent())LK.addBolts(2)}catch(e){}if(s>best){best=s;localStorage.setItem("kv_best",best)}const t=s===10?"🏆 Savršeno! Genije!":s>=8?"🔥 Odlično!":s>=5?"👍 Dobro!":"💪 Probaj opet, bit će bolje!";
   w.innerHTML='<div class="big">'+(s>=8?"🎉":"🎯")+'</div><h1>'+s+' / 10</h1><div class="res">'+t+'<br>Rekord: <b>'+best+'/10</b></div><button class="go" id="again">🔄 Opet</button>';document.getElementById("again").onclick=run}
  show()}
 home();window.__q=Q;
