@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Božićni bor</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a33;font-family:system-ui,Arial,sans-serif;color:#fff;touch-action:none}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%}
+#bar{position:fixed;left:0;right:0;bottom:0;background:rgba(10,14,30,.86);backdrop-filter:blur(8px);border-top:2px solid #ffffff22;padding:6px 6px 8px;z-index:5}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#tabs button{flex:none;border:0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:800;background:#ffffff1c;color:#fff;cursor:pointer}
+#tabs button.on{background:#ff4d6d}
+#grid{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;min-height:56px}
+#grid button{flex:none;width:52px;height:52px;border-radius:14px;border:3px solid transparent;background:#ffffff18;font-size:30px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+#grid button.on{border-color:#ffd23f;background:#ffffff30}
+#grid .wide{width:auto;padding:0 14px;font-size:15px;font-weight:800;color:#fff}
+.tp{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:space-between;z-index:5;pointer-events:none}
+.tp div{pointer-events:auto;display:flex;gap:6px}.tp button{border:0;border-radius:14px;padding:9px 13px;font-size:18px;background:#ffffff26;color:#fff;font-weight:800;cursor:pointer}
+.tp button.on{background:#ff4d6d}
+</style></head><body><canvas id="c"></canvas>
+<div class="tp"><div><button id="undo">↩️</button><button id="era">🗑️ Gumica</button><button id="clr">🧹</button></div><div><button id="snow" class="on">❄️</button><button id="sz">⭕ Veličina</button><button id="save">💾</button></div></div>
+<div id="bar"><div id="tabs"></div><div id="grid"></div></div>
+<script>
+const cv=document.getElementById("c"),x=cv.getContext("2d");let W,H,R,TH,CX,BY;
+function fit(){R=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;x.setTransform(R,0,0,R,0,0);const bh=document.getElementById("bar").offsetHeight+20;TH=Math.min((H-bh-70)*.98,W*1.15);CX=W/2;BY=H-bh-TH*.1}
+addEventListener("resize",fit);fit();addEventListener("load",fit);
+const $=s=>document.querySelector(s);
+const BC=["#ff3b3b","#ff7a1a","#ffd23a","#4cd964","#1fbf9a","#2fa8ff","#3a5bff","#a259ff","#ff5cc8","#ffffff","#c9a14a","#c0c8d4","#222a44","#ff9aa8","#8affc1","#7a4b2a"];
+const EMO=["⭐","🌟","🎁","🔔","🍬","🍭","⛄","🦌","🧦","🕯️","🍪","🍎","❤️","🎀","🧸","🔮","🍊","🍇","🍓","🎅","🤶","🧝","🪩","❄️","🥨","🍩","🧁","🎈","🦋","🌸","🐞","🐧","🦄","👼","🪅","🎶","💎","🍒","🥕","🪀","🎺","🎄","🌈","☃️","🛷","🍫","🍰","🪁"];
+const TREE=[["Zeleni",["#2f9e44","#0b5d2a"]],["Tamnozeleni",["#1c6b3a","#073b1c"]],["Plavi",["#4aa3ff","#1b3f9c"]],["Roza",["#ff8fc8","#c2307f"]],["Ljubičasti",["#b388ff","#5a2bb5"]],["Crveni",["#ff5a5a","#8f1220"]],["Zlatni",["#ffd96a","#b0791a"]],["Srebrni",["#eef2f7","#8d9db3"]],["Bijeli snježni",["#ffffff","#bcd4ee"]],["Crni",["#4a4f6a","#0d0f1c"]],["Tirkizni",["#5cf0e0","#0f8f8f"]],["Narančasti",["#ffb347","#c4560a"]],["Duga",null],["Šareni",null],["Disco",null]];
+const BG=[["Noć",["#0b1a33","#2a3f6e"]],["Zima",["#cfe9ff","#f6fbff"]],["Zora",["#ff9a8b","#ffd6a5"]],["Svemir",["#12002b","#5b2a86"]],["Soba",["#7a1f2b","#3b0d16"]],["Šuma",["#0f3b2e","#1f6b4a"]]];
+let tree=0,bg=0,items=[],hist=[],sel={t:"emo",v:EMO[0]},erase=false,size=1,snowOn=true,lights=0,tinsel=-1,topper="⭐",tab="Ukrasi",drag=null,flakes=[],T=0;
+for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.03+Math.random()*.06,p:Math.random()*6});
+const LC=["multi","#ffd27a","#6fd3ff","#ff6a6a","#7dff9d","#ff7ac8"];
+const TIN=[["#ffd23a","#ff3b3b","#ffffff","#4cd964","#3a8bff","#ff5cc8"]];
+const TABS={
+ "Ukrasi":()=>EMO.map(e=>({l:e,on:()=>sel={t:"emo",v:e},cur:()=>sel.t==="emo"&&sel.v===e})),
+ "Kuglice":()=>BC.map(c=>({l:"",bg:c,on:()=>sel={t:"bauble",v:c},cur:()=>sel.t==="bauble"&&sel.v===c})).concat(BC.slice(0,8).map(c=>({l:"",bg:c,star:1,on:()=>sel={t:"drop",v:c},cur:()=>sel.t==="drop"&&sel.v===c}))),
+ "Bor":()=>TREE.map((t,i)=>({l:t[0],wide:1,on:()=>{tree=i;push("tree")},cur:()=>tree===i})),
+ "Pozadina":()=>BG.map((b,i)=>({l:b[0],wide:1,on:()=>bg=i,cur:()=>bg===i})),
+ "Svjetla":()=>[{l:"❌ Bez",wide:1,on:()=>lights=0,cur:()=>lights===0}].concat(LC.map((c,i)=>({l:i?"":"🌈",bg:i?c:null,wide:!i,on:()=>lights=i+1,cur:()=>lights===i+1}))),
+ "Girlanda":()=>[{l:"❌ Bez",wide:1,on:()=>tinsel=-1,cur:()=>tinsel===-1}].concat(TIN[0].map((c,i)=>({l:"",bg:c,on:()=>tinsel=i,cur:()=>tinsel===i}))).concat([{l:"🌈 Duga",wide:1,on:()=>tinsel=99,cur:()=>tinsel===99}]),
+ "Vrh":()=>["⭐","🌟","👼","🎀","❄️","🔔","🧚","🎅","❤️","🦄","💎","none"].map(e=>({l:e==="none"?"❌":e,on:()=>topper=e==="none"?"":e,cur:()=>topper===(e==="none"?"":e)})),
+ "Pokloni":()=>BC.slice(0,12).map(c=>({l:"🎁",bg:null,tint:c,on:()=>sel={t:"gift",v:c},cur:()=>sel.t==="gift"&&sel.v===c}))
+};
+function renderTabs(){const t=$("#tabs");t.innerHTML="";Object.keys(TABS).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.className=k===tab?"on":"";b.onclick=()=>{tab=k;renderTabs();renderGrid()};t.appendChild(b)})}
+function renderGrid(){const g=$("#grid");g.innerHTML="";TABS[tab]().forEach(o=>{const b=document.createElement("button");if(o.wide)b.className="wide";b.textContent=o.l||"";if(o.bg){b.innerHTML=o.star?'<span style="font-size:26px;color:'+o.bg+'">💧</span>':'<span style="width:34px;height:34px;border-radius:50%;background:'+o.bg+';display:block;box-shadow:inset -5px -5px 0 #0003"></span>'}if(o.tint){b.style.background=o.tint+"88"}if(o.cur&&o.cur())b.classList.add("on");b.onclick=()=>{erase=false;$("#era").classList.remove("on");o.on();renderGrid()};g.appendChild(b)})}
+function push(w){}
+function tierGeom(){const t=[];const n=5;for(let i=0;i<n;i++){const top=BY-TH+TH*.08+i*TH*.17,bot=top+TH*.30,half=TH*(.13+i*.085);t.push({top,bot,half})}return t}
+function treeColors(i){const T0=TREE[tree];if(T0[1])return T0[1];if(T0[0]==="Duga"){const h=[0,28,55,130,210][i%5];return["hsl("+h+",90%,58%)","hsl("+h+",85%,30%)"]}if(T0[0]==="Šareni"){const h=(i*67+20)%360;return["hsl("+h+",95%,62%)","hsl("+h+",80%,32%)"]}const h=(T*40+i*60)%360;return["hsl("+h+",95%,65%)","hsl("+h+",80%,28%)"]}
+function drawTree(){
+ const g=tierGeom();
+ x.fillStyle="#6b4226";x.fillRect(CX-TH*.045,BY-TH*.06,TH*.09,TH*.11);x.fillStyle="#4a2d18";x.fillRect(CX+TH*.01,BY-TH*.06,TH*.035,TH*.11);
+ for(let i=g.length-1;i>=0;i--){const q=g[i],c=treeColors(i);const gr=x.createLinearGradient(0,q.top,0,q.bot);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);
+  x.fillStyle=gr;x.beginPath();x.moveTo(CX,q.top);
+  const sc=7;x.lineTo(CX+q.half,q.bot);for(let k=1;k<=sc;k++){const px=CX+q.half-(2*q.half)*k/sc;x.quadraticCurveTo(CX+q.half-(2*q.half)*(k-.5)/sc,q.bot+TH*.035,px,q.bot)}x.closePath();x.fill();
+  x.strokeStyle="rgba(255,255,255,.22)";x.lineWidth=2;x.beginPath();x.moveTo(CX,q.top);x.lineTo(CX-q.half*.9,q.bot-4);x.stroke()}
+ if(TREE[tree][0]==="Disco"||TREE[tree][0]==="Bijeli snježni"||TREE[tree][0]==="Srebrni"||TREE[tree][0]==="Zlatni"){for(let i=0;i<46;i++){const q=g[i%g.length],f=(i*0.618)%1,px=CX+(f-.5)*q.half*1.5*((i%7)/7+.3),py=q.top+(q.bot-q.top)*((i*0.37)%1);const a=.4+.6*Math.abs(Math.sin(T*3+i));x.fillStyle="rgba(255,255,255,"+a+")";x.fillRect(px,py,3,3)}}
+ // girlanda
+ if(tinsel>=0){g.forEach((q,i)=>{x.lineWidth=Math.max(4,TH*.012);x.lineCap="round";x.beginPath();const y0=q.top+(q.bot-q.top)*.55;const w=q.half*.92*(1-.05);for(let k=0;k<=24;k++){const f=k/24,px=CX-w+2*w*f,py=y0+Math.sin(f*Math.PI)*TH*.06;k?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=tinsel===99?"hsl("+((i*70+T*60)%360)+",90%,60%)":TIN[0][tinsel];x.stroke();x.setLineDash([2,7]);x.strokeStyle="rgba(255,255,255,.7)";x.stroke();x.setLineDash([])})}
+ // svjetla
+ if(lights){let k=0;g.forEach((q,i)=>{const y0=q.top+(q.bot-q.top)*.8,w=q.half*.9;for(let j=0;j<9;j++){const f=j/8,px=CX-w+2*w*f,py=y0+Math.sin(f*Math.PI)*TH*.045-(q.bot-q.top)*.08*Math.abs(.5-f);const col=lights===1?["#ff6a6a","#ffd27a","#6fd3ff","#7dff9d","#ff7ac8"][(k++)%5]:LC[lights-1];const on=Math.sin(T*4+k*1.3)>-.4;x.fillStyle=col;x.globalAlpha=on?1:.35;x.shadowColor=col;x.shadowBlur=on?18:0;x.beginPath();x.arc(px,py,TH*.011,0,7);x.fill();x.shadowBlur=0;x.globalAlpha=1}})}
+ // vrh
+ if(topper){x.font=TH*.12+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(topper,CX,BY-TH+TH*.04+Math.sin(T*2)*2)}
+}
+function drawItem(it){const px=CX+it.x*TH,py=BY+it.y*TH,s=TH*.075*it.s;x.save();x.translate(px,py);x.rotate(it.r||0);
+ if(it.t==="emo"){x.font=s*1.35+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(it.v,0,0)}
+ else if(it.t==="bauble"||it.t==="drop"){const rr=s*.5;x.strokeStyle="#bbb";x.lineWidth=2;x.beginPath();x.moveTo(0,-rr*1.1);x.lineTo(0,-rr*1.5);x.stroke();x.fillStyle="#d4af37";x.fillRect(-rr*.28,-rr*1.2,rr*.56,rr*.25);
+  const gr=x.createRadialGradient(-rr*.3,-rr*.3,rr*.1,0,0,rr*1.1);gr.addColorStop(0,"#fff");gr.addColorStop(.25,it.v);gr.addColorStop(1,"#0006");
+  x.fillStyle=it.v;x.beginPath();if(it.t==="drop")x.ellipse(0,0,rr*.7,rr*1.05,0,0,7);else x.arc(0,0,rr,0,7);x.fill();x.fillStyle=gr;x.fill();x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.ellipse(-rr*.35,-rr*.4,rr*.18,rr*.3,.6,0,7);x.fill();
+  if(it.t==="bauble"){x.strokeStyle="rgba(255,255,255,.45)";x.lineWidth=2;x.beginPath();x.arc(0,0,rr*.75,.4,2.4);x.stroke()}}
+ else if(it.t==="gift"){const w=s*1.1;x.fillStyle=it.v;x.fillRect(-w/2,-w/2,w,w);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(w*.1,-w/2,w*.4,w);x.fillStyle="#fff";x.fillRect(-w*.08,-w/2,w*.16,w);x.fillRect(-w/2,-w*.08,w,w*.16);x.beginPath();x.ellipse(-w*.16,-w*.58,w*.2,w*.12,-.5,0,7);x.ellipse(w*.16,-w*.58,w*.2,w*.12,.5,0,7);x.fill()}
+ x.restore()}
+function hit(px,py){for(let i=items.length-1;i>=0;i--){const it=items[i],ix=CX+it.x*TH,iy=BY+it.y*TH;if(Math.hypot(px-ix,py-iy)<TH*.05*it.s+8)return i}return -1}
+function place(px,py){const it={t:sel.t,v:sel.v,x:(px-CX)/TH,y:(py-BY)/TH,s:size,r:(Math.random()-.5)*.3};if(it.t==="gift"){it.y=Math.max(it.y,-TH*.0)}items.push(it);}
+cv.addEventListener("pointerdown",e=>{const px=e.clientX,py=e.clientY;if(py>H-$("#bar").offsetHeight)return;const i=hit(px,py);
+ if(erase){if(i>=0){hist.push({k:"del",i,it:items[i]});items.splice(i,1)}return}
+ if(i>=0){drag={i,dx:px-(CX+items[i].x*TH),dy:py-(BY+items[i].y*TH),moved:false};cv.setPointerCapture(e.pointerId)}else{place(px,py);hist.push({k:"add"})}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const it=items[drag.i];it.x=(e.clientX-drag.dx-CX)/TH;it.y=(e.clientY-drag.dy-BY)/TH;drag.moved=true});
+addEventListener("pointerup",()=>{drag=null});
+$("#undo").onclick=()=>{const h=hist.pop();if(!h)return;if(h.k==="add")items.pop();else if(h.k==="del")items.splice(h.i,0,h.it);else if(h.k==="clr")items=h.items};
+$("#era").onclick=()=>{erase=!erase;$("#era").classList.toggle("on",erase)};
+$("#clr").onclick=()=>{if(items.length){hist.push({k:"clr",items});items=[]}};
+$("#snow").onclick=()=>{snowOn=!snowOn;$("#snow").classList.toggle("on",snowOn)};
+$("#sz").onclick=()=>{size=size>=1.8?.6:size+.3;$("#sz").textContent="⭕ x"+size.toFixed(1)};
+$("#save").onclick=()=>{cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="bozicni-bor.png";a.click()})};
+function bgDraw(){const b=BG[bg][1],g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,b[0]);g.addColorStop(1,b[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(bg===0||bg===3){for(let i=0;i<70;i++){x.fillStyle="rgba(255,255,255,"+(.3+.5*Math.abs(Math.sin(T+i)))+")";x.fillRect((i*131)%W,(i*71)%(H*.6),2,2)}}
+ x.fillStyle=bg===1?"#fff":"#e8f1fb";x.beginPath();x.ellipse(CX,BY+TH*.1,W*.9,TH*.16,0,0,7);x.fill()}
+let last=performance.now();
+(function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;x.clearRect(0,0,W,H);bgDraw();drawTree();
+ const gifts=items.filter(i=>i.t==="gift"),rest=items.filter(i=>i.t!=="gift");gifts.concat(rest).forEach(drawItem);
+ if(snowOn){x.fillStyle="#fff";for(const f of flakes){f.y+=f.v*dt;f.p+=dt;if(f.y>1)f.y=-.02;x.globalAlpha=.8;x.beginPath();x.arc((f.x+Math.sin(f.p)*.02)*W,f.y*H,f.r,0,7);x.fill()}x.globalAlpha=1}
+ if(erase){x.fillStyle="#fff";x.font="16px system-ui";x.textAlign="center";x.fillText("Gumica: dodirni ukras da ga obrišeš",W/2,H*.12)}
+ requestAnimationFrame(loop)})(last);
+renderTabs();renderGrid();
+window.__dbg={get items(){return items.length},set tree(v){tree=v}};
+</script></body></html>

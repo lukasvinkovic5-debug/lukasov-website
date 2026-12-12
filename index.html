@@ -83,11 +83,11 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 </style>
 <section class="hero">
   <div class="pill" id="onl" style="display:none;margin-bottom:10px"><s></s> Sada igra: <b id="onn">1</b></div>
-  <div class="pill"><s></s> 24 igre spremno za igranje</div>
+  <div class="pill"><s></s> 25 igara spremno za igranje</div>
   <h1 id="title"></h1>
   <p class="sub"><em id="typed"></em></p>
   <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
-  <div class="stats"><div><b data-n="24">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="stats"><div><b data-n="25">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
   <div class="scroll"></div>
 </section>
 
@@ -213,6 +213,7 @@ const GAMES=[
 {id:"crolegende",name:"CroLegende 3D",icon:"3D",c:["#ff9a3c","#d62a4b"],cc:"#ff9a3c",desc:"Akcijska igra preživljavanja: napadaš automatski, uz dash i specijalni napad.",tags:["Akcija","PC"],cat:"Akcija"},
 {id:"croplatformer",name:"CroPlatformer",icon:"PL",c:["#4aa8ff","#7d5cff"],cc:"#4aa8ff",desc:"Platformer kroz hrvatske gradove: Pula, Split, Dubrovnik, Zagreb i još.",tags:["Platformer","PC"],cat:"Platformer"},
 {id:"crogalebi",name:"CroGalebi",icon:"GA",c:["#6ad1e8","#2f6fd0"],cc:"#6ad1e8",desc:"Preživi navalu galebova, rakova i osa. Pucanje je automatsko, biraš nadogradnje.",tags:["Akcija","PC"],cat:"Akcija"},
+{id:"bozicnibor",name:"Božićni bor",icon:"BB",c:["#22c55e","#ef4444"],cc:"#22c55e",desc:"Ukrasi božićni bor s više od 50 ukrasa, svjetlima, girlandama i poklonima. Bor može biti zelen, šaren, duga ili disco!",tags:["Kreativno","Mobitel","PC"],cat:"Brza"},
 {id:"kviz",name:"Lukasov Kviz",icon:"KV",c:["#a855f7","#ec4899"],cc:"#a855f7",desc:"Jednostavan kviz: 10 nasumičnih pitanja od njih 40, svako s 4 ponuđena odgovora. Obori svoj rekord!",tags:["Kviz","Mobitel","PC"],cat:"Brza"},
 {id:"flappylukas",name:"Flappy Lukas",icon:"FL",c:["#ffd23f","#ff7a1a"],cc:"#ffd23f",desc:"Lukas leti kroz cijevi. Skoči, izbjegni sve i obori rekord! Možeš staviti svoje lice kao pticu.",tags:["Brza","Mobitel","PC"],cat:"Brza"},
 {id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
@@ -243,7 +244,7 @@ function word(txt,cls){const w=document.createElement("span");w.style.display="i
 t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
 
 /* tipkanje */
-const lines=["24 igre. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+const lines=["25 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
 let li=0,ci=0,del=false;const typed=$("#typed");
 function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
  typed.textContent=s.slice(0,ci);
