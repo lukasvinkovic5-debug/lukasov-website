@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff6fb;font-family:sy
 #bar{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px;background:#ffe3f1;border-bottom:3px solid #ffb6d9;z-index:5}
 .sw{width:38px;height:38px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;transition:transform .15s}
 .sw.on{transform:scale(1.25);box-shadow:0 0 0 3px #ff4fa3}
-.rb{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
+.sw[data-c="#d4a017"]{background:linear-gradient(135deg,#fff3a8,#d4a017 45%,#8a6508)!important}.sw[data-c="#c0c0c0"]{background:linear-gradient(135deg,#fff,#c0c0c0 45%,#7d7d7d)!important}.rb{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
 button{font:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:7px 13px;background:#fff;color:#c2185b;box-shadow:0 3px 0 #f2a3c8;cursor:pointer}
 button.on{background:#ff4fa3;color:#fff}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #f2a3c8}
@@ -18,7 +18,7 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff}
 <script>
 const cv=document.getElementById("c"),x=cv.getContext("2d"),bar=document.getElementById("bar");
 let col="#ff4fa3",size=10,mode="pen",hue=0,hist=[],drawing=false,lx=0,ly=0,topH=70;
-const COLS=["#ff4fa3","#ff3b3b","#ff9a1f","#ffd91f","#4cd964","#1fc8ff","#6a5cff","#a05a2c","#222222"];
+const COLS=["#ff4fa3","#ff3b3b","#ff9a1f","#ffd91f","#4cd964","#1fc8ff","#6a5cff","#a05a2c","#d4a017","#8e24aa","#000000","#c0c0c0","#e8b48a"];
 function fit(){const img=hist.length?x.getImageData(0,0,cv.width,cv.height):null;const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;x.setTransform(r,0,0,r,0,0);x.fillStyle="#fff";x.fillRect(0,0,innerWidth,innerHeight);if(img)x.putImageData(img,0,0);topH=bar.offsetHeight}
 addEventListener("resize",fit);
 function snap(){try{hist.push(x.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift()}catch(e){}}
