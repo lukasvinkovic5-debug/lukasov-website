@@ -38,7 +38,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-u
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:120;background:#fff;color:#111;font-weight:700;padding:14px 22px;border-radius:14px;transition:transform .5s cubic-bezier(.3,1.4,.5,1);max-width:90vw;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 </style>
-<div id="gate"><div class="gbox"><span class="t">🌳</span><h2>Dobrodošao!</h2><p>Upiši svoje ime i postani list na obiteljskom stablu. Svi ga vide, a nitko ga ne može obrisati.</p><input id="gname" maxlength="24" placeholder="Tvoje ime" autocomplete="off"><div id="gerr"></div><button class="btn" id="gbtn">Uđi na stranicu</button></div></div>
+<div id="gate"><div class="gbox"><span class="t">🌳</span><h2>Dobrodošao!</h2><p>Upiši svoje ime i postani list na stablu imena. Svi ga vide, a nitko ga ne može obrisati.</p><input id="gname" maxlength="24" placeholder="Tvoje ime" autocomplete="off"><div id="gerr"></div><button class="btn" id="gbtn">Uđi na stranicu</button></div></div>
 <div id="toast"></div><div id="ttip"></div>
 <canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0"></canvas>
 <div id="glow" style="position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.28),transparent 65%);pointer-events:none;z-index:1;transition:opacity .3s"></div>
@@ -159,7 +159,7 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
   <div class="grid" id="grid2"></div>
 </section>
 <section class="tree" id="popis">
-  <h2>Obiteljsko <i>stablo</i> 🌳</h2>
+  <h2>Stablo <i>imena</i> 🌳</h2>
   <div id="tcount">👥 <span id="tn">0</span> imena</div>
   <p class="lead" style="margin-bottom:18px">Svatko tko uđe na stranicu upiše ime i postaje list na stablu. Ime ostaje zauvijek i nitko ga ne može obrisati. Dodirni list da vidiš tko je upisao.</p>
   <svg id="tsvg" viewBox="0 0 800 760" role="img" aria-label="Stablo s imenima"></svg>
@@ -304,7 +304,7 @@ function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g
 $("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
 function route(){const g=[...GAMES,...MARTA].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
 addEventListener("hashchange",route);route();
-/* ===== OBITELJSKO STABLO ===== */
+/* ===== STABLO IMENA ===== */
 const DB=(window.TREE_DB||"").replace(/\/$/,"");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 let myName=ls("lk_name")||"",names=[];

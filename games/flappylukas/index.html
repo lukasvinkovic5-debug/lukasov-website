@@ -22,7 +22,7 @@ document.getElementById("f").onchange=e=>{const fl=e.target.files[0];if(!fl)retu
  im.src=URL.createObjectURL(fl)};
 let best=+(localStorage.getItem("fl_best")||0);
 let st="ready",bird,pipes,score,t,parts,shake;
-const GAP=170,PW=64,SPD=2.4,G=0.42,JUMP=-7.4;
+const GAP=170,PW=64,SPD=2.4,G=0.34,JUMP=-6.7,MAXV=9;
 function reset(){bird={x:90,y:Hh/2,v:0,r:17,rot:0};pipes=[];score=0;t=0;parts=[];shake=0;
  for(let i=0;i<3;i++)addPipe(W+160+i*200)}
 function addPipe(px){pipes.push({x:px,gy:130+Math.random()*(Hh-130-130-GAP+60),done:false})}
@@ -39,7 +39,7 @@ function step(){
  t++;
  if(st==="ready"){bird.y=Hh/2+Math.sin(t/12)*8}
  if(st==="play"){
-  bird.v+=G;bird.y+=bird.v;bird.rot=Math.max(-0.5,Math.min(1.2,bird.v/12));
+  bird.v=Math.min(MAXV,bird.v+G);bird.y+=bird.v;bird.rot=Math.max(-0.5,Math.min(1.2,bird.v/12));
   for(const p of pipes){p.x-=SPD;
    if(!p.done&&p.x+PW<bird.x){p.done=true;score++}
    if(bird.x+bird.r-4>p.x&&bird.x-bird.r+4<p.x+PW&&(bird.y-bird.r+4<p.gy||bird.y+bird.r-4>p.gy+GAP))die()}
@@ -99,6 +99,7 @@ function draw(){
   tx("GAME OVER",W/2,285,36,"#ff6b6b");tx("Rezultat: "+score,W/2,335,26);tx("Rekord: "+best,W/2,370,22,"#ffd23f");
   if(t>25)tx("dodirni za ponovo",W/2,405,18,"#bfe")}
  x.restore()}
-(function loop(){step();draw();requestAnimationFrame(loop)})();
+let last=performance.now(),acc=0;
+(function loop(n){acc+=Math.min(100,n-last);last=n;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)})(last);
 window.__dbg={get:()=>({st,score,y:bird.y}),flap};
 </script></body></html>
