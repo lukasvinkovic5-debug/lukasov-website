@@ -1457,6 +1457,6 @@ class Game {
 
 
 loadAssets().then(()=>{document.getElementById('ld').remove();window.GAME=new Game();}).catch(e=>{document.getElementById('ld').textContent='Load error: '+e;});
-</script><script src="../_shared/lk.js"></script>
+</script><script src="../shared/lk.js"></script>
 <script>LK.register("crogta",{run:function(k){var g=window.GAME&&GAME.world;if(!g){LK.toast("Prvo pokreni igru (Nova igra)");return}if(g.cheat(k))LK.toast("Cheat aktiviran")}});</script>
 </body></html>
