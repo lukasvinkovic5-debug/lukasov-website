@@ -102,6 +102,7 @@ var LK=window.LK={
  hasAccount:function(){return !!acc.name},
  name:function(){return acc.name},
  id:function(){return acc.id||""},
+
  premium:function(){return !!acc.prem},
  bolts:function(){return acc.bolts},
  has:function(id){return !!acc.prem&&!!acc.own[id]},
