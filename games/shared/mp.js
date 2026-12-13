@@ -8,7 +8,7 @@ var DB="";try{DB=(window.TREE_DB||(parent&&parent.TREE_DB)||"")}catch(e){}
 DB=(DB||"https://lukasov-f1275-default-rtdb.europe-west1.firebasedatabase.app").replace(/\/$/,"");
 var ANG={a:6.283185307179586,r:6.283185307179586,p:6.283185307179586,h:6.283185307179586,yaw:360,pit:360};
 var game="",room="javna",me="p"+Math.random().toString(36).slice(2,9),getS=null;
-var gid="",prep=null,invf=null,friendVal="",invStat="",flist="",flT=0,watching=false,seenI={},bcb=null,bes=null,bdata={},tagTxt="",info=null,mine=null,bound=false,looping=false,boxOpen=false,tree={},peers={},es=null,pollT=null,sendT=null,lastJ="",lastW=0,hud=null,listEl=null,ok=false,errs=0,mini=false;
+var minI=180,gid="",prep=null,invf=null,friendVal="",invStat="",flist="",flT=0,watching=false,seenI={},bcb=null,bes=null,bdata={},tagTxt="",info=null,mine=null,bound=false,looping=false,boxOpen=false,tree={},peers={},es=null,pollT=null,sendT=null,lastJ="",lastW=0,hud=null,listEl=null,ok=false,errs=0,mini=false;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function myName(){var n="";try{if(window.LK&&LK.name)n=LK.name()||""}catch(e){}if(!n)n=ls("lk_name")||"";if(!n)n="Igrač";return String(n).replace(/[<>]/g,"").slice(0,16)}
 function hueOf(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
@@ -19,7 +19,7 @@ function send(force){
   if(!game||!getS)return;var s;try{s=getS()}catch(e){return}if(!s)return;
   mine=s;s=round(s);s.n=myName();var j=JSON.stringify(s),now=Date.now();
   if(!force&&j===lastJ&&now-lastW<2000)return;
-  if(now-lastW<180&&!force)return;
+  if(now-lastW<minI&&!force)return;
   lastJ=j;lastW=now;s.t=now;
   try{fetch(url(me),{method:"PUT",body:JSON.stringify(s),keepalive:true}).then(function(r){if(r.ok){ok=true;errs=0}else errs++}).catch(function(){errs++})}catch(e){errs++}
 }
@@ -132,9 +132,9 @@ var MP=window.MP={
   game:function(){return game},
   room:function(r){if(r===undefined)return room;var nr=clean(r);if(nr===room&&es)return room;leave();room=nr;ls("mp_room",room);lastKey="";lastJ="";connect();bconnect();send(true);return room},
   start:function(g,fn,opts){
-    if(game)MP.stop();game=g;getS=fn;opts=opts||{};info=opts.info||null;tagTxt=opts.tag||"";gid=opts.gid||game.split("_")[0];prep=opts.prepare||null;invf=opts.invite||null;mine=null;room=clean(ls("mp_room")||"javna");lastKey="";
+    if(game)MP.stop();game=g;getS=fn;opts=opts||{};minI=opts.rate||180;info=opts.info||null;tagTxt=opts.tag||"";gid=opts.gid||game.split("_")[0];prep=opts.prepare||null;invf=opts.invite||null;mine=null;room=clean(ls("mp_room")||"javna");lastKey="";
     css();hud=document.createElement("div");hud.id="mphud";if(opts.pos)hud.style.cssText+=opts.pos;if(opts.hud!==false)document.body.appendChild(hud);
-    connect();bconnect();send(true);sendT=setInterval(function(){send(false)},90);
+    connect();bconnect();send(true);sendT=setInterval(function(){send(false)},Math.max(40,Math.min(90,minI/2)));
     if(!bound){bound=true;window.addEventListener("pagehide",leave);window.addEventListener("beforeunload",leave)}
     if(!looping){looping=true;requestAnimationFrame(frame)}
     MP.watchInvites();try{var j=JSON.parse(ls("mp_join")||"null");if(j&&j.g===gid&&Date.now()-j.t<600000){ls("mp_join","");toast("🎮 Ušao si u sobu <b>"+esc(j.r)+"</b> ("+esc(j.f||"prijatelj")+")"+(j.h?"<br>"+esc(j.h):"")+"<br><small>Kad oboje krenete igru, vidite se.</small>",[["OK",function(){}]])}}catch(e){}

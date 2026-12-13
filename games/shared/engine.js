@@ -134,7 +134,7 @@ function start(){
  tr=TR[LIST[mi]];const kind=Object.keys(CARS)[ci];car=new Car(kind);car.assist=assist;
  const p=tr.pos(tr.start);car.reset(p[0],p[1],tr.hd[tr.start],0);idx=tr.start;
  skids=[];parts=[];pops=[];conf=[];lastSk=null;countdown=3.4;timeLeft=DRIFT?tr.time0:0;elapsed=0;score=0;chain=0;chainT=0;grace=0;mult=1;bestChain=0;cpsDone=0;hits=0;hitCd=0;finished=false;finT=0;stuck=0;splits=[];shake=0;flash=0;driftT=0;
- cam=[p[0]*PX,p[1]*PX,.8];buildMini();state="race";showUI(null);if(window.MP)MP.start(MODE+"_"+LIST[mi],function(){return state==="race"&&car?{x:car.x,y:car.y,a:car.th,k:Object.keys(CARS)[ci]}:null},{pos:"top:auto;bottom:8px;",gid:MODE==="gorje"?"crogorje":"crodrift"});$("#touch").style.display=isTouch?"block":"none";$("#pbtn").style.display="block"}
+ cam=[p[0]*PX,p[1]*PX,.8];buildMini();state="race";showUI(null);if(window.MP)MP.start(MODE+"_"+LIST[mi],function(){return state==="race"&&car?{x:car.x,y:car.y,a:car.th,k:Object.keys(CARS)[ci]}:null},{rate:80,pos:"top:auto;bottom:8px;",gid:MODE==="gorje"?"crogorje":"crodrift"});$("#touch").style.display=isTouch?"block":"none";$("#pbtn").style.display="block"}
 function buildMini(){const w=190,h=124,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),m=MAPS[tr.key];
  x.globalAlpha=.55;x.drawImage(m,0,0,w,h);x.globalAlpha=1;x.fillStyle="rgba(10,14,20,.55)";x.fillRect(0,0,w,h);
  x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();tr.pts.forEach((p,i)=>{const X=p[0]*PX/tr.W*w,Y=p[1]*PX/tr.H*h;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();

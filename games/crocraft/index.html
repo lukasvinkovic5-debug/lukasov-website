@@ -1013,7 +1013,7 @@ function setupTouchButtons(){const g=()=>App.g;
 // ---------- menus ----------
 function openMenu(){if(!App.g||App.menu===true&&$('title').style.display!=='none')return;App.pausedMenu=true;$('pause').style.display='flex';exitLock();clearKeys();App.g.keys.mine=false;}
 function closeMenu(){$('pause').style.display='none';App.pausedMenu=false;if(!App.touch)lockPointer();}
-function startGame(g){App.g=g;App.menu=false;if(window.MP){let lx=g.p.x,lz=g.p.z,wt=0;MP.start('crocraft_'+Math.abs(g.seed|0),()=>{const p=g.p;if(!p||App.menu)return null;const dd=Math.hypot(p.x-lx,p.z-lz);lx=p.x;lz=p.z;wt+=dd;return{x:p.x,y:p.y,z:p.z,yaw:p.yaw,wt:wt,sp:dd>0.01?1:0}},{tag:'svijet '+Math.abs(g.seed|0),gid:'crocraft',
+function startGame(g){App.g=g;App.menu=false;if(window.MP){let lx=g.p.x,lz=g.p.z,wt=0;MP.start('crocraft_'+Math.abs(g.seed|0),()=>{const p=g.p;if(!p||App.menu)return null;const dd=Math.hypot(p.x-lx,p.z-lz);lx=p.x;lz=p.z;wt+=dd;return{x:p.x,y:p.y,z:p.z,yaw:p.yaw,wt:wt,sp:dd>0.01?1:0}},{rate:100,tag:'svijet '+Math.abs(g.seed|0),gid:'crocraft',
    invite:()=>({seed:g.seed,mode:g.mode,x:g.p.x,y:g.p.y,z:g.p.z}),
    prepare:async(room)=>{const w=g.world,mods=new Map();for(const [k,c] of w.chunks)if(c.modified)mods.set(k,c);for(const [k,o] of w.over)if(!mods.has(k))mods.set(k,o);
      const base='mpw/crocraft_'+Math.abs(g.seed|0)+'/'+room+'/';await MP.dbPut(base.slice(0,-1),null).catch(()=>{});const ps=[];for(const [k,c] of mods)ps.push(MP.dbPut(base+k.replace(',','_'),{b:rle(c.b),m:rle(c.m)}));await Promise.all(ps);}});

@@ -12,7 +12,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;displa
 @media (orientation:portrait){#rot{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+<script src="../shared/mp.js"></script></head>
 <body>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje</div>
@@ -135,7 +135,7 @@ class Game{
  constructor(){this.state='menu';this.prog=this.loadProg();this.idx=0;this.world=null;this.meta=null;this.cx=0;this.cy=0;this.banner=0;this.flash=0;this.sel=0;this.finalTime=0;this.totalTime=0;this.decor=[];this.btn={};this.T=0;this.N=LV.length;this.BONUS=999}
  loadProg(){try{const d=JSON.parse(localStorage.getItem('cropl_prog')||'{}');return{unlocked:+d.unlocked||0,done:d.done||[],best:d.best||{}}}catch(e){return{unlocked:0,done:[],best:{}}}}
  saveProg(){try{localStorage.setItem('cropl_prog',JSON.stringify(this.prog))}catch(e){}}
- start(idx){this.idx=idx;const lv=LV[idx];this.world=new World(lv);this.lv=lv;this.facade=lv.theme==='facade';this.cute=lv.theme==='candy';
+ start(idx){this.idx=idx;if(window.MP){const G=this;MP.start('croplatformer_'+idx,()=>{const wd=G.world;return G.state==='game'&&wd?{x:wd.px,y:wd.py,f:wd.facing,an:wd.anim,m:wd.moving?1:0,g:wd.on_ground?1:0}:null},{rate:100})}const lv=LV[idx];this.world=new World(lv);this.lv=lv;this.facade=lv.theme==='facade';this.cute=lv.theme==='candy';
   this.theme=lv.theme;this.bird=META.coastal.includes(lv.id)?'gull':'pigeon';this.bgk=BGKEY[lv.id];
   this.decor=this.facade?this.makeDecor(lv):[];
   if(this.cute){const r=mulberry(21);this.fh=Array.from({length:14},()=>[r(),r(),Math.floor(r()*3),10+r()*14])}
@@ -182,14 +182,17 @@ class Game{
   for(const e of wd.walkers)if(e.alive&&inView(e.x,e.y))drawF(F.crab,Math.floor(t*6)%2,Math.floor(e.x)-cx-5,Math.floor(e.y)-cy-3);
   for(const e of wd.flyers)if(e.alive&&inView(e.x,e.y))drawF(F[this.bird],Math.floor(t*8)%2,Math.floor(e.x)-cx-6,Math.floor(e.y)-cy-5,{flip:e.dir<0});
   if(!(wd.inv>0&&Math.floor(wd.inv*14)%2)){const moving=wd.moving&&wd.on_ground,idx=moving?Math.floor(wd.anim)%4:(!wd.on_ground?2:0);
-   drawF(F.hero,idx,Math.floor(wd.px)-cx-8,Math.floor(wd.py)-cy-10,{w:51,h:66,flip:wd.facing<0})}}
+   drawF(F.hero,idx,Math.floor(wd.px)-cx-8,Math.floor(wd.py)-cy-10,{w:51,h:66,flip:wd.facing<0})}this.ghosts(cx,cy,false)}
+ ghosts(cx,cy,cute){if(!window.MP)return;for(const o of MP.list()){const d=o.d;if(d.x===undefined)continue;const on=o.raw.g,mv=o.raw.m,an=Math.floor(d.an||0);g.save();g.filter='hue-rotate('+Math.round(o.hue)+'deg) saturate(1.3)';
+  if(cute)drawF(F.m_hero,!on?5:mv?1+((an%4)+4)%4:0,Math.floor(d.x)-cx-9,Math.floor(d.y)-cy-16,{flip:d.f<0});else drawF(F.hero,mv&&on?((an%4)+4)%4:(!on?2:0),Math.floor(d.x)-cx-8,Math.floor(d.y)-cy-10,{w:51,h:66,flip:d.f<0});
+  g.restore();MP.tag(g,o,Math.floor(d.x)-cx+PW/2,Math.floor(d.y)-cy-20)}}
  cuteActors(inView,cx,cy,t){const wd=this.world;const frame=Math.floor(t*6);
   wd.coins.forEach((c,i)=>{if(!c[2]&&inView(c[0],c[1]))drawF(F.m_heart,frame+i,Math.floor(c[0])-cx-14,Math.floor(c[1])-cy-14+Math.floor(Math.sin(t*3+i)*3))});
   for(const c of wd.checkpoints)if(inView(c.x,c.y)){const f=!c.on?0:1+Math.floor(t*2.5)%2;drawF(F.m_balloon,f,Math.floor(c.x)-cx-20,Math.floor(c.y)-cy-68)}
   const gl=wd.goal;if(inView(gl.x,gl.y)){const op=wd.coins_got>=wd.req,bob=op?Math.floor(Math.sin(t*4)*3):0;drawF(F.m_gift,op?1:0,Math.floor(gl.x)-cx-36,Math.floor(gl.y)-cy-84+bob)}
   for(const e of wd.walkers)if(e.alive&&inView(e.x,e.y))drawF(F.m_lady,Math.floor(t*6)%2,Math.floor(e.x)-cx-4,Math.floor(e.y)-cy-6,{flip:e.dir<0});
   for(const e of wd.flyers)if(e.alive&&inView(e.x,e.y))drawF(F.m_bee,Math.floor(t*12)%2,Math.floor(e.x)-cx-6,Math.floor(e.y)-cy-15,{flip:e.dir<0});
-  if(!(wd.inv>0&&Math.floor(wd.inv*14)%2)){const idx=!wd.on_ground?5:wd.moving?1+Math.floor(wd.anim)%4:0;drawF(F.m_hero,idx,Math.floor(wd.px)-cx-9,Math.floor(wd.py)-cy-16,{flip:wd.facing<0})}}
+  if(!(wd.inv>0&&Math.floor(wd.inv*14)%2)){const idx=!wd.on_ground?5:wd.moving?1+Math.floor(wd.anim)%4:0;drawF(F.m_hero,idx,Math.floor(wd.px)-cx-9,Math.floor(wd.py)-cy-16,{flip:wd.facing<0})}this.ghosts(cx,cy,true)}
  // ---- HUD
  hudCute(){const wd=this.world,ink='rgb(150,60,100)',soft='rgb(255,255,255)';panel(14,12,470,62,'rgba(255,238,246,.88)','rgb(255,150,190)');
   const full=wd.coins_got>=wd.req;txt('SRCA '+wd.coins_got+'/'+wd.req,CUTE_S,full?'rgb(214,60,110)':ink,28,20,false,soft);

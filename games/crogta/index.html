@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CroGTA</title>
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center}canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;image-rendering:auto;cursor:crosshair;background:#000}#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe150;font:bold 32px Arial;background:#000;z-index:5}</style></head>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center}canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;image-rendering:auto;cursor:crosshair;background:#000}#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe150;font:bold 32px Arial;background:#000;z-index:5}</style><script src="../shared/mp.js"></script></head>
 <body><div id="ld">CroGTA loading...</div><canvas id="c" width="1280" height="720"></canvas>
 <script>
 "use strict";
@@ -1121,7 +1121,10 @@ class Renderer {
     this._markers(ctx, w, camx, camy, vw, vh);
     for (const v of w.vehicles) if (!v.air && v.x - camx > -120 && v.x - camx < vw + 120 && v.y - camy > -120 && v.y - camy < vh + 120) this._vehicle(ctx, v, v.x - camx, v.y - camy, w.t);
     for (const p of w.peds) { if (p.veh) continue; const x = p.x - camx, y = p.y - camy; if (x > -50 && x < vw + 50 && y > -50 && y < vh + 50) this._ped(ctx, p, x, y, w.t); }
-    if (!w.player.veh) this._ped(ctx, w.player, w.player.x - camx, w.player.y - camy, w.t);
+    if (!w.player.veh) this._ped(ctx, w.player, w.player.x - camx, w.player.y - camy, w.t); if (window.MP) for (const o of MP.list()) { const d = o.d; if (d.x === undefined) continue; const ox = d.x - camx, oy = d.y - camy; if (ox < -90 || ox > vw + 90 || oy < -90 || oy > vh + 90) continue; const tn = MP.css(o, 50, .5);
+      if (d.v) { this._vehicle(ctx, { sprite_name: d.v, a: d.a, wrecked: false, kind: "", brake: 0, speed: 0, l: 40, w: 20, tint: tn }, ox, oy, w.t); }
+      else this._ped(ctx, { skin: d.s || "hitman1", weapon: d.w || "fists", role: "mp", is_player: false, a: d.a || 0, walk_t: d.wt || 0, in_water: 0, dead: false, swing: 0, x: d.x, tint: tn }, ox, oy, w.t);
+      MP.tag(ctx, o, ox, oy - 30); }
     for (const b of w.bullets) { const x = b.x - camx, y = b.y - camy; if (b.kind === "rocket") { LINE(ctx, [255, 200, 90], b.px - camx, b.py - camy, x, y, 5); CIRC(ctx, [255, 255, 220], x, y, 4); } else LINE(ctx, [255, 235, 150], x - b.vx * 0.012, y - b.vy * 0.012, x, y, 2); }
     for (const q of w.parts) this._part(ctx, q, q.x - camx, q.y - camy, vw, vh);
     for (const pr of props) if (pr.kind.startsWith("tree") || pr.kind === "lamp") this._prop(ctx, pr, pr.x - camx, pr.y - camy);
@@ -1151,7 +1154,7 @@ class Renderer {
   _vehicle(ctx, v, x, y, t) {
     const name = v.sprite_name, im = IM[name]; if (!im) return; const rot = v.a + PI / 2;
     spr(ctx, tinted(name, "rgba(0,0,0,.4)"), x + 5, y + 7, rot); spr(ctx, v.wrecked ? tinted(name, "rgba(70,66,64,.8)") || im : im, x, y, rot);
-    if (v.wrecked) spr(ctx, tinted(name, "rgba(40,36,34,.55)"), x, y, rot);
+    if (v.wrecked) spr(ctx, tinted(name, "rgba(40,36,34,.55)"), x, y, rot); if (v.tint) spr(ctx, tinted(name, v.tint), x, y, rot);
     const fx = cos(v.a), fy = sin(v.a), rx = -fy, ry = fx;
     if (v.kind === "police" && v.siren && !v.wrecked) { const ph = floor(t * 6) % 2; for (const [s, c] of [[-1, ph ? [255, 40, 40] : [60, 60, 120]], [1, !ph ? [60, 80, 255] : [60, 60, 120]]]) CIRC(ctx, c, x + rx * s * 8 + fx * 2, y + ry * s * 8 + fy * 2, 4); }
     if (v.brake > 0.2 && !v.wrecked && (v.speed > 5 || v.is_player)) for (const s of [-1, 1]) CIRC(ctx, [255, 40, 30], x - fx * v.l * .48 + rx * s * v.w * .3, y - fy * v.l * .48 + ry * s * v.w * .3, 3);
@@ -1163,7 +1166,7 @@ class Renderer {
     if (p.in_water > 0) { const rr = 15 + 2.5 * sin(t * 5 + p.x); for (const [k, a] of [[0, .6], [1, .35]]) { ctx.beginPath(); ctx.ellipse(x, y + 4, rr + k * 7, (rr + k * 7) * 0.7, 0, 0, 6.2832); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2; ctx.stroke(); } y += 3; }
     spr(ctx, tinted(name, "rgba(0,0,0,.35)"), x + 3, y + 4, p.a, PIVOT[0], PIVOT[1]); const bob = p.dead ? 0 : sin(p.walk_t * 6) * 1.2;
     if (p.swing > 0 && p.is_player && WEAPONS[p.weapon].kind === "melee") CIRC(ctx, "#fff", x + cos(p.a) * 22, y + sin(p.a) * 22, 7, false, 2);
-    spr(ctx, im, x + bob * cos(p.a + 1.57), y + bob * sin(p.a + 1.57), p.a, PIVOT[0], PIVOT[1]);
+    spr(ctx, im, x + bob * cos(p.a + 1.57), y + bob * sin(p.a + 1.57), p.a, PIVOT[0], PIVOT[1]); if (p.tint) spr(ctx, tinted(name, p.tint), x + bob * cos(p.a + 1.57), y + bob * sin(p.a + 1.57), p.a, PIVOT[0], PIVOT[1]);
     if (p.dead) spr(ctx, tinted(name, "rgba(150,40,40,.5)"), x, y, p.a, PIVOT[0], PIVOT[1]); else if (p.in_water > 0) spr(ctx, tinted(name, "rgba(110,170,235,.4)"), x, y, p.a, PIVOT[0], PIVOT[1]);
   }
   _part(ctx, q, x, y, vw, vh) {
@@ -1249,6 +1252,7 @@ function draw_minimap(c, R, w, opts, size = 200) {
   for (const [bx, by, kind, col] of w.blips()) { let mx = x0 + size / 2 + (bx - px) * k, my = y0 + size / 2 + (by - py) * k; const inside = mx > x0 + 4 && mx < x0 + size - 4 && my > y0 + 4 && my < y0 + size - 4;
     if (!inside) { if (kind === "obj" || kind === "target" || kind === "mission") { mx = clamp(mx, x0 + 6, x0 + size - 6); my = clamp(my, y0 + 6, y0 + size - 6); } else continue; }
     if (kind === "cop") CIRC(c, col, mx, my, 4); else if (kind === "obj" || kind === "target") { CIRC(c, "#000", mx, my, 7); CIRC(c, col, mx, my, 5); } else { FR(c, "#000", mx - 6, my - 6, 12, 12); FR(c, col, mx - 5, my - 5, 10, 10); } }
+  if (window.MP) for (const o of MP.list()) { const d = o.d; if (d.x === undefined) continue; const mx = x0 + size / 2 + (d.x - px) * k, my = y0 + size / 2 + (d.y - py) * k; if (mx > x0 + 4 && mx < x0 + size - 4 && my > y0 + 4 && my < y0 + size - 4) { CIRC(c, "#fff", mx, my, 6); CIRC(c, MP.css(o, 55), mx, my, 4.5); } }
   const ang = w.player.veh ? w.player.veh.a : w.player.a, cx = x0 + size / 2, cy = y0 + size / 2, pts = [[cx + cos(ang) * 8, cy + sin(ang) * 8], [cx + cos(ang + 2.5) * 6, cy + sin(ang + 2.5) * 6], [cx + cos(ang - 2.5) * 6, cy + sin(ang - 2.5) * 6]];
   POLY(c, "#000", pts.map(p => [p[0] + 1, p[1] + 1])); POLY(c, "#fff", pts); SR(c, [230, 230, 235], x0 - 1, y0 - 1, size + 2, size + 2, 2);
 }
@@ -1256,6 +1260,7 @@ function draw_fullmap(c, R, w) {
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, VW, VH); const S = 640, x0 = (VW - S) / 2, y0 = (VH - S) / 2 + 10; c.drawImage(R.mini, x0, y0, S, S); SR(c, "#fff", x0 - 2, y0 - 2, S + 4, S + 4, 2); const k = S / (N * TILE);
   if (w.gps.length >= 2) for (const [col, lw] of [[[10, 40, 120], 6], [[70, 160, 255], 3]]) { c.strokeStyle = rgb(col); c.lineWidth = lw; c.beginPath(); w.gps.forEach((p, i) => i ? c.lineTo(x0 + p[0] * k, y0 + p[1] * k) : c.moveTo(x0 + p[0] * k, y0 + p[1] * k)); c.stroke(); }
   for (const [bx, by, kind, col] of w.blips()) { const mx = x0 + bx * k, my = y0 + by * k; if (kind === "cop") CIRC(c, col, mx, my, 4); else { FR(c, "#000", mx - 6, my - 6, 12, 12); FR(c, col, mx - 5, my - 5, 10, 10); } }
+  if (window.MP) for (const o of MP.list()) { const d = o.d; if (d.x === undefined) continue; CIRC(c, "#fff", x0 + d.x * k, y0 + d.y * k, 8); CIRC(c, MP.css(o, 55), x0 + d.x * k, y0 + d.y * k, 6); MP.tag(c, o, x0 + d.x * k, y0 + d.y * k - 12); }
   const [px, py] = w.player_pos(); CIRC(c, "#000", x0 + px * k, y0 + py * k, 8); CIRC(c, "#fff", x0 + px * k, y0 + py * k, 6); TXT(c, "CITY MAP", VW / 2, 6, 40, "#fff", "center");
   const leg = [["Police", [90, 140, 255]], ["Hospital", [245, 245, 245]], ["Ammu-Nation", [255, 170, 60]], ["Pay 'n' Spray", [255, 230, 70]], ["Courier jobs", [80, 225, 110]], ["Taxi / theft jobs", [60, 225, 235]], ["Hits / assassinations", [215, 40, 70]], ["Racing", [240, 80, 225]], ["Rampage / demolition", [170, 90, 255]], ["Heists (bank = brown)", [200, 140, 70]], ["Gang wars", [190, 220, 40]], ["Airport / helipads: H", [170, 170, 255]], ["Waypoint / GPS", [70, 150, 255]]];
   leg.forEach(([n, col], i) => { FR(c, "#000", 28, 100 + i * 26, 18, 18); FR(c, col, 30, 102 + i * 26, 14, 14); TXT(c, n, 54, 100 + i * 26, 18, "#fff", "left", true, false); });
@@ -1456,7 +1461,7 @@ class Game {
 }
 
 
-loadAssets().then(()=>{document.getElementById('ld').remove();window.GAME=new Game();}).catch(e=>{document.getElementById('ld').textContent='Load error: '+e;});
+loadAssets().then(()=>{document.getElementById('ld').remove();window.GAME=new Game();if(window.MP)MP.start("crogta",function(){var w=GAME.world;if(!w||!w.player||w.player.dead)return null;var P=w.player,v=P.veh;return v?{x:v.x,y:v.y,a:v.a,v:v.sprite_name}:{x:P.x,y:P.y,a:P.a,s:P.skin,w:P.weapon,wt:P.walk_t}},{rate:80});}).catch(e=>{document.getElementById('ld').textContent='Load error: '+e;});
 </script><script src="../shared/lk.js"></script>
 <script>LK.register("crogta",{run:function(k){var g=window.GAME&&GAME.world;if(!g){LK.toast("Prvo pokreni igru (Nova igra)");return}if(g.cheat(k))LK.toast("Cheat aktiviran")}});</script>
 </body></html>
