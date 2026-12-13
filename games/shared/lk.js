@@ -88,11 +88,12 @@ var CAT=[
 var GN={site:"Stranica",flappy:"Flappy Lukas",crogta:"CroGTA",crocraft:"CroCraft",crolegende:"CroLegende 3D",croplatformer:"CroPlatformer",crogalebi:"CroGalebi",croribar:"CroRibar",crodrift:"CroDrift",crogorje:"CroGorje"};
 function defAcc(){return{v:1,name:"",prem:false,bolts:0,total:0,own:{},on:{},eq:{},cp:1,made:0}}
 var acc=defAcc(),consent=false,handlers={},cbs=[],game="site";
+function rid(){var a="abcdefghijklmnopqrstuvwxyz0123456789",r="";for(var i=0;i<14;i++)r+=a[Math.floor(Math.random()*a.length)];return r}
 function chk(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
 function readCk(){return /(?:^|; )lk_ck=1/.test(document.cookie)}
 function load(){try{consent=localStorage.getItem(CK)==="1"||readCk()}catch(e){consent=readCk()}
- if(consent){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.v===1)acc=Object.assign(defAcc(),o)}catch(e){}}}
-function save(){if(!consent)return;try{localStorage.setItem(KEY,JSON.stringify(acc))}catch(e){}
+ if(consent){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.v===1)acc=Object.assign(defAcc(),o)}catch(e){}if(acc.name&&!acc.id){acc.id=rid();save()}}}
+function save(){if(!consent)return;if(acc.name&&!acc.id)acc.id=rid();try{localStorage.setItem(KEY,JSON.stringify(acc))}catch(e){}
  try{document.cookie="lk_p="+(acc.prem?1:0)+";max-age=31536000;path=/;SameSite=Lax"}catch(e){}}
 function fire(){cbs.forEach(function(f){try{f()}catch(e){}});paint();applyTheme()}
 function item(id){return CAT.filter(function(c){return c.id===id})[0]}
@@ -100,6 +101,7 @@ var LK=window.LK={
  consent:function(){return consent},
  hasAccount:function(){return !!acc.name},
  name:function(){return acc.name},
+ id:function(){return acc.id||""},
  premium:function(){return !!acc.prem},
  bolts:function(){return acc.bolts},
  has:function(id){return !!acc.prem&&!!acc.own[id]},
