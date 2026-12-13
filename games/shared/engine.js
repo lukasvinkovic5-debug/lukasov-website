@@ -134,7 +134,7 @@ function start(){
  tr=TR[LIST[mi]];const kind=Object.keys(CARS)[ci];car=new Car(kind);car.assist=assist;
  const p=tr.pos(tr.start);car.reset(p[0],p[1],tr.hd[tr.start],0);idx=tr.start;
  skids=[];parts=[];pops=[];conf=[];lastSk=null;countdown=3.4;timeLeft=DRIFT?tr.time0:0;elapsed=0;score=0;chain=0;chainT=0;grace=0;mult=1;bestChain=0;cpsDone=0;hits=0;hitCd=0;finished=false;finT=0;stuck=0;splits=[];shake=0;flash=0;driftT=0;
- cam=[p[0]*PX,p[1]*PX,.8];buildMini();state="race";showUI(null);$("#touch").style.display=isTouch?"block":"none";$("#pbtn").style.display="block"}
+ cam=[p[0]*PX,p[1]*PX,.8];buildMini();state="race";showUI(null);if(window.MP)MP.start(MODE+"_"+LIST[mi],function(){return state==="race"&&car?{x:car.x,y:car.y,a:car.th,k:Object.keys(CARS)[ci]}:null},{pos:"top:auto;bottom:8px;",gid:MODE==="gorje"?"crogorje":"crodrift"});$("#touch").style.display=isTouch?"block":"none";$("#pbtn").style.display="block"}
 function buildMini(){const w=190,h=124,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),m=MAPS[tr.key];
  x.globalAlpha=.55;x.drawImage(m,0,0,w,h);x.globalAlpha=1;x.fillStyle="rgba(10,14,20,.55)";x.fillRect(0,0,w,h);
  x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();tr.pts.forEach((p,i)=>{const X=p[0]*PX/tr.W*w,Y=p[1]*PX/tr.H*h;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
@@ -223,6 +223,7 @@ function drawRace(){
  const cs=w2(car.x*PX,car.y*PX),sc=42/165*z,sp=IMG["car_"+car.kind],sh=IMG["sh_"+car.kind];
  ctx.save();ctx.translate(cs[0]+3*z,cs[1]+4*z);ctx.rotate(car.th);ctx.scale(sc,sc);ctx.globalAlpha=.37;ctx.drawImage(sh,-sh.width/2,-sh.height/2);ctx.restore();
  ctx.save();ctx.translate(cs[0],cs[1]);ctx.rotate(car.th);ctx.scale(sc,sc);ctx.drawImage(sp,-sp.width/2,-sp.height/2);ctx.restore();
+ if(window.MP)for(const o of MP.list()){const d=o.d;if(d.x===undefined)continue;const q=w2(d.x*PX,d.y*PX),sp2=IMG["car_"+(o.raw.k||"RWD")]||sp;ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(d.a||0);ctx.scale(sc,sc);ctx.filter="hue-rotate("+Math.round(o.hue)+"deg) saturate(1.3)";ctx.drawImage(sp2,-sp2.width/2,-sp2.height/2);ctx.restore();MP.tag(ctx,o,q[0],q[1]-34*z)}
  for(const p of parts){const l=p.t/p.life,size=(p.s+34*l)*z;if(size<2)continue;const q=w2(p.x,p.y);if(q[0]<-60||q[0]>W+60||q[1]<-60||q[1]>H+60)continue;ctx.globalAlpha=.6*(1-l);ctx.drawImage(IMG.smoke,q[0]-size/2,q[1]-size/2,size,size)}ctx.globalAlpha=1;
  const vw=W/z,vh=H/z,gx0=Math.floor((cam[0]-vw/2-60)/256),gx1=Math.floor((cam[0]+vw/2+60)/256),gy0=Math.floor((cam[1]-vh/2-60)/256),gy1=Math.floor((cam[1]+vh/2+60)/256);
  for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const l=tr.grid.get(gx+","+gy);if(!l)continue;for(const k of l){const o=tr.objs[k],q=w2(o[0],o[1]);if(q[0]<-70||q[0]>W+70||q[1]<-70||q[1]>H+70)continue;
@@ -242,7 +243,7 @@ function hud(){
   const low=timeLeft<10&&Math.floor(t*4)%2===0;panel(W/2-90,14,180,62);txt(fmt(timeLeft),W/2,18,46,low?"#ff5050":"#fff","center")}
  else{panel(W/2-110,14,220,62);txt(fmt(elapsed),W/2,18,46,"#fff","center");const best=prog.best[bestKey()];if(best!=null)txt("REKORD "+fmt(best),20,24,22,"#fcc846");
   panel(20,50,300,16);ctx.fillStyle="#6edc82";ctx.fillRect(24,54,292*clamp(idx/tr.finish,0,1),8)}
- ctx.drawImage(mini,W-210,20);const mx=(car.x*PX/tr.W)*190+W-210,my=(car.y*PX/tr.H)*124+20;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx,my,4,0,7);ctx.fill();ctx.strokeStyle="#000";ctx.lineWidth=1.5;ctx.stroke();
+ ctx.drawImage(mini,W-210,20);const mx=(car.x*PX/tr.W)*190+W-210,my=(car.y*PX/tr.H)*124+20;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx,my,4,0,7);ctx.fill();ctx.strokeStyle="#000";ctx.lineWidth=1.5;ctx.stroke();if(window.MP)for(const o of MP.list()){const d=o.d;if(d.x===undefined)continue;ctx.fillStyle=MP.css(o,55);ctx.beginPath();ctx.arc((d.x*PX/tr.W)*190+W-210,(d.y*PX/tr.H)*124+20,4,0,7);ctx.fill();ctx.stroke()}
  if(countdown>0){const n=Math.ceil(countdown-.4);txt(n>0?String(n):"KRENI!",W/2,H/2-90,n>0?150:110,"#fcc846","center")}
  for(const p of pops){const a=1-Math.max(0,(p.t-p.life*.6)/(p.life*.4)),y=p.y-p.t*30;ctx.globalAlpha=clamp(a,0,1);txt(p.s,p.x,y,p.big?44:28,p.col,"center");ctx.globalAlpha=1}
 }
@@ -275,7 +276,7 @@ function showResult(){$("#pbtn").style.display="none";
 function pause(){if(state==="race"){state="pause";showUI("pau")}else if(state==="pause"){state="race";showUI(null)}}
 $("#go").onclick=()=>{if(TR[LIST[mi]]&&MAPS[LIST[mi]])start()};
 $("#astog").onclick=()=>{assist=!assist;sel()};
-$("#again").onclick=start;$("#tomenu").onclick=()=>{state="menu";showUI("menu");$("#pbtn").style.display="none";$("#touch").style.display="none";sel()};
+$("#again").onclick=start;$("#tomenu").onclick=()=>{if(window.MP)MP.stop();state="menu";showUI("menu");$("#pbtn").style.display="none";$("#touch").style.display="none";sel()};
 $("#pbtn").onclick=pause;$("#presume").onclick=pause;$("#prest").onclick=()=>{showUI(null);start()};$("#pmenu").onclick=$("#tomenu").onclick;
 $("#assistrow").style.display=DRIFT?"block":"none";
 addEventListener("keydown",e=>{if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys.add(e.code);

@@ -34,7 +34,7 @@ input[type=text]{padding:10px;font:16px ui-monospace,monospace;width:min(80vw,32
 #chatIn{width:100%;padding:10px;font:16px ui-monospace,monospace;background:rgba(0,0,0,.5);color:#fff;border:2px solid #aaa;user-select:text;-webkit-user-select:text;text-align:left}
 #loading{display:none;z-index:30;font-size:22px}
 .keys{font-size:12px;opacity:.9;line-height:1.5;text-align:center}
-</style></head><body>
+</style><script src="../shared/mp.js"></script></head><body>
 <canvas id="gl"></canvas><canvas id="ui"></canvas>
 <div id="touch">
  <div class="tb" id="bMine">MINE</div><div class="tb" id="bUse">USE<br>PLACE</div><div class="tb" id="bJump">JUMP</div>
@@ -469,7 +469,7 @@ class Game{
   let sp=good?it.speed:1;let d=sp/b.hard/(can?30:100);if(this.p.eyeWater)d/=5;if(!this.p.onGround&&!this.p.fly)d/=5;return Math.max(1,Math.ceil(1/d));}
  canHarvest(id){const b=BLK[id];if(b.tier===0||this.creative())return true;const it=ITEMS[this.held()];return !!(it&&it.tool===b.tool&&it.tier>=b.tier);}
  breakBlock(x,y,z){const id=this.world.get(x,y,z),b=BLK[id];if(!b||b.hard<0&&!this.creative()||id===BEDROCK)return;
-  const wasLiq=false;this.world.set(x,y,z,AIR);this.spark(x,y,z,id);
+  const wasLiq=false;this.world.set(x,y,z,AIR);if(window.__mpb)__mpb(x,y,z,0);this.spark(x,y,z,id);
   if(!this.creative()){let drop=b.drop==='self'?id:b.drop;if(drop==='leaves'){drop=Math.random()<0.05?(Math.random()<0.5?STICK:APPLE):null;if(Math.random()<0.05)drop=drop||null;}
    if(!this.canHarvest(id))drop=null;if(drop)this.dropItem(drop,1,x+0.5,y+0.5,z+0.5);
    const s=this.inv[this.sel];if(s&&isTool(s.id)){s.d++;if(s.d>=ITEMS[s.id].dur){this.inv[this.sel]=null;this.chat('Your tool broke!');}}this.exh+=0.005;}
@@ -479,7 +479,7 @@ class Game{
  place(r){const id=this.held();if(!id||id>=256||r.miss)return false;const fx=r.x+r.face[0],fy=r.y+r.face[1],fz=r.z+r.face[2];if(fy<0||fy>=H)return false;
   const cur=this.world.get(fx,fy,fz);if(cur!==AIR&&!FLUID[cur])return false;
   if(SOLID[id]){const p=this.p,hw=0.3;if(fx+1>p.x-hw&&fx<p.x+hw&&fz+1>p.z-hw&&fz<p.z+hw&&fy+1>p.y&&fy<p.y+p.h)return false;}
-  this.world.set(fx,fy,fz,id,0);if(FALLING.has(id))this.fallQ.push([fx,fy,fz]);
+  this.world.set(fx,fy,fz,id,0);if(window.__mpb)__mpb(fx,fy,fz,id);if(FALLING.has(id))this.fallQ.push([fx,fy,fz]);
   if(!this.creative()){const s=this.inv[this.sel];s.n--;if(!s.n)this.inv[this.sel]=null;}return true;}
  interact(){const r=this.ray(this.creative()?5:4.5);this.swing=6;
   if(!r.miss){if(r.id===CRAFTING){this.openGui('table');return;}
@@ -808,6 +808,19 @@ class Renderer{
     this.pushBox(ent,x,y,z,m.yaw,-0.3,0,-0.15,0,0.7,0.15,0.7,sw,pn);this.pushBox(ent,x,y,z,m.yaw,0,0,-0.15,0.3,0.7,0.15,0.7,-sw,pn);
     this.pushBox(ent,x,y,z,m.yaw,-0.6,1.0,-0.15,-0.3,1.4,0.5,1.4,-90+sw*0.2,sk);this.pushBox(ent,x,y,z,m.yaw,0.3,1.0,-0.15,0.6,1.4,0.5,1.4,-90-sw*0.2,sk);
     for(const sx of [-1,1])this.pushBox(ent,x,y,z,m.yaw,sx*0.14-0.05,1.62,0.3,sx*0.14+0.05,1.72,0.31,1.4,0,[0.05,0.05,0.05,1]);}}
+  if(window.MP){const lab=[];for(const o of MP.list()){const d=o.d;if(d.x===undefined||d.z===undefined)continue;const x=d.x,y=d.y,z=d.z,yw=d.yaw||0,sw=Math.sin((d.wt||0)*2.6)*45*(o.raw&&o.raw.sp?1:0);
+   const h=o.hue/360,q=0.5,pp=0.75*Math.min(q,1-q),hf=(n)=>{const k=(n+h*12)%12;return q-pp*Math.max(-1,Math.min(k-3,9-k,1));};const shirt=[hf(0),hf(8),hf(4),1],sk=[0.96,0.78,0.62,1],pn=[0.2,0.24,0.5,1],hr=[0.25,0.15,0.08,1];
+   this.pushBox(ent,x,y,z,yw,-0.3,1.4,-0.3,0.3,1.95,0.3,1.4,0,sk);this.pushBox(ent,x,y,z,yw,-0.3,1.78,-0.3,0.3,1.95,0.3,1.4,0,hr);this.pushBox(ent,x,y,z,yw,-0.3,0.7,-0.15,0.3,1.4,0.15,1.4,0,shirt);
+   this.pushBox(ent,x,y,z,yw,-0.3,0,-0.15,0,0.7,0.15,0.7,sw,pn);this.pushBox(ent,x,y,z,yw,0,0,-0.15,0.3,0.7,0.15,0.7,-sw,pn);
+   this.pushBox(ent,x,y,z,yw,-0.6,0.7,-0.15,-0.3,1.4,0.15,1.4,-sw*0.8,shirt);this.pushBox(ent,x,y,z,yw,0.3,0.7,-0.15,0.6,1.4,0.15,1.4,sw*0.8,shirt);
+   for(const sx of [-1,1])this.pushBox(ent,x,y,z,yw,sx*0.14-0.05,1.62,0.3,sx*0.14+0.05,1.72,0.31,1.4,0,[0.05,0.05,0.05,1]);
+   lab.push([o,x,y+2.25,z]);}
+   const el=(window.__mpl||(window.__mpl=(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden';document.body.appendChild(e);return e;})()));
+   const W=this.cv.clientWidth,H=this.cv.clientHeight,keep=new Set();
+   for(const [o,x,y,z] of lab){const cx=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],cy2=vp[1]*x+vp[5]*y+vp[9]*z+vp[13],cw=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(cw<=0.1)continue;const sx=(cx/cw+1)/2*W,sy=(1-cy2/cw)/2*H;
+    let t=el.querySelector('[data-i="'+o.id+'"]');if(!t){t=document.createElement('div');t.dataset.i=o.id;t.style.cssText='position:absolute;transform:translate(-50%,-100%);font:bold 14px system-ui,Arial;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap';t.textContent=o.n;el.appendChild(t);}
+    t.style.color=MP.css(o,72);t.style.left=sx+'px';t.style.top=sy+'px';keep.add(t);}
+   for(const t of [...el.children])if(!keep.has(t))t.remove();}
   for(const d of g.drops){const x=li(d.px,d.x),y=li(d.py,d.y)+0.2+Math.sin((d.age+alpha)*0.1)*0.05,z=li(d.pz,d.z),yw=(d.age+alpha)*4;
    if(d.id<256){const f=FACE_TILE;this.cubeTile(ent,x,y,z,0.25,[f[d.id*6],f[d.id*6+2],f[d.id*6+3]],[1,1,1],yw);}else this.flatItem(ent,x,y+0.1,z,0.4,iconTile(d.id),yw);}
   for(const f of g.fx){const t=[f.t,f.t,f.t];this.cubeTile(ent,f.x,f.y,f.z,0.1,t,[0.7,0.7,0.7],0);}
@@ -1000,7 +1013,13 @@ function setupTouchButtons(){const g=()=>App.g;
 // ---------- menus ----------
 function openMenu(){if(!App.g||App.menu===true&&$('title').style.display!=='none')return;App.pausedMenu=true;$('pause').style.display='flex';exitLock();clearKeys();App.g.keys.mine=false;}
 function closeMenu(){$('pause').style.display='none';App.pausedMenu=false;if(!App.touch)lockPointer();}
-function startGame(g){App.g=g;App.menu=false;$('title').style.display='none';g.rd=App.S.rd;App.r.fov=App.S.fov;$('touch').style.display=App.S.touchUI?'block':'none';App.touch=App.S.touchUI;resize();
+function startGame(g){App.g=g;App.menu=false;if(window.MP){let lx=g.p.x,lz=g.p.z,wt=0;MP.start('crocraft_'+Math.abs(g.seed|0),()=>{const p=g.p;if(!p||App.menu)return null;const dd=Math.hypot(p.x-lx,p.z-lz);lx=p.x;lz=p.z;wt+=dd;return{x:p.x,y:p.y,z:p.z,yaw:p.yaw,wt:wt,sp:dd>0.01?1:0}},{tag:'svijet '+Math.abs(g.seed|0),gid:'crocraft',
+   invite:()=>({seed:g.seed,mode:g.mode,x:g.p.x,y:g.p.y,z:g.p.z}),
+   prepare:async(room)=>{const w=g.world,mods=new Map();for(const [k,c] of w.chunks)if(c.modified)mods.set(k,c);for(const [k,o] of w.over)if(!mods.has(k))mods.set(k,o);
+     const base='mpw/crocraft_'+Math.abs(g.seed|0)+'/'+room+'/';await MP.dbPut(base.slice(0,-1),null).catch(()=>{});const ps=[];for(const [k,c] of mods)ps.push(MP.dbPut(base+k.replace(',','_'),{b:rle(c.b),m:rle(c.m)}));await Promise.all(ps);}});
+  const pend=new Map();window.__mpb=(x,y,z,id)=>MP.putBlock(x+'_'+y+'_'+z,id);
+  const apply=()=>{if(App.g!==g)return;for(const [k,id] of pend){const [x,y,z]=k.split('_').map(Number);if(!g.world.getChunk(x>>4,z>>4))continue;pend.delete(k);if(g.world.get(x,y,z)!==id)g.world.set(x,y,z,id,0);}};
+  MP.blocks((k,id)=>{if(typeof id==='number')pend.set(k,id)});if(window.__mpbT)clearInterval(window.__mpbT);window.__mpbT=setInterval(apply,500);}$('title').style.display='none';g.rd=App.S.rd;App.r.fov=App.S.fov;$('touch').style.display=App.S.touchUI?'block':'none';App.touch=App.S.touchUI;resize();
  if(!g.chatLog.length)g.chat('Welcome to CroCraft Web! Press T or / for chat, /help for commands.');
  App.last=performance.now();App.acc=0;if(!App.touch)setTimeout(()=>{},0);App.started=true;
  $('bFly').style.display='none';}
@@ -1037,8 +1056,17 @@ function frame(now){requestAnimationFrame(frame);const g=App.g;if(!g||!App.start
  App.frames++;if(now-App.ft>1000){App.fps=App.frames;App.frames=0;App.ft=now;}}
 function boot(){loadSettings();App.touch=App.S.touchUI;
  try{const cv=$('gl');App.r=new Renderer(cv);ATL=App.r.atlas;}catch(e){$('title').innerHTML='<h1>WebGL error</h1><p>'+e.message+'</p>';return;}
- ctx=$('ui').getContext('2d');ctx.imageSmoothingEnabled=false;resize();bindUi();refreshTitle();requestAnimationFrame(frame);
+ ctx=$('ui').getContext('2d');ctx.imageSmoothingEnabled=false;resize();bindUi();refreshTitle();requestAnimationFrame(frame);joinInvite();
  window.__app=App;}
+async function joinInvite(){let j=null;try{j=JSON.parse(localStorage.getItem('mp_join')||'null');}catch(e){}
+ if(!j||j.g!=='crocraft'||Date.now()-j.t>600000||!window.MP)return;localStorage.removeItem('mp_join');
+ let x={};try{x=JSON.parse(j.x||'{}');}catch(e){}if(x.seed==null)return;
+ $('loading').style.display='flex';let mods={};try{mods=(await MP.dbGet('mpw/crocraft_'+Math.abs(x.seed|0)+'/'+j.r))||{};}catch(e){}
+ const g=new Game(x.seed);g.mode=x.mode==='creative'?'creative':'survival';
+ for(const k in mods){const [cx,cz]=k.split('_').map(Number);if(isNaN(cx+cz))continue;g.world.over.set(cx+','+cz,{b:unrle(mods[k].b,16*H*16),m:unrle(mods[k].m,16*H*16)});}
+ g.start();if(g.mode==='creative'){g.add(STONE,64);g.add(PLANKS,64);g.add(GLASS,64);g.add(TOOL_ID.diamond_pickaxe,1);}
+ startGame(g);if(x.x!=null){g.p.x=x.x+1;g.p.y=x.y;g.p.z=x.z;}
+ $('loading').style.display='none';setTimeout(()=>{try{g.chat('Pridružio si se svijetu: '+(j.f||'prijatelj'));}catch(e){}},500);}
 window.addEventListener('DOMContentLoaded',boot);
 
 </script><script src="../shared/lk.js"></script><script>
