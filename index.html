@@ -53,7 +53,7 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:560px){nav a.hide{display:none}}
 </style>
-<nav><b>Lukas<i>ov</i></b><a href="#" id="premNav" style="color:#ffd23a">⭐ Premium</a><a href="#igre">Igre</a><a href="#popis" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#max" class="hide" style="color:#ffb36b">Max</a><a href="#flekan" class="hide" style="color:#8fe06f">Flekan</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
+<nav><b>Lukas<i>ov</i></b><a href="#" id="premNav" style="color:#ffd23a">⭐ Premium</a><a href="#igre">Igre</a><a href="#popis" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#max" class="hide" style="color:#ffb36b">Max</a><a href="#flekan" class="hide" style="color:#8fe06f">Flekan</a><a href="#" id="admNav" style="display:none;color:#ff6b6b">🛡️ Admin</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
 
 <style>
 .hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 60px}
@@ -83,11 +83,11 @@ h1 .g{background:linear-gradient(100deg,var(--a),var(--d) 45%,var(--c));backgrou
 </style>
 <section class="hero">
   <div class="pill" id="onl" style="display:none;margin-bottom:10px"><s></s> Sada igra: <b id="onn">1</b></div>
-  <div class="pill"><s></s> 36 igara spremno za igranje</div>
+  <div class="pill"><s></s> 34 igara spremno za igranje</div>
   <h1 id="title"></h1>
   <p class="sub"><em id="typed"></em></p>
   <div class="cta"><a class="btn" href="#igre">Igraj odmah</a><button class="btn o" id="rnd2">Iznenadi me</button></div>
-  <div class="stats"><div><b data-n="36">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
+  <div class="stats"><div><b data-n="34">0</b><span>Igara</span></div><div><b data-n="0" data-t="0€">0</b><span>Cijena</span></div><div><b data-n="1" data-t="1 klik">0</b><span>Do igre</span></div></div>
   <div class="scroll"></div>
 </section>
 
@@ -235,6 +235,19 @@ footer{position:relative;z-index:2;text-align:center;color:var(--mut);padding:60
 </style>
 <div id="player"><div id="bar"><button id="back">← Natrag</button><b id="ptitle"></b><button class="alt" id="fs">Cijeli zaslon</button></div><iframe id="frame" title="Igra" allow="fullscreen; autoplay"></iframe><div id="load"><i></i></div></div>
 
+<style>
+.gv{display:none;border:0;border-radius:10px;padding:4px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:15px;filter:grayscale(1);opacity:.6}
+body.adm .gv{display:inline-block}.gv.on{filter:none;opacity:1;background:#ffd23a33}
+#ann{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:19;max-width:min(94vw,640px);display:none;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(255,61,129,.92),rgba(124,92,255,.92));color:#fff;font-weight:600;box-shadow:0 14px 40px -10px rgba(0,0,0,.6);line-height:1.4}
+#ann b{display:block;font-size:12px;letter-spacing:1.5px;opacity:.85;margin-bottom:2px}#ann button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;font-size:16px}
+#admp{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:12px}
+#admp.on{display:flex}#admp>div{background:#15102b;border:2px solid #ff6b6b66;border-radius:20px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 16px 20px}
+#admp h2{margin:0 0 8px;font-size:22px}#admp .t{display:flex;gap:6px;margin:10px 0}#admp .t button,#admp .b{border:0;border-radius:12px;padding:9px 14px;font:800 14px system-ui;background:#ffffff1c;color:#fff;cursor:pointer}
+#admp .t button.on{background:#ff3d81}#admp .b.g{background:#ffd23a;color:#2a1a00}#admp .b.r{background:#ff5b5b}#admp input,#admp textarea{width:100%;border-radius:12px;border:2px solid #ffffff33;background:#0c0820;color:#fff;padding:10px;font:600 15px system-ui;margin:4px 0}
+#admp .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:#ffffff0d;margin:5px 0}#admp .x{float:right}
+</style>
+<div id="ann"><div><b>📢 OBAVIJEST</b><span id="annt"></span></div><button id="annx">✕</button></div>
+<div id="admp"><div id="admb"></div></div>
 <script src="tree-config.js"></script>
 <script>
 const GAMES=[
@@ -268,10 +281,8 @@ const MARTA=[
 {id:"bozicnibor",marta:1,name:"Božićni bor",icon:"🎄",c:["#22c55e","#ef4444"],cc:"#22c55e",desc:"Ukrasi božićni bor s više od 50 ukrasa, svjetlima i poklonima. Bor može biti zelen, šaren, duga ili disco!",tags:["Ukrašavanje"]}
 ];
 const MAX=[
-{id:"maxjede",pet:"max",name:"Max jede",icon:"🐟",c:["#ffb36b","#ff7a5c"],cc:"#ff9a5c",desc:"Miči Maxa i hvataj ribu, piletinu i sir. Što više jede, to je deblji. Povrće ne voli!",tags:["Hvatanje","Premium"]},
 {id:"maxtrbuh",pet:"max",name:"Mazi Maxa",icon:"💗",c:["#ff9ec4","#ffd1e0"],cc:"#ff7aa8",desc:"Pomiluj Maxa po trbuščiću i punjenjem mjerača napravi ga najsretnijom mačkom na svijetu.",tags:["Maženje","Premium"]},
 {id:"maxgleznjevi",pet:"max",name:"Popikaj gležnjeve",icon:"🦶",c:["#ffd08a","#c98d5a"],cc:"#e0a060",desc:"Max voli popikavati Lukasa dok hoda. Dodirni u pravi tren i ne daj nogama da pobjegnu.",tags:["Refleksi","Premium"]},
-{id:"maxmemory",pet:"max",name:"Maxov memory",icon:"🧀",c:["#ffe2c4","#ffb070"],cc:"#ffb070",desc:"Nađi parove Maxove najdraže hrane: riba, piletina, sir, slanina, mlijeko i škampi.",tags:["Pamćenje","Premium"]},
 {id:"maxzdjelica",pet:"max",name:"Gdje je hrana?",icon:"🥣",c:["#9fc4ee","#6fa0d8"],cc:"#6fa0d8",desc:"Max sakrije ribu ispod zdjelice pa ih zamijeni. Zapamti gdje je i pogodi!",tags:["Pogađanje","Premium"]}
 ];
 const FLEKAN=[
@@ -291,7 +302,7 @@ function word(txt,cls){const w=document.createElement("span");w.style.display="i
 t.append(word("Lukasov"),document.createElement("br"),word("website","g"));
 
 /* tipkanje */
-const lines=["36 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
+const lines=["34 igara. Jedan klik.","Akcija, gradnja, platformeri.","Radi na PC-u i mobitelu.","Napravljeno u Hrvatskoj."];
 let li=0,ci=0,del=false;const typed=$("#typed");
 function type(){const s=lines[li];if(reduce){typed.textContent=s;return}
  typed.textContent=s.slice(0,ci);
@@ -415,8 +426,8 @@ function renderTree(){
   $("#tn").textContent=names.length;renderLeaves();
   names.forEach((it,i)=>{
     let el=prow.get(it.id);
-    if(!el){el=document.createElement("div");el.className="pr"+(prow.size?" nw":"");el.innerHTML='<span class="no"></span><b class="nm"></b><small class="dt"></small>';plist.prepend(el);prow.set(it.id,el)}
-    el.querySelector(".no").textContent="#"+(i+1);el.querySelector(".nm").textContent=it.n;
+    if(!el){el=document.createElement("div");el.className="pr"+(prow.size?" nw":"");el.innerHTML='<span class="no"></span><b class="nm"></b><small class="dt"></small><button class="gv" title="Daj/makni Premium">⭐</button>';plist.prepend(el);prow.set(it.id,el)}
+    el.dataset.n=it.n;el.querySelector(".no").textContent="#"+(i+1);el.querySelector(".nm").textContent=it.n;
     el.querySelector(".dt").textContent=it.t?new Date(it.t).toLocaleDateString("hr-HR"):"";
     const h=hue(it.n);el.style.setProperty("--h",h);el.classList.toggle("me",!!(myName&&it.n===myName));
   });
@@ -466,4 +477,50 @@ document.getElementById("premNav").onclick=function(e){e.preventDefault();LK.ope
  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".plka");if(a){e.preventDefault();try{LK.open("acc")}catch(x){}}})})();
 </script>
 
+<script>
+(function(){
+const hex=n=>Array.from(new TextEncoder().encode(String(n).trim().toLowerCase())).map(b=>b.toString(16).padStart(2,"0")).join("");
+const U=p=>DB+"/"+p+".json";
+const gj=async p=>{try{const r=await fetch(U(p));return r.ok?await r.json():null}catch(e){return null}};
+let pw="";try{pw=localStorage.getItem("lk_adm")||""}catch(e){}
+const st={};let tab="prem";
+const isLukas=()=>myName==="Lukas_"||(window.LK&&LK.name()==="Lukas_");
+function showNav(){$("#admNav").style.display=isLukas()?"":"none";document.body.classList.toggle("adm",isLukas()&&!!pw)}
+/* primanje premiuma + obavijesti */
+async function chk(){if(!DB||!myName)return;const ok=await gj("grants/"+hex(myName)+"/ok");if(ok===true)LK.setGrant(true,myName);else if(ok===false)LK.setGrant(false)}
+async function ann(){if(!DB)return;const [m,t]=await Promise.all([gj("announce/msg"),gj("announce/t")]);let seen="";try{seen=localStorage.getItem("lk_ann")||""}catch(e){}
+ const a=$("#ann");if(m&&String(t)!==seen){$("#annt").textContent=m;a.style.display="flex";a.dataset.t=t}else a.style.display="none"}
+$("#annx").onclick=()=>{try{localStorage.setItem("lk_ann",$("#ann").dataset.t)}catch(e){}$("#ann").style.display="none"};
+/* admin */
+async function put(path,obj){try{const r=await fetch(U(path),{method:"PUT",body:JSON.stringify(Object.assign({},obj,{pw}))});return r.ok}catch(e){return false}}
+async function setG(n,on){const ok=await put("grants/"+hex(n),{ok:on});if(ok){st[hex(n)]=on;toast((on?"⭐ Premium dan: ":"Premium maknut: ")+n)}else toast("Nije uspjelo (lozinka ili Firebase pravila)");paint();render()}
+function paint(){document.querySelectorAll("#plist .pr").forEach(r=>{const b=r.querySelector(".gv");if(b)b.classList.toggle("on",!!st[hex(r.dataset.n||"")])})}
+document.getElementById("plist").addEventListener("click",e=>{const b=e.target.closest(".gv");if(!b||!pw)return;const n=b.closest(".pr").dataset.n;setG(n,!st[hex(n)])});
+const rt=renderTree;renderTree=function(){rt();paint()};
+async function loadStates(){await Promise.all(names.map(async x=>{const k=hex(x.n);if(!(k in st)){const v=await gj("grants/"+k+"/ok");st[k]=v===true}}));paint()}
+const P=$("#admp"),B=$("#admb");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+async function render(){
+ let h='<button class="b x" id="ax">✕</button><h2>🛡️ Admin</h2>';
+ if(!pw){h+='<p>Upiši admin lozinku (ona koju si stavio u Firebase pod <b>admin/pw</b>).</p><input id="apw" type="password" placeholder="Admin lozinka"><p><button class="b g" id="alog">Prijava</button></p>'}
+ else{h+='<div class="t"><button data-t="prem" class="'+(tab==="prem"?"on":"")+'">Premium</button><button data-t="ann" class="'+(tab==="ann"?"on":"")+'">Obavijest</button><button id="aout" style="margin-left:auto">Odjava</button></div>';
+  if(tab==="prem"){h+='<p>Klikni ⭐ uz ime u stablu ili upiši ime ovdje:</p><input id="an" maxlength="24" placeholder="Ime kao u stablu"><p><button class="b g" id="ag">⭐ Daj Premium</button> <button class="b r" id="ar">Makni Premium</button></p><h3 style="margin:12px 0 4px;font-size:16px">Imena u stablu</h3>';
+   names.slice().reverse().forEach(x=>{const on=!!st[hex(x.n)];h+='<div class="row"><b>'+esc(x.n)+'</b><button class="b'+(on?" g":"")+'" data-g="'+esc(x.n)+'">'+(on?"⭐ Premium (makni)":"Daj Premium")+'</button></div>'})}
+  else{h+='<p>Obavijest vide svi posjetitelji na vrhu stranice (mogu je zatvoriti).</p><textarea id="am" rows="3" maxlength="240" placeholder="Npr. Nova igra stiže sutra!"></textarea><p><button class="b g" id="ap">📢 Objavi</button> <button class="b r" id="ac">Makni obavijest</button></p>'}}
+ B.innerHTML=h;const q=s=>B.querySelector(s);q("#ax").onclick=()=>P.classList.remove("on");
+ B.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>setG(b.dataset.g,!st[hex(b.dataset.g)]));
+ if(q("#alog"))q("#alog").onclick=async()=>{const v=q("#apw").value;if(!v)return;pw=v;const ok=await put("grants/00",{ok:false});if(ok){try{localStorage.setItem("lk_adm",pw)}catch(e){}LK.setGrant(true,"Lukas_");toast("🛡️ Admin prijavljen");showNav();render();loadStates()}else{pw="";toast("Kriva lozinka ili Firebase pravila nisu postavljena")}};
+ if(q("#aout"))q("#aout").onclick=()=>{pw="";try{localStorage.removeItem("lk_adm")}catch(e){}showNav();render()};
+ if(q("#ag"))q("#ag").onclick=()=>{const n=clean(q("#an").value);if(n.length>=2)setG(n,true)};
+ if(q("#ar"))q("#ar").onclick=()=>{const n=clean(q("#an").value);if(n.length>=2)setG(n,false)};
+ if(q("#ap"))q("#ap").onclick=async()=>{const m=q("#am").value.trim().slice(0,240);if(!m)return;const ok=await put("announce",{msg:m,t:Date.now()});toast(ok?"📢 Objavljeno":"Nije uspjelo");ann()};
+ if(q("#ac"))q("#ac").onclick=async()=>{const ok=await put("announce",{msg:"",t:Date.now()});toast(ok?"Obavijest maknuta":"Nije uspjelo");ann()}}
+$("#admNav").onclick=e=>{e.preventDefault();P.classList.add("on");render();if(pw)loadStates()};
+P.onclick=e=>{if(e.target===P)P.classList.remove("on")};
+try{LK.onChange(showNav)}catch(e){}
+showNav();setTimeout(()=>{chk();ann();showNav();if(pw)loadStates()},1200);
+setInterval(()=>{if(!document.hidden){chk();ann()}},20000);
+})();
+</script>
 </body></html>

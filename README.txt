@@ -49,3 +49,11 @@ Nove mape: games/maxjede, maxtrbuh, maxgleznjevi, maxmemory, maxzdjelica (Max) i
 flekankrast, flekannos, flekanfuk, flekansoba, flekanbuca (Flekan), plus games/shared/pets.js
 i games/shared/pets/ (slike max.jpg i flekan.jpg). Sve ide u GitHub zajedno s ostalim.
 Igre su zakljucane za Premium racune; kad dobro odigras, dobijes 1 zlatni vijak.
+
+
+--- ADMIN (Lukas_) + OBAVIJESTI + DAVANJE PREMIUMA ---
+1) U Firebaseu: Realtime Database -> kartica Rules -> zamijeni SVE ovim i klikni Publish:
+{"rules":{"names":{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['n','t']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 24"}},"online":{".read":true,"$id":{".write":true,".validate":"newData.isNumber()"}},"admin":{".read":false,".write":false},"grants":{"$k":{".write":"newData.child('pw').val()===root.child('admin/pw').val()",".validate":"newData.hasChildren(['ok','pw']) && newData.child('ok').isBoolean()","ok":{".read":true}}},"announce":{".write":"newData.child('pw').val()===root.child('admin/pw').val()",".validate":"newData.hasChildren(['msg','t','pw'])","msg":{".read":true},"t":{".read":true}}}}
+2) U kartici Data: klikni + pored korijena baze, upisi ime "admin", pa + pored njega, ime "pw", vrijednost = tvoja tajna lozinka (npr. neka duga). Spremi.
+3) Na stranici udi s imenom Lukas_ (tocno tako). U izborniku se pojavi crveni "Admin". Klik -> upisi lozinku.
+Tad uz svako ime u stablu imas zvjezdicu za davanje/micanje Premiuma i tab Obavijest.
