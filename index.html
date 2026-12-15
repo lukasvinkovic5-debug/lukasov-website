@@ -269,6 +269,7 @@ const GAMES=[
 {id:"maraton",name:"Lukasov Maraton",icon:"MA",c:["#ffb800","#ff3d81"],cc:"#ffb800",desc:"JAKO teška i JAKO dugačka: 40 levela, samo 5 života, bossevi svaki 8. level. Prođi sve i otključaj ⭐ Premium račun, zlatne vijke, cheatove i kozmetiku.",tags:["Teška","Dugačka","Premium"],cat:"Brza"},
 {id:"kviz",name:"Lukasov Kviz",icon:"KV",c:["#a855f7","#ec4899"],cc:"#a855f7",desc:"Jednostavan kviz: 10 nasumičnih pitanja od njih 40, svako s 4 ponuđena odgovora. Obori svoj rekord!",tags:["Kviz","Mobitel","PC"],cat:"Brza"},
 {id:"flappylukas",name:"Flappy Lukas",icon:"FL",c:["#ffd23f","#ff7a1a"],cc:"#ffd23f",desc:"Lukas leti kroz cijevi. Skoči, izbjegni sve i obori rekord! Možeš staviti svoje lice kao pticu.",tags:["Brza","Mobitel","PC"],cat:"Brza"},
+{id:"plivanje",name:"Lukas Plivač",icon:"PL",c:["#19b6c9","#0b5cff"],cc:"#19b6c9",desc:"Utrka u bazenu: kraul pa leđno, protiv Svena. Što brže klikaš, to brže plivaš. Pobijedi i zaradi vijke!",tags:["Brza","Mobitel","PC"],cat:"Brza"},
 {id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
 ];
 const MARTA=[
@@ -373,7 +374,7 @@ for(const c of cats){const f=document.createElement("button");f.className="fb"+(
 /* player */
 const player=$("#player"),fr=$("#frame"),load=$("#load");
 function openGame(g,x,y){
- if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
+ if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton","plivanje"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
  if(g.pet&&!(window.LK&&LK.premium())){toast("🔒 Ova igra je samo za Premium. Prođi Lukasov Maraton!");try{LK.open("acc")}catch(e){}return}
  player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
  $("#ptitle").textContent=g.name;load.classList.remove("off");
