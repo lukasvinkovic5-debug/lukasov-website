@@ -51,7 +51,15 @@ nav b i{font-style:normal;background:linear-gradient(90deg,var(--a),var(--d));-w
 nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;transition:.2s;white-space:nowrap}
 nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
-@media(max-width:560px){nav a.hide{display:none}}
+@media(max-width:640px){
+ body.ingame .lkb,body.ingame #mphud{display:none!important}
+ html,body{overflow-x:clip}
+ nav{top:40px;padding:6px 8px 6px 12px;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+ nav::-webkit-scrollbar{display:none}
+ nav b{margin-right:4px;font-size:15px}
+ nav a{font-size:13px;padding:8px 10px}
+ nav a.hide,nav a#rnd{display:inline-block}
+}
 </style>
 <nav><b>Lukas<i>ov</i></b><a href="#" id="premNav" style="color:#ffd23a">⭐ Premium</a><a href="#igre">Igre</a><a href="#popis" style="color:#7dffb0">Stablo</a><a href="#marta" style="color:#ff9ad0">Za Martu</a><a href="#max" class="hide" style="color:#ffb36b">Max</a><a href="#flekan" class="hide" style="color:#8fe06f">Flekan</a><a href="#" id="admNav" style="display:none;color:#ff6b6b">🛡️ Admin</a><a href="#o-meni" class="hide">O meni</a><a href="#igre" id="rnd">Nasumična igra</a></nav>
 
@@ -365,13 +373,14 @@ for(const c of cats){const f=document.createElement("button");f.className="fb"+(
 /* player */
 const player=$("#player"),fr=$("#frame"),load=$("#load");
 function openGame(g,x,y){
+ if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
  if(g.pet&&!(window.LK&&LK.premium())){toast("🔒 Ova igra je samo za Premium. Prođi Lukasov Maraton!");try{LK.open("acc")}catch(e){}return}
  player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
  $("#ptitle").textContent=g.name;load.classList.remove("off");
  fr.onload=()=>{load.classList.add("off");try{fr.focus();fr.contentWindow.focus()}catch(e){}};
- fr.src="games/"+g.id+"/index.html";player.classList.add("on");
+ fr.src="games/"+g.id+"/index.html";player.classList.add("on");document.body.classList.add("ingame");
  try{location.hash=g.id}catch(e){}}
-function closeGame(){player.classList.remove("on");setTimeout(()=>{if(!player.classList.contains("on"))fr.src="about:blank"},700);try{history.replaceState(null,"",location.pathname)}catch(e){}}
+function closeGame(){document.body.classList.remove("ingame");player.classList.remove("on");setTimeout(()=>{if(!player.classList.contains("on"))fr.src="about:blank"},700);try{history.replaceState(null,"",location.pathname)}catch(e){}}
 $("#back").onclick=closeGame;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&player.classList.contains("on")&&!document.fullscreenElement)closeGame()});
 $("#fs").onclick=()=>{try{const p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
