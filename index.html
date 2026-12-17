@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lukasov website</title>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Lukasov hub za igre</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7c5cff">
 <meta name="claude:search" content="Lukasov website is a personal games hub with twelve free browser games, including a pastel section with four drawing and catching games for a little girl: an open-world crime sandbox, a voxel building game, a neon shooter, a survival action game, a platformer through Croatian cities, a seagull survival shooter and a fishing game. Animated dark neon design with glowing cards, a live background and a fullscreen game player. Also known as Cro Games.">
 <style>
 :root{--bg:#07060d;--ink:#f5f2ff;--mut:#9d96bd;--a:#ff3d81;--b:#7c5cff;--c:#00e5ff;--d:#ffd23a}
@@ -545,4 +545,4 @@ showNav();setTimeout(()=>{reg().then(chk);ann();showNav();if(pw)loadStates()},12
 setInterval(()=>{if(!document.hidden){reg();chk();ann()}},20000);
 })();
 </script>
-<script src="games/shared/mp.js"></script><script>window.__mpOpen=function(g){var o=GAMES.find(function(x){return x.id===g});try{openGame(o||{id:g,name:g})}catch(e){location.href="games/"+g+"/index.html"}};if(window.MP)MP.watchInvites();</script></body></html>
+<script src="games/shared/mp.js"></script><script>window.__mpOpen=function(g){var o=GAMES.find(function(x){return x.id===g});try{openGame(o||{id:g,name:g})}catch(e){location.href="games/"+g+"/index.html"}};if(window.MP)MP.watchInvites();</script><script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
