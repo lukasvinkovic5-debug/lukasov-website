@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lukasov Šah</title>
+<style>
+html,body{margin:0;min-height:100%;background:#12141f;color:#f2f2ff;font-family:system-ui,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 6px 14px}
+#top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button,select{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;background:#2b3050;color:#fff;cursor:pointer}
+button.on{background:#ffd400;color:#111}button.go{background:#2ee66b;color:#08301a}
+#status{font-size:20px;font-weight:800;min-height:28px;text-align:center}
+#bw{position:relative}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:8px;overflow:hidden;box-shadow:0 10px 40px #0008}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.l{background:#eeeed2}.d{background:#769656}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(255,235,0,.38)}
+.sq.sel{box-shadow:inset 0 0 0 100px rgba(0,229,255,.45)}
+.sq.chk{box-shadow:inset 0 0 0 100px rgba(255,40,40,.55)}
+.sq.mv::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,20,20,.28)}
+.sq.cp::after{width:86%;height:86%;background:none;border:5px solid rgba(20,20,20,.28)}
+.pc{font-size:var(--fs);line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif;pointer-events:none;transition:transform .08s}
+.pc.w{color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 3px #0008}
+.pc.b{color:#17171c;text-shadow:0 0 1px #fff,0 0 2px #fff8,0 2px 3px #0006}
+.co{position:absolute;font-size:calc(var(--fs)*.22);font-weight:800;opacity:.75;pointer-events:none}
+.co.r{left:3px;top:2px}.co.f{right:3px;bottom:1px}.l .co{color:#769656}.d .co{color:#eeeed2}
+.badge{position:absolute;right:-6px;top:-6px;width:calc(var(--fs)*.46);height:calc(var(--fs)*.46);border-radius:50%;background:#1ecbc1;color:#fff;font-weight:900;font-size:calc(var(--fs)*.26);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0009;z-index:3;animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.5)}100%{transform:scale(1)}}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,22,.7);z-index:20;flex-direction:column;gap:10px;text-align:center}
+#ov.show{display:flex}
+#bb{width:150px;height:150px;border-radius:50%;background:#1ecbc1;color:#fff;font-size:74px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 70px #1ecbc1aa,0 10px 30px #000a;animation:pop .6s}
+#bt{font-size:clamp(40px,11vw,86px);font-weight:900;color:#1ecbc1;text-shadow:0 4px 0 #0a4f4b,0 0 30px #1ecbc177}
+#bs{font-size:22px;font-weight:700}
+#ov.lose #bb{background:#e63946;box-shadow:0 0 70px #e63946aa}#ov.lose #bt{color:#ff6b75;text-shadow:0 4px 0 #5a1219}
+#ov.draw #bb{background:#8b93a8;box-shadow:none}#ov.draw #bt{color:#c8cde0;text-shadow:0 4px 0 #333}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:21;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#moves{max-width:640px;font-size:13px;color:#aab;text-align:center;min-height:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="wrap">
+ <div id="top">
+  <span>Protiv:</span><button id="mC" class="on">🤖 Računala</button><button id="mP">👥 Dva igrača</button>
+  <select id="lvl"><option value="0">Lako</option><option value="1" selected>Srednje</option><option value="2">Teško</option></select>
+  <button id="cW" class="on">⚪ Bijeli</button><button id="cB">⚫ Crni</button>
+ </div>
+ <div id="status">Tvoj potez</div>
+ <div id="bw"><div id="board"></div></div>
+ <div id="top"><button class="go" id="nw">↻ Nova partija</button><button id="un">↶ Poništi</button><button id="fl">⇅ Okreni</button><button id="rs">🏳 Predaj se</button></div>
+ <div id="moves"></div>
+</div>
+<div id="ov"><div id="bb">!!</div><div id="bt">Brilliant</div><div id="bs"></div><button class="go" id="ob" style="font-size:20px;padding:12px 24px">↻ Nova partija</button></div>
+<script src="../shared/lk.js"></script>
+<script>
+var Chess=(function(){
+var P=1,N=2,B=3,R=4,Q=5,K=6;
+var KN=[],KG=[],RAYS=[];
+(function(){
+ var kn=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],kg=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+ var dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+ for(var s=0;s<64;s++){var r=s>>3,c=s&7;KN[s]=[];KG[s]=[];RAYS[s]=[];
+  kn.forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<8&&cc>=0&&cc<8)KN[s].push(rr*8+cc)});
+  kg.forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<8&&cc>=0&&cc<8)KG[s].push(rr*8+cc)});
+  dirs.forEach(function(d){var ray=[],rr=r+d[0],cc=c+d[1];while(rr>=0&&rr<8&&cc>=0&&cc<8){ray.push(rr*8+cc);rr+=d[0];cc+=d[1]}RAYS[s].push(ray)});
+ }})();
+var CM=new Int8Array(64);CM[56]=2;CM[63]=1;CM[60]=3;CM[0]=8;CM[7]=4;CM[4]=12;
+function Game(){this.reset()}
+Game.prototype.reset=function(){
+ this.b=new Int8Array(64);var back=[4,2,3,5,6,3,2,4];
+ for(var i=0;i<8;i++){this.b[i]=-back[i];this.b[8+i]=-1;this.b[48+i]=1;this.b[56+i]=back[i]}
+ this.turn=1;this.castle=15;this.ep=-1;this.half=0;this.ks=[60,4];this.stack=[];this.keys=[this.key()];
+};
+Game.prototype.key=function(){return Array.prototype.join.call(this.b,",")+"|"+this.turn+"|"+this.castle+"|"+this.ep};
+Game.prototype.attacked=function(sq,by){
+ var b=this.b,r=sq>>3,c=sq&7,i,k,ray,p;
+ if(by===1){if(r<7){if(c>0&&b[sq+7]===1)return true;if(c<7&&b[sq+9]===1)return true}}
+ else{if(r>0){if(c>0&&b[sq-9]===-1)return true;if(c<7&&b[sq-7]===-1)return true}}
+ var kn=KN[sq];for(i=0;i<kn.length;i++)if(b[kn[i]]===by*N)return true;
+ var kg=KG[sq];for(i=0;i<kg.length;i++)if(b[kg[i]]===by*K)return true;
+ for(k=0;k<8;k++){ray=RAYS[sq][k];for(i=0;i<ray.length;i++){p=b[ray[i]];if(p){if(k<4){if(p===by*R||p===by*Q)return true}else{if(p===by*B||p===by*Q)return true}break}}}
+ return false};
+Game.prototype.inCheck=function(s){if(s===undefined)s=this.turn;return this.attacked(this.ks[s===1?0:1],-s)};
+function mv(f,t,p,fl){return f|(t<<6)|(p<<12)|(fl<<15)}
+// flags: 1 ep, 2 castle, 4 double push
+Game.prototype.pseudo=function(caps){
+ var b=this.b,s=this.turn,out=[],sq,p,i,ray,k,t,tp;
+ for(sq=0;sq<64;sq++){p=b[sq];if(!p||(p>0)!==(s>0))continue;var a=p*s;
+  if(a===1){var r=sq>>3,c=sq&7,dr=-s,pr=(s===1?0:7),sr=(s===1?6:1),f1=sq+dr*8;
+   if(!caps||(f1>>3)===pr){if(b[f1]===0){if((f1>>3)===pr){[Q,N,R,B].forEach(function(x){out.push(mv(sq,f1,x,0))})}else{if(!caps)out.push(mv(sq,f1,0,0));if(!caps&&r===sr&&b[f1+dr*8]===0)out.push(mv(sq,f1+dr*8,0,4))}}}
+   for(var dc=-1;dc<=1;dc+=2){var cc=c+dc;if(cc<0||cc>7)continue;t=f1+dc;
+    if(b[t]&&(b[t]>0)!==(s>0)){if((t>>3)===pr){[Q,N,R,B].forEach(function(x){out.push(mv(sq,t,x,0))})}else out.push(mv(sq,t,0,0))}
+    else if(t===this.ep)out.push(mv(sq,t,0,1))}
+  }else if(a===2||a===6){var lst=a===2?KN[sq]:KG[sq];for(i=0;i<lst.length;i++){t=lst[i];tp=b[t];if(tp===0){if(!caps)out.push(mv(sq,t,0,0))}else if((tp>0)!==(s>0))out.push(mv(sq,t,0,0))}
+   if(a===6&&!caps){
+    if(s===1&&sq===60){
+     if((this.castle&1)&&!b[61]&&!b[62]&&b[63]===R&&!this.attacked(60,-1)&&!this.attacked(61,-1)&&!this.attacked(62,-1))out.push(mv(60,62,0,2));
+     if((this.castle&2)&&!b[59]&&!b[58]&&!b[57]&&b[56]===R&&!this.attacked(60,-1)&&!this.attacked(59,-1)&&!this.attacked(58,-1))out.push(mv(60,58,0,2));
+    }else if(s===-1&&sq===4){
+     if((this.castle&4)&&!b[5]&&!b[6]&&b[7]===-R&&!this.attacked(4,1)&&!this.attacked(5,1)&&!this.attacked(6,1))out.push(mv(4,6,0,2));
+     if((this.castle&8)&&!b[3]&&!b[2]&&!b[1]&&b[0]===-R&&!this.attacked(4,1)&&!this.attacked(3,1)&&!this.attacked(2,1))out.push(mv(4,2,0,2));
+    }}
+  }else{var from=(a===3?4:0),to=(a===4?4:8);if(a===5){from=0;to=8}
+   for(k=from;k<to;k++){ray=RAYS[sq][k];for(i=0;i<ray.length;i++){t=ray[i];tp=b[t];if(tp===0){if(!caps)out.push(mv(sq,t,0,0))}else{if((tp>0)!==(s>0))out.push(mv(sq,t,0,0));break}}}}
+ }
+ return out};
+Game.prototype.make=function(m){
+ var f=m&63,t=(m>>6)&63,pr=(m>>12)&7,fl=(m>>15)&7,b=this.b,s=this.turn,pc=b[f],cap=b[t],capSq=t;
+ this.stack.push([m,cap,this.castle,this.ep,this.half,this.ks[0],this.ks[1]]);
+ if(fl&1){capSq=t+(s===1?8:-8);cap=b[capSq];b[capSq]=0;this.stack[this.stack.length-1][1]=cap}
+ b[t]=pr?s*pr:pc;b[f]=0;
+ if(fl&2){if(t>f){b[f+1]=b[f+3];b[f+3]=0}else{b[f-1]=b[f-4];b[f-4]=0}}
+ if(pc===s*K)this.ks[s===1?0:1]=t;
+ this.castle&=~CM[f]&~CM[t];
+ this.ep=(fl&4)?((f+t)>>1):-1;
+ this.half=(Math.abs(pc)===P||cap)?0:this.half+1;
+ this.turn=-s;this.keys.push(this.key())};
+Game.prototype.undo=function(){
+ var e=this.stack.pop(),m=e[0],f=m&63,t=(m>>6)&63,pr=(m>>12)&7,fl=(m>>15)&7,b=this.b,s=-this.turn,cap=e[1];
+ this.keys.pop();
+ var pc=pr?s*P:b[t];
+ b[f]=pc;
+ if(fl&1){b[t]=0;b[t+(s===1?8:-8)]=cap}else b[t]=cap;
+ if(fl&2){if(t>f){b[f+3]=b[f+1];b[f+1]=0}else{b[f-4]=b[f-1];b[f-1]=0}}
+ this.castle=e[2];this.ep=e[3];this.half=e[4];this.ks[0]=e[5];this.ks[1]=e[6];this.turn=s};
+Game.prototype.legal=function(caps){
+ var ps=this.pseudo(caps),out=[],s=this.turn;
+ for(var i=0;i<ps.length;i++){this.make(ps[i]);if(!this.attacked(this.ks[s===1?0:1],-s))out.push(ps[i]);this.undo()}
+ return out};
+Game.prototype.status=function(){
+ var l=this.legal();
+ if(!l.length)return this.inCheck()?"mate":"stalemate";
+ if(this.half>=100)return "fifty";
+ var k=this.keys[this.keys.length-1],n=0;for(var i=0;i<this.keys.length;i++)if(this.keys[i]===k)n++;
+ if(n>=3)return "repeat";
+ var mat=[];for(var s=0;s<64;s++){var p=Math.abs(this.b[s]);if(p&&p!==K)mat.push(p)}
+ if(!mat.length||(mat.length===1&&(mat[0]===N||mat[0]===B)))return "material";
+ return "ok"};
+// ---- evaluation / search
+var VAL=[0,100,320,330,500,900,0];
+function pst(p,s,sq){var r=sq>>3,c=sq&7,rr=s===1?7-r:r,dist=Math.max(Math.abs(r-3.5),Math.abs(c-3.5));
+ if(p===1)return rr*7+(rr>=5?rr*6:0)+(3.5-Math.abs(c-3.5))*(rr<4?4:1)-(rr===1&&(c===3||c===4)?14:0);
+ if(p===2)return (3.5-dist)*14-(rr===0?12:0);
+ if(p===3)return (3.5-dist)*8-(rr===0?10:0);
+ if(p===4)return rr===6?12:0;
+ if(p===5)return (3.5-dist)*3;
+ if(p===6)return (rr===0?12:-rr*10)+((c<=2||c>=6)&&rr===0?10:0);
+ return 0}
+Game.prototype.evaluate=function(){var sc=0,b=this.b;for(var s=0;s<64;s++){var p=b[s];if(!p)continue;var a=Math.abs(p),sd=p>0?1:-1;sc+=sd*(VAL[a]+pst(a,sd,s))}return sc*this.turn};
+var nodes,deadline,stop;
+function order(g,ms){var b=g.b;var sc=ms.map(function(m){var f=m&63,t=(m>>6)&63,pr=(m>>12)&7,v=Math.abs(b[t]),s=0;if(v)s=10*VAL[v]-VAL[Math.abs(b[f])]+10000;if(pr)s+=VAL[pr]+9000;if((m>>15)&1)s=10100;return s});
+ var idx=ms.map(function(_,i){return i});idx.sort(function(a,c){return sc[c]-sc[a]});return idx.map(function(i){return ms[i]})}
+function qs(g,alpha,beta,d){
+ var st=g.evaluate();if(d<=0)return st;if(st>=beta)return st;if(st>alpha)alpha=st;
+ var ms=order(g,g.pseudo(true)),s=g.turn;
+ for(var i=0;i<ms.length;i++){g.make(ms[i]);if(g.attacked(g.ks[s===1?0:1],-s)){g.undo();continue}
+  var v=-qs(g,-beta,-alpha,d-1);g.undo();if(v>=beta)return v;if(v>alpha)alpha=v}
+ return alpha}
+function search(g,depth,alpha,beta,ply){
+ if((++nodes&2047)===0&&Date.now()>deadline)stop=true;if(stop)return 0;
+ if(depth<=0)return qs(g,alpha,beta,4);
+ var ms=g.legal();
+ if(!ms.length)return g.inCheck()?-30000+ply:0;
+ if(g.half>=100)return 0;
+ ms=order(g,ms);var best=-1e9;
+ for(var i=0;i<ms.length;i++){g.make(ms[i]);var v=-search(g,depth-1,-beta,-alpha,ply+1);g.undo();if(stop)return 0;
+  if(v>best)best=v;if(v>alpha)alpha=v;if(alpha>=beta)break}
+ return best}
+function best(g,opt){
+ var ms=g.legal();if(!ms.length)return null;
+ nodes=0;stop=false;deadline=Date.now()+(opt.ms||1200);
+ var maxD=opt.depth||2,noise=opt.noise||0,bm=ms[0],bs=-1e9;
+ ms=order(g,ms);
+ for(var d=1;d<=maxD;d++){
+  var cur=null,cs=-1e9,scores=[];
+  for(var i=0;i<ms.length;i++){g.make(ms[i]);var v=-search(g,d-1,-1e9,1e9,1);g.undo();if(stop)break;
+   if(noise&&d===maxD)v+=(Math.random()-.5)*2*noise;
+   scores.push(v);if(v>cs){cs=v;cur=ms[i]}}
+  if(stop&&d>1)break;
+  if(cur!==null){bm=cur;bs=cs;ms.sort(function(a,b2){return a===bm?-1:b2===bm?1:0})}
+  if(stop)break;
+ }
+ return bm}
+function perft(g,d){if(d===0)return 1;var ms=g.legal(),n=0;if(d===1)return ms.length;for(var i=0;i<ms.length;i++){g.make(ms[i]);n+=perft(g,d-1);g.undo()}return n}
+var NAMES="abcdefgh";
+function sqName(s){return NAMES[s&7]+(8-(s>>3))}
+return {Game:Game,best:best,perft:perft,sqName:sqName,from:function(m){return m&63},to:function(m){return (m>>6)&63},promo:function(m){return (m>>12)&7},flag:function(m){return (m>>15)&7},mv:mv};
+})();
+if(typeof module!=="undefined")module.exports=Chess;
+
+(function(){
+var G=new Chess.Game(),vsC=true,me=1,flip=false,lvl=1,sel=-1,legal=[],last=null,over=false,think=false,hist=[],audio=null;
+var $=function(i){return document.getElementById(i)};
+var GL={1:"♟",2:"♞",3:"♝",4:"♜",5:"♛",6:"♚"};
+var bd=$("board"),cells=[];
+function beep(f,d,v,ty){try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();o.type=ty||"triangle";o.frequency.value=f;g.gain.value=v||.06;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function size(){var s=Math.min(innerWidth-12,innerHeight-230,640);if(s<240)s=240;bd.style.width=s+"px";bd.style.height=s+"px";bd.style.setProperty("--fs",(s/8*.78)+"px")}
+addEventListener("resize",size);size();
+function build(){bd.innerHTML="";cells=[];for(var i=0;i<64;i++){var d=document.createElement("div");d.className="sq";d.onclick=(function(k){return function(){click(k)}})(i);bd.appendChild(d);cells.push(d)}}
+function vis(i){return flip?63-i:i} // visual index -> square
+function render(){
+ var kcheck=G.inCheck()?G.ks[G.turn===1?0:1]:-1;
+ for(var v=0;v<64;v++){var s=vis(v),r=s>>3,c=s&7,d=cells[v],p=G.b[s];
+  d.className="sq "+((r+c)%2?"d":"l");
+  if(last&&(s===last.f||s===last.t))d.classList.add("last");
+  if(s===sel)d.classList.add("sel");
+  if(s===kcheck)d.classList.add("chk");
+  var mvOK=sel>=0&&legal.some(function(m){return (m&63)===sel&&((m>>6)&63)===s});
+  if(mvOK)d.classList.add(p?"cp":"mv");
+  d.innerHTML=(p?'<span class="pc '+(p>0?"w":"b")+'">'+GL[Math.abs(p)]+"\uFE0E</span>":"");
+  if(v%8===0)d.innerHTML+='<span class="co r">'+(8-r)+"</span>";
+  if(Math.floor(v/8)===7)d.innerHTML+='<span class="co f">'+"abcdefgh"[c]+"</span>";
+ }
+ if(over&&last&&last.badge){var bi=vis(last.t),bc=cells[flip?63-last.t:last.t];var b=document.createElement("div");b.className="badge";b.textContent="!!";bc.appendChild(b)}
+ var mt="";for(var i=0;i<hist.length;i++){if(i%2===0)mt+=(i/2+1)+". ";mt+=hist[i]+" "}
+ $("moves").textContent=mt.slice(-110);
+}
+function turnMine(){return !vsC||G.turn===me}
+function setStatus(t){$("status").textContent=t}
+function click(v){
+ if(over||think)return;var s=vis(v);
+ if(!turnMine())return;
+ var p=G.b[s];
+ if(sel>=0){var m=legal.find(function(x){return (x&63)===sel&&((x>>6)&63)===s&&(((x>>12)&7)===0||((x>>12)&7)===5)});
+  if(m){play(m);return}}
+ if(p&&(p>0)===(G.turn>0)){sel=s;legal=G.legal();render()}else{sel=-1;render()}
+}
+function san(m){var f=m&63,t=(m>>6)&63,pc=Math.abs(G.b[f]),cap=G.b[t]||((m>>15)&1),fl=(m>>15)&7;
+ if(fl&2)return t>f?"O-O":"O-O-O";
+ return ["","N","B","R","Q","K"][pc-1]+(cap?(pc===1?"abcdefgh"[f&7]:"")+"x":"")+Chess.sqName(t)+(((m>>12)&7)?"=Q":"")}
+function play(m){
+ var txt=san(m),f=m&63,t=(m>>6)&63,cap=G.b[t]||((m>>15)&1);
+ G.make(m);hist.push(txt);last={f:f,t:t};sel=-1;legal=[];
+ var st=G.status(),chk=G.inCheck();
+ if(st==="mate"){hist[hist.length-1]+="#"}else if(chk)hist[hist.length-1]+="+";
+ beep(cap?330:480,.08,.07);
+ if(st!=="ok"){end(st);return}
+ render();
+ if(chk)setStatus("ŠAH!");else setStatus(vsC?(G.turn===me?"Tvoj potez":"Računalo razmišlja…"):(G.turn===1?"Bijeli je na potezu":"Crni je na potezu"));
+ if(vsC&&G.turn!==me)cpu();
+}
+function cpu(){
+ think=true;setStatus("Računalo razmišlja… 🤔");
+ setTimeout(function(){
+  var o=[{depth:1,noise:140,ms:400},{depth:3,noise:22,ms:900},{depth:5,noise:0,ms:2000}][lvl];
+  var m=Chess.best(G,o);think=false;if(m!==null&&!over)play(m)},60)}
+function end(st){
+ over=true;think=false;render();
+ var loser=G.turn,winner=-loser,ov=$("ov");ov.className="";
+ var title,sub,win=false;
+ if(st==="mate"){
+  var iWon=vsC?winner===me:true;
+  win=iWon;last.badge=true;
+  title=win?"Brilliant":"Šah-mat…";
+  sub=vsC?(win?"ŠAH-MAT! Pobijedio si računalo 🏆":"Računalo je pobijedilo. Pokušaj opet!"):((winner===1?"Bijeli":"Crni")+" pobjeđuje šah-matom! 🏆");
+  if(!vsC)win=true;
+ }else{title="Remi";sub={stalemate:"Pat — nitko ne može igrati.",fifty:"Pravilo 50 poteza.",repeat:"Ponavljanje pozicije.",material:"Premalo figura za mat."}[st]||"Remi";ov.className="draw"}
+ if(!win&&st==="mate")ov.className="lose";
+ setStatus(win?"ŠAH-MAT! Brilliant!! 🔥":(st==="mate"?"Izgubio si":"Remi"));
+ render();
+ setTimeout(function(){showOv(win,title,sub,st)},700);
+}
+function showOv(win,title,sub,st){
+ var ov=$("ov");$("bt").textContent=title;$("bs").textContent=sub;
+ $("bb").textContent=win?"!!":(st==="mate"?"✕":"½");
+ ov.classList.add("show");
+ if(win){
+  [523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.25,.09,"square")},i*120)});
+  for(var i=0;i<70;i++){var c=document.createElement("div");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background=["#1ecbc1","#ffd400","#ff3d81","#fff","#7c5cff"][i%5];c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(function(e){return function(){e.remove()}}(c),5500)}
+  if(vsC){var w=+(localStorage.getItem("sah_wins")||0)+1;localStorage.setItem("sah_wins",w);
+   try{if(window.LK&&LK.consent()){LK.addBolts(1+lvl);$("bs").textContent+="  +"+(1+lvl)+" 🔩"}}catch(e){}
+   $("bs").textContent+="  (pobjeda: "+w+")"}
+ }else beep(200,.5,.07,"sawtooth")}
+function newGame(){
+ G.reset();sel=-1;legal=[];last=null;over=false;think=false;hist=[];$("ov").classList.remove("show");
+ flip=vsC?me===-1:false;
+ render();setStatus(vsC?(me===1?"Tvoj potez":"Računalo razmišlja…"):"Bijeli je na potezu");
+ if(vsC&&G.turn!==me)cpu();
+}
+function setMode(c){vsC=c;$("mC").className=c?"on":"";$("mP").className=c?"":"on";newGame()}
+function setColor(w){me=w?1:-1;$("cW").className=w?"on":"";$("cB").className=w?"":"on";newGame()}
+$("mC").onclick=function(){setMode(true)};$("mP").onclick=function(){setMode(false)};
+$("cW").onclick=function(){setColor(true)};$("cB").onclick=function(){setColor(false)};
+$("lvl").onchange=function(){lvl=+this.value;localStorage.setItem("sah_lvl",lvl);newGame()};
+$("nw").onclick=newGame;$("ob").onclick=newGame;
+$("fl").onclick=function(){flip=!flip;render()};
+$("un").onclick=function(){if(think||over&&false)return;
+ var n=vsC?2:1;if(vsC&&G.turn!==me)return;
+ if(G.stack.length<n)return;over=false;$("ov").classList.remove("show");
+ for(var i=0;i<n&&G.stack.length;i++){G.undo();hist.pop()}
+ last=null;sel=-1;legal=[];render();setStatus(vsC?"Tvoj potez":(G.turn===1?"Bijeli je na potezu":"Crni je na potezu"))};
+$("rs").onclick=function(){if(over||think)return;over=true;last=last||{f:0,t:0};
+ render();var win=!vsC;setStatus("Predao si se");
+ var ov=$("ov");ov.className=vsC?"lose":"draw";
+ if(vsC)showOv(false,"Predao si se","Pokušaj opet — možeš ti to! 💪","mate");else{ov.className="";showOv(false,"Predaja",(G.turn===1?"Bijeli":"Crni")+" se predao.","x")}};
+lvl=+(localStorage.getItem("sah_lvl")||1);$("lvl").value=lvl;
+build();render();
+window.__sah={G:G,play:play,state:function(){return {over:over,hist:hist,turn:G.turn}},newGame:newGame};
+})();
+</script></body></html>
