@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:n
 canvas{display:block;width:100vw;height:100vh;image-rendering:auto}
 #pick{position:fixed;right:10px;top:10px;z-index:5;background:#ffffffd9;color:#123;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;font-weight:700}
 #pick input{display:none}
-</style></head><body>
+</style><script src="../shared/mp.js"></script></head><body>
 <label id="pick">📷 Svoje lice (ostaje samo na tvom uređaju)<input type="file" accept="image/*" id="f"></label>
 <canvas id="c"></canvas>
 <script src="../shared/lk.js"></script>
@@ -22,13 +22,15 @@ document.getElementById("f").onchange=e=>{const fl=e.target.files[0];if(!fl)retu
   const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);face=t};
  im.src=URL.createObjectURL(fl)};
 let best=+(localStorage.getItem("fl_best")||0);
-let st="ready",bird,pipes,score,t,parts,shake;
+let st="ready",bird,pipes,score,t,parts,shake,dist=0,pipeN=0,pseed=1;
+function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296}}
+function mkSeed(){let r=(window.MP&&MP.room)?MP.room():"javna",h=7;for(let i=0;i<r.length;i++)h=(h*31+r.charCodeAt(i))>>>0;return(h+Math.floor(Date.now()/180000))>>>0}
 let GAP=170,SPD=2.4,G=0.34,JUMP=-6.7,lives=1;const PW=64,MAXV=9;
 const PR=()=>window.LK&&LK.premium&&LK.premium();
 function applyCheats(){GAP=170;SPD=2.4;G=0.34;JUMP=-6.7;lives=1;if(!PR())return;if(LK.on("fl_c_slow"))SPD=1.7;if(LK.on("fl_c_low")){G=.2;JUMP=-5.4}if(LK.on("fl_c_wide"))GAP=215;if(LK.on("fl_c_shield"))lives=3}
-function reset(){applyCheats();bird={x:90,y:Hh/2,v:0,r:17,rot:0};pipes=[];score=0;t=0;parts=[];shake=0;
+function reset(){applyCheats();bird={x:90,y:Hh/2,v:0,r:17,rot:0};pipes=[];score=0;t=0;parts=[];shake=0;dist=0;pipeN=0;pseed=mkSeed();
  for(let i=0;i<3;i++)addPipe(W+160+i*200)}
-function addPipe(px){pipes.push({x:px,gy:130+Math.random()*(Hh-130-130-GAP+60),done:false})}
+function addPipe(px){const r=mulb(pseed+pipeN*7919)();pipeN++;pipes.push({x:px,gy:130+r*(Hh-130-130-GAP+60),done:false})}
 reset();
 function flap(){
  if(st==="ready"){st="play"}
@@ -42,7 +44,7 @@ function step(){
  t++;
  if(st==="ready"){bird.y=Hh/2+Math.sin(t/12)*8}
  if(st==="play"){
-  bird.v=Math.min(MAXV,bird.v+G);bird.y+=bird.v;bird.rot=Math.max(-0.5,Math.min(1.2,bird.v/12));
+  bird.v=Math.min(MAXV,bird.v+G);bird.y+=bird.v;bird.rot=Math.max(-0.5,Math.min(1.2,bird.v/12));dist+=SPD;
   for(const p of pipes){p.x-=SPD;
    if(!p.done&&p.x+PW<bird.x){p.done=true;score+=(PR()&&LK.on("fl_c_double"))?2:1}
    if(bird.x+bird.r-4>p.x&&bird.x-bird.r+4<p.x+PW&&(bird.y-bird.r+4<p.gy||bird.y+bird.r-4>p.gy+GAP)&&!(PR()&&LK.on("fl_c_ghost"))){if(--lives>0){bird.v=JUMP;p.x+=0;pipes.forEach(q=>{if(q.x<bird.x+PW&&q.x>bird.x-PW*2)q.x-=PW*3});shake=8}else die()}}
@@ -98,6 +100,7 @@ function draw(){
  x.fillStyle="#c8ae62";for(let i=0;i<14;i++)x.fillRect(((i*34-(st==="play"?t*SPD:0))%(W+34)+W+34)%(W+34)-34,Hh-56,18,8);
  for(const p of parts){x.globalAlpha=p.l/30;x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5)}x.globalAlpha=1;
  drawBird();
+ if(window.MP)for(const o of MP.list()){const d=o.d;if(d.y===undefined)continue;const gx=bird.x+((d.dist||0)-dist);if(gx<-40||gx>W+40)continue;x.save();x.translate(gx,d.y);x.rotate(d.r||0);x.globalAlpha=.8;x.fillStyle=MP.css(o,58);x.strokeStyle="#222";x.lineWidth=3;x.beginPath();x.ellipse(0,0,23,19,0,0,7);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.ellipse(-6,4,11,7,-.3,0,7);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.arc(8,-4,10,0,7);x.fill();x.stroke();x.fillStyle="#111";x.beginPath();x.arc(11,-4,2.5,0,7);x.fill();x.fillStyle="#ff8a1f";x.beginPath();x.moveTo(20,2);x.lineTo(32,6);x.lineTo(20,10);x.closePath();x.fill();x.stroke();x.restore();MP.tag(x,o,gx,d.y-30,o.raw.s)}
  x.textAlign="center";x.lineJoin="round";
  function tx(s,px,py,sz,c){x.font="900 "+sz+"px system-ui,Arial";x.lineWidth=sz/5;x.strokeStyle="#0a2a3a";x.strokeText(s,px,py);x.fillStyle=c||"#fff";x.fillText(s,px,py)}
  if(st==="play"||st==="dead")tx(score,W/2,90,56);
@@ -108,6 +111,7 @@ function draw(){
  x.restore()}
 let last=performance.now(),acc=0;
 (function loop(n){acc+=Math.min(100,n-last);last=n;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)})(last);
+if(window.MP)MP.start("flappylukas",function(){return st==="play"||st==="dead"?{y:bird.y,r:bird.rot,dist:dist,s:score}:null});
 if(window.LK)LK.register("flappy",{});
 window.__dbg={get:()=>({st,score,y:bird.y}),flap};
 </script></body></html>

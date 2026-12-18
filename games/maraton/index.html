@@ -2,7 +2,7 @@
 <title>Lukasov Maraton</title><style>
 html,body{margin:0;height:100%;background:#0a0716;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif}
 canvas{display:block;width:100vw;height:100vh}
-</style></head><body><canvas id="c"></canvas>
+</style><script src="../shared/mp.js"></script></head><body><canvas id="c"></canvas>
 <script src="../shared/lk.js"></script>
 <script>
 "use strict";
@@ -136,4 +136,4 @@ function wrap(t,cx,y,w,lh){const ws=t.split(" ");let l="";for(const q of ws){if(
 (function loop(n){acc+=Math.min(100,n-last);last=n;const f=1000/60;while(acc>=f){step(1/60);acc-=f}draw();requestAnimationFrame(loop)})(last);
 try{G.cp=LK.checkpoint()||1}catch(e){}
 window.__dbg={G,startStage,newRun,stageDone,get type(){return G.mg&&G.mg.type},skipPhase(){if(G.mg){G.mg.update=()=>"win"}},hurt};
-</script></body></html>
+</script><script>if(window.MP)MP.start("maraton",function(){return{l:G.stage,h:G.lives,v:G.scene==="menu"?1:0}},{info:function(r){return r.v?"u izborniku":"level "+r.l+"/40 · ❤ "+r.h}});</script></body></html>

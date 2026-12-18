@@ -38,7 +38,7 @@ button.on{background:#ffd400;color:#111}button.go{background:#2ee66b;color:#0830
 </style></head><body>
 <div id="wrap">
  <div id="top">
-  <span>Protiv:</span><button id="mC" class="on">🤖 Računala</button><button id="mP">👥 Dva igrača</button>
+  <span>Protiv:</span><button id="mC" class="on">🤖 Računala</button><button id="mP">👥 Dva igrača</button><button id="mN">🌐 Online</button>
   <select id="lvl"><option value="0">Lako</option><option value="1" selected>Srednje</option><option value="2">Teško</option></select>
   <button id="cW" class="on">⚪ Bijeli</button><button id="cB">⚫ Crni</button>
  </div>
@@ -48,7 +48,7 @@ button.on{background:#ffd400;color:#111}button.go{background:#2ee66b;color:#0830
  <div id="moves"></div>
 </div>
 <div id="ov"><div id="bb">!!</div><div id="bt">Brilliant</div><div id="bs"></div><button class="go" id="ob" style="font-size:20px;padding:12px 24px">↻ Nova partija</button></div>
-<script src="../shared/lk.js"></script>
+<script src="../shared/mp.js"></script><script src="../shared/lk.js"></script>
 <script>
 var Chess=(function(){
 var P=1,N=2,B=3,R=4,Q=5,K=6;
@@ -186,7 +186,7 @@ return {Game:Game,best:best,perft:perft,sqName:sqName,from:function(m){return m&
 if(typeof module!=="undefined")module.exports=Chess;
 
 (function(){
-var G=new Chess.Game(),vsC=true,me=1,flip=false,lvl=1,sel=-1,legal=[],last=null,over=false,think=false,hist=[],audio=null;
+var G=new Chess.Game(),vsC=true,net=false,gidN=0,rk=Math.floor(Math.random()*1e9),mvl=[],rsF=0,oppN="",oppSeen=false,me=1,flip=false,lvl=1,sel=-1,legal=[],last=null,over=false,think=false,hist=[],audio=null;
 var $=function(i){return document.getElementById(i)};
 var GL={1:"♟",2:"♞",3:"♝",4:"♜",5:"♛",6:"♚"};
 var bd=$("board"),cells=[];
@@ -212,7 +212,9 @@ function render(){
  var mt="";for(var i=0;i<hist.length;i++){if(i%2===0)mt+=(i/2+1)+". ";mt+=hist[i]+" "}
  $("moves").textContent=mt.slice(-110);
 }
-function turnMine(){return !vsC||G.turn===me}
+function turnMine(){if(net)return oppSeen&&G.turn===me;return !vsC||G.turn===me}
+function cpuOn(){return vsC&&!net}
+function coord(m){var f=m&63,t=(m>>6)&63;return Chess.sqName(f)+Chess.sqName(t)}
 function setStatus(t){$("status").textContent=t}
 function click(v){
  if(over||think)return;var s=vis(v);
@@ -227,14 +229,14 @@ function san(m){var f=m&63,t=(m>>6)&63,pc=Math.abs(G.b[f]),cap=G.b[t]||((m>>15)&
  return ["","N","B","R","Q","K"][pc-1]+(cap?(pc===1?"abcdefgh"[f&7]:"")+"x":"")+Chess.sqName(t)+(((m>>12)&7)?"=Q":"")}
 function play(m){
  var txt=san(m),f=m&63,t=(m>>6)&63,cap=G.b[t]||((m>>15)&1);
- G.make(m);hist.push(txt);last={f:f,t:t};sel=-1;legal=[];
+ G.make(m);hist.push(txt);mvl.push(coord(m));last={f:f,t:t};sel=-1;legal=[];
  var st=G.status(),chk=G.inCheck();
  if(st==="mate"){hist[hist.length-1]+="#"}else if(chk)hist[hist.length-1]+="+";
  beep(cap?330:480,.08,.07);
  if(st!=="ok"){end(st);return}
  render();
- if(chk)setStatus("ŠAH!");else setStatus(vsC?(G.turn===me?"Tvoj potez":"Računalo razmišlja…"):(G.turn===1?"Bijeli je na potezu":"Crni je na potezu"));
- if(vsC&&G.turn!==me)cpu();
+ if(chk)setStatus("ŠAH!");else setStatus(net?(G.turn===me?"Tvoj potez":"Čekam "+(oppN||"protivnika")+"…"):vsC?(G.turn===me?"Tvoj potez":"Računalo razmišlja…"):(G.turn===1?"Bijeli je na potezu":"Crni je na potezu"));
+ if(cpuOn()&&G.turn!==me)cpu();
 }
 function cpu(){
  think=true;setStatus("Računalo razmišlja… 🤔");
@@ -249,7 +251,7 @@ function end(st){
   var iWon=vsC?winner===me:true;
   win=iWon;last.badge=true;
   title=win?"Brilliant":"Šah-mat…";
-  sub=vsC?(win?"ŠAH-MAT! Pobijedio si računalo 🏆":"Računalo je pobijedilo. Pokušaj opet!"):((winner===1?"Bijeli":"Crni")+" pobjeđuje šah-matom! 🏆");
+  sub=net?(win?"ŠAH-MAT! Pobijedio si: "+(oppN||"protivnik")+" 🏆":(oppN||"Protivnik")+" te matirao. Revanš?"):vsC?(win?"ŠAH-MAT! Pobijedio si računalo 🏆":"Računalo je pobijedilo. Pokušaj opet!"):((winner===1?"Bijeli":"Crni")+" pobjeđuje šah-matom! 🏆");
   if(!vsC)win=true;
  }else{title="Remi";sub={stalemate:"Pat — nitko ne može igrati.",fifty:"Pravilo 50 poteza.",repeat:"Ponavljanje pozicije.",material:"Premalo figura za mat."}[st]||"Remi";ov.className="draw"}
  if(!win&&st==="mate")ov.className="lose";
@@ -264,34 +266,69 @@ function showOv(win,title,sub,st){
  if(win){
   [523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.25,.09,"square")},i*120)});
   for(var i=0;i<70;i++){var c=document.createElement("div");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background=["#1ecbc1","#ffd400","#ff3d81","#fff","#7c5cff"][i%5];c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(function(e){return function(){e.remove()}}(c),5500)}
-  if(vsC){var w=+(localStorage.getItem("sah_wins")||0)+1;localStorage.setItem("sah_wins",w);
+  if(vsC&&!net){var w=+(localStorage.getItem("sah_wins")||0)+1;localStorage.setItem("sah_wins",w);
    try{if(window.LK&&LK.consent()){LK.addBolts(1+lvl);$("bs").textContent+="  +"+(1+lvl)+" 🔩"}}catch(e){}
    $("bs").textContent+="  (pobjeda: "+w+")"}
  }else beep(200,.5,.07,"sawtooth")}
-function newGame(){
- G.reset();sel=-1;legal=[];last=null;over=false;think=false;hist=[];$("ov").classList.remove("show");
- flip=vsC?me===-1:false;
- render();setStatus(vsC?(me===1?"Tvoj potez":"Računalo razmišlja…"):"Bijeli je na potezu");
- if(vsC&&G.turn!==me)cpu();
+function newGame(fromNet){
+ if(net&&!fromNet){gidN=Math.max(gidN,oppGid())+1}
+ G.reset();mvl=[];rsF=0;sel=-1;legal=[];last=null;over=false;think=false;hist=[];$("ov").classList.remove("show");
+ if(net)calcColor();flip=vsC?me===-1:false;
+ render();setStatus(net?(oppSeen?(G.turn===me?"Tvoj potez":"Čekam "+(oppN||"protivnika")+"…"):"Čekam protivnika u sobi "+(window.MP?MP.room():"")+"…"):vsC?(me===1?"Tvoj potez":"Računalo razmišlja…"):"Bijeli je na potezu");
+ if(cpuOn()&&G.turn!==me)cpu();
 }
-function setMode(c){vsC=c;$("mC").className=c?"on":"";$("mP").className=c?"":"on";newGame()}
-function setColor(w){me=w?1:-1;$("cW").className=w?"on":"";$("cB").className=w?"":"on";newGame()}
-$("mC").onclick=function(){setMode(true)};$("mP").onclick=function(){setMode(false)};
+function setMode(m){
+ var wasNet=net;net=(m==="net");vsC=(m==="cpu"||m==="net");
+ $("mC").className=m==="cpu"?"on":"";$("mP").className=m==="two"?"on":"";$("mN").className=net?"on":"";
+ $("cW").style.display=$("cB").style.display=(m==="cpu")?"":"none";$("lvl").style.display=(m==="cpu")?"":"none";
+ if(wasNet&&!net){try{MP.stop()}catch(e){}oppSeen=false}
+ if(net){startNet()}
+ newGame(true)}
+function setColor(w){me=w?1:-1;$("cW").className=w?"on":"";$("cB").className=w?"":"on";newGame(true)}
+$("mC").onclick=function(){setMode("cpu")};$("mP").onclick=function(){setMode("two")};$("mN").onclick=function(){setMode("net")};
 $("cW").onclick=function(){setColor(true)};$("cB").onclick=function(){setColor(false)};
-$("lvl").onchange=function(){lvl=+this.value;localStorage.setItem("sah_lvl",lvl);newGame()};
-$("nw").onclick=newGame;$("ob").onclick=newGame;
+$("lvl").onchange=function(){lvl=+this.value;localStorage.setItem("sah_lvl",lvl);newGame(true)};
+$("nw").onclick=function(){newGame()};$("ob").onclick=function(){newGame()};
 $("fl").onclick=function(){flip=!flip;render()};
-$("un").onclick=function(){if(think||over&&false)return;
+$("un").onclick=function(){if(think||net)return;
  var n=vsC?2:1;if(vsC&&G.turn!==me)return;
  if(G.stack.length<n)return;over=false;$("ov").classList.remove("show");
  for(var i=0;i<n&&G.stack.length;i++){G.undo();hist.pop()}
  last=null;sel=-1;legal=[];render();setStatus(vsC?"Tvoj potez":(G.turn===1?"Bijeli je na potezu":"Crni je na potezu"))};
-$("rs").onclick=function(){if(over||think)return;over=true;last=last||{f:0,t:0};
+$("rs").onclick=function(){if(over||think)return;if(net){if(!oppSeen)return;rsF=1}over=true;last=last||{f:0,t:0};
  render();var win=!vsC;setStatus("Predao si se");
  var ov=$("ov");ov.className=vsC?"lose":"draw";
  if(vsC)showOv(false,"Predao si se","Pokušaj opet — možeš ti to! 💪","mate");else{ov.className="";showOv(false,"Predaja",(G.turn===1?"Bijeli":"Crni")+" se predao.","x")}};
+function oppPeer(){if(!window.MP)return null;var l=MP.list().filter(function(p){return p.raw&&p.raw.pl===1}).sort(function(a,b){return a.id<b.id?-1:1});return l[0]||null}
+function oppGid(){var o=oppPeer();return o?(+o.raw.gid||0):0}
+function calcColor(){var o=oppPeer();if(!o)return;var orq=+o.raw.rk,base=(rk>orq||(rk===orq&&MP.me()>o.id))?1:-1;me=base*(gidN%2?-1:1)}
+function startNet(){
+ var j=null;try{j=JSON.parse(localStorage.getItem("mp_join")||"null")}catch(e){}
+ var joined=j&&j.g==="sah"&&Date.now()-j.t<600000;
+ if(!joined&&!localStorage.getItem("sah_room_ok")){}
+ if(!joined){localStorage.setItem("mp_room","s"+Math.random().toString(36).slice(2,6))}
+ MP.start("sah",function(){return net?{pl:1,rk:rk,gid:gidN,mv:mvl.join(" "),rs:rsF}:null},{rate:120,gid:"sah",pos:"top:auto;bottom:4px;"});
+ oppSeen=false;oppN="";
+}
+setInterval(function(){
+ if(!net||!window.MP)return;
+ var o=oppPeer(),was=oppSeen;oppSeen=!!o;
+ if(!o){if(was&&!over)setStatus("Protivnik je otišao… čekam 🕐");else if(!was&&!over&&!mvl.length)setStatus("Čekam protivnika u sobi "+MP.room()+" ⏳ (pošalji mu kod ili ga pozovi)");return}
+ oppN=o.n;var og=+o.raw.gid||0;
+ if(og>gidN){gidN=og;newGame(true);return}
+ var oc=me;calcColor();if(oc!==me&&!mvl.length){flip=me===-1;render()}
+ if(!was){flip=me===-1;if(!over)setStatus(G.turn===me?"Tvoj potez (igraš "+(me===1?"bijelim":"crnim")+") vs "+oppN:"Čekam "+oppN+"…");render()}
+ if(og!==gidN||over)return;
+ if(o.raw.rs===1&&!over){over=true;render();setStatus("Protivnik se predao!");setTimeout(function(){showOv(true,"Brilliant","Pobijedio si! "+oppN+" se predao 🏆","win")},500);return}
+ var parts=String(o.raw.mv||"").split(" ").filter(Boolean),n=mvl.length;
+ if(parts.length>n&&parts.slice(0,n).join(" ")===mvl.join(" ")){
+  var nx=parts[n],lg=G.legal(),m=null;
+  for(var i=0;i<lg.length;i++){var x=lg[i];if(coord(x)===nx&&(((x>>12)&7)===0||((x>>12)&7)===5)){m=x;break}}
+  if(m!==null)play(m)}
+},200);
+(function(){var j=null;try{j=JSON.parse(localStorage.getItem("mp_join")||"null")}catch(e){}if(j&&j.g==="sah"&&Date.now()-j.t<600000){setTimeout(function(){setMode("net")},50)}})();
 lvl=+(localStorage.getItem("sah_lvl")||1);$("lvl").value=lvl;
 build();render();
-window.__sah={G:G,play:play,state:function(){return {over:over,hist:hist,turn:G.turn}},newGame:newGame};
+window.__sah={G:G,play:play,state:function(){return {over:over,hist:hist,turn:G.turn,me:me,net:net,flip:flip,opp:oppSeen,gid:gidN,st:document.getElementById("status").textContent}},newGame:newGame};
 })();
 </script></body></html>

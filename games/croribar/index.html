@@ -13,7 +13,7 @@ canvas{width:100vw;height:100vh;object-fit:contain;display:block;touch-action:no
 @media (orientation:portrait){#rot{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+<script src="../shared/mp.js"></script></head>
 <body>
 <div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
 <div id="rot">Okreni mobitel vodoravno<br>(široko) za igranje 🌊</div>
@@ -110,7 +110,7 @@ function draw(){
   if(st!=='title'){const blink=S.stun>0&&Math.floor(T*14)%2;const hull=rot([[30,0],[14,-13],[-24,-12],[-28,0],[-24,12],[14,13]],S.a,S.x,S.y);
    poly(hull.map(p=>[p[0]+5,p[1]+6]),'#0e4670');poly(hull,blink?'#ff7878':'#ec3c38');
    poly(rot([[22,0],[10,-8],[-20,-8],[-22,0],[-20,8],[10,8]],S.a,S.x,S.y),'#f6f0e2');poly(rot([[-2,-6],[8,-6],[8,6],[-2,6]],S.a,S.x,S.y),'#3c6ea0');
-   const n=rot([[-26,0]],S.a,S.x,S.y)[0];circ(n[0],n[1],4,'#fcc846')}
+   const n=rot([[-26,0]],S.a,S.x,S.y)[0];circ(n[0],n[1],4,'#fcc846')}ghostsR();
   S.parts.forEach(p=>circ(p.x,p.y,Math.max(1,p.r*(1-p.t/p.l)),p.c));
  }
  g.strokeStyle='#fff';g.lineWidth=3;birds.forEach(b=>{const fl=Math.sin(T*8+b[3])*5;g.beginPath();g.moveTo(b[0]-9,b[1]-fl);g.lineTo(b[0],b[1]);g.lineTo(b[0]+9,b[1]-fl);g.stroke()});
@@ -146,6 +146,10 @@ reset();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+function ghostsR(){if(!window.MP)return;for(const o of MP.list()){const d=o.d;if(d.x===undefined)continue;const a=d.a||0,hull=rot([[30,0],[14,-13],[-24,-12],[-28,0],[-24,12],[14,13]],a,d.x,d.y);
+ poly(hull.map(p=>[p[0]+5,p[1]+6]),'#0e4670');poly(hull,MP.css(o,50));poly(rot([[22,0],[10,-8],[-20,-8],[-22,0],[-20,8],[10,8]],a,d.x,d.y),'#f6f0e2');poly(rot([[-2,-6],[8,-6],[8,6],[-2,6]],a,d.x,d.y),'#3c6ea0');
+ const n=rot([[-26,0]],a,d.x,d.y)[0];circ(n[0],n[1],4,'#fcc846');MP.tag(g,o,d.x,d.y-24,Math.round(d.s||0))}}
+if(window.MP)MP.start("croribar",function(){return st==='play'&&S?{x:S.x,y:S.y,a:S.a,s:S.score}:null});
 LK.register("croribar",{run:function(k){
  if(typeof st==="undefined"||st!=="play"||!S){LK.toast("Cheat radi dok igraš");return}
  switch(k){
