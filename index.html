@@ -10,7 +10,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
 ::selection{background:var(--a);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body><script>try{if(localStorage.getItem("lk_theme")!=="classic")document.body.classList.add("xp")}catch(e){}</script>
 <style>
 #gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 30%,#2a1850,#07060d);transition:opacity .6s,visibility .6s}
 #gate.off{opacity:0;visibility:hidden}
@@ -546,4 +546,130 @@ showNav();setTimeout(()=>{reg().then(chk);ann();showNav();if(pw)loadStates()},12
 setInterval(()=>{if(!document.hidden){reg();chk();ann()}},20000);
 })();
 </script>
-<script src="games/shared/mp.js"></script><script>window.__mpOpen=function(g){var o=GAMES.find(function(x){return x.id===g});try{openGame(o||{id:g,name:g})}catch(e){location.href="games/"+g+"/index.html"}};if(window.MP)MP.watchInvites();</script><script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
+<script src="games/shared/mp.js"></script><script>window.__mpOpen=function(g){var o=GAMES.find(function(x){return x.id===g});try{openGame(o||{id:g,name:g})}catch(e){location.href="games/"+g+"/index.html"}};if(window.MP)MP.watchInvites();</script><style id="xpcss">
+body.xp{--ink:#111;--mut:#333;font-family:Tahoma,"Segoe UI",Verdana,Arial,sans-serif;background:#3a7bd5;color:#111;padding-bottom:46px}
+body.xp #bg,body.xp #glow,body.xp nav,body.xp .marq,body.xp .scroll{display:none!important}
+#xpbg{display:none}
+body.xp #xpbg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none}
+#xpbg svg{width:100%;height:100%;display:block}
+/* windows */
+body.xp .xw{position:relative;z-index:2;max-width:1100px;margin:14px auto!important;padding:12px!important;min-height:0;background:#fff!important;border:3px solid #0a4fd1;border-top:0;border-radius:9px 9px 3px 3px;box-shadow:0 10px 30px rgba(0,20,80,.45);color:#111;text-align:left;display:block}
+body.xp .xw::before,body.xp .xw::after{display:none!important}
+body.xp .xw>.xtb{display:flex;align-items:center;gap:6px;height:30px;margin:-12px -12px 12px;padding:0 5px 0 9px;border-radius:6px 6px 0 0;background:linear-gradient(#0a5fe0 0%,#3d95ff 9%,#0a5ae4 45%,#0954d7 85%,#0a49b5 100%);color:#fff;font:700 14px Tahoma,"Segoe UI",sans-serif;text-shadow:1px 1px 0 #0a2a80;margin-top:-12px;user-select:none}
+.xtb span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xtb button{width:24px;height:24px;border:1px solid #fff;border-radius:4px;padding:0;color:#fff;font:700 13px Tahoma,Arial;cursor:pointer;background:linear-gradient(#5c8cf5,#2a5be0 55%,#1c45c8);line-height:1}
+.xtb button.x{background:linear-gradient(#e98b6b,#d3481f 55%,#b8300f)}
+body.xp .xw.min>*:not(.xtb){display:none!important}
+body.xp .xw.cls{display:none!important}
+body.xp .xw h1,body.xp .xw h2,body.xp .xw h3,body.xp .xw p,body.xp .xw em,body.xp .xw i,body.xp .xw .bio,body.xp .xw .lead,body.xp .xw label{color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none!important}
+body.xp .xw h1{font-size:clamp(26px,6vw,44px);letter-spacing:-.5px}
+body.xp .xw h2{font-size:clamp(22px,5vw,30px);letter-spacing:0;margin:0 0 6px}
+body.xp .hero{min-height:0!important;padding:12px!important}
+body.xp .hero .btn,body.xp .btn{background:linear-gradient(#fff,#ece9d8 85%,#d6d0b8);color:#111!important;border:1px solid #003c74;border-radius:4px;box-shadow:none;font:700 14px Tahoma,Arial;padding:8px 18px;-webkit-text-fill-color:#111}
+body.xp .stats b{color:#0a4fd1!important;-webkit-text-fill-color:#0a4fd1!important}
+body.xp .pill{background:#ffffe1;border:1px solid #000;color:#111;border-radius:3px}
+body.xp .fb{color:#111;background:linear-gradient(#fff,#ece9d8);border:1px solid #003c74;border-radius:4px;padding:6px 12px}
+body.xp .fb.on{background:#316ac5;color:#fff;border-color:#1c3f87}
+/* cards -> desktop icons */
+body.xp .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;perspective:none}
+body.xp .card{background:transparent;border:1px solid transparent;border-radius:3px;backdrop-filter:none;box-shadow:none!important;text-align:center;padding:8px 4px;opacity:1;transform:none;display:flex;flex-direction:column;align-items:center}
+body.xp .card:hover,body.xp .card:focus-visible{background:rgba(49,106,197,.18);border-color:#316ac5;outline:0}
+body.xp .card:active{background:#316ac5}
+body.xp .card .art{width:64px;height:64px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35);flex:none}
+body.xp .card .art b{font-size:24px;letter-spacing:1px}
+body.xp .card .body{padding:6px 0 0}
+body.xp .card .body h3{font-size:13px;font-weight:400;margin:0;line-height:1.2;color:#111!important}
+body.xp .card .body p,body.xp .card .tags,body.xp .card .play,body.xp .card .shine{display:none}
+body.xp .card .new{left:auto;right:4px;top:4px;font-size:9px;padding:2px 5px;border-radius:3px;background:#d3481f;color:#fff}
+body.xp .petsec .card,body.xp .marta .card{background:transparent}
+/* tree */
+body.xp #tsvg text{fill:#111;stroke:#fff;stroke-width:3px}
+body.xp #tcount{background:#ffffe1;border:1px solid #000;color:#111;border-radius:3px}
+body.xp .pr{background:#fff;border:1px solid #7f9db9;border-radius:3px;color:#111}
+body.xp #tnote{color:#333}
+body.xp .about .box{background:#ece9d8;border:1px solid #aca899;border-radius:3px;color:#111}
+body.xp footer{position:relative;z-index:2;color:#fff;text-shadow:0 1px 2px #000;text-align:center;padding:10px}
+/* taskbar */
+#xptb,#xpmenu{display:none}
+body.xp #xptb{display:flex;position:fixed;left:0;right:0;bottom:0;height:40px;z-index:2147482000;background:linear-gradient(#3168d5 0%,#4993e6 8%,#2157d7 50%,#245edb 90%,#1941a5 100%);border-top:1px solid #0b3da0;align-items:center;gap:4px;font-family:Tahoma,"Segoe UI",sans-serif}
+#xpstart{height:100%;border:0;border-radius:0 14px 14px 0;padding:0 18px 0 10px;background:linear-gradient(#5cbf4a 0%,#3a9b2a 14%,#2f8a20 50%,#3a9b2a 85%,#1f6a14 100%);color:#fff;font:italic 800 21px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px 2px #1a4a10;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:2px 0 4px rgba(0,0,0,.4)}
+#xpstart i{font-style:normal;font-size:20px}
+.xtasks{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+.xtasks::-webkit-scrollbar{display:none}
+.xtasks a{flex:none;max-width:130px;height:28px;display:flex;align-items:center;padding:0 10px;border-radius:3px;background:linear-gradient(#4f8be8,#2f64d3);border:1px solid #1b3f9f;color:#fff;text-decoration:none;font:13px Tahoma,Arial;white-space:nowrap}
+.xtasks a:active{background:#1d4fc0}
+.xtray{flex:none;height:100%;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(#18bbf0,#0f8fdc 30%,#0b78d0);border-left:1px solid #0b3da0;color:#fff;font:13px Tahoma,Arial}
+body.xp #xpmenu.on{display:block;position:fixed;left:0;bottom:40px;z-index:2147482100;width:min(340px,100vw);border:2px solid #0a4fd1;border-radius:8px 8px 0 0;overflow:hidden;box-shadow:4px -4px 18px rgba(0,0,0,.45);background:#fff;font:14px Tahoma,"Segoe UI",sans-serif;color:#111}
+#xpmenu .mh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(#1c5fd9,#3a8cf5 40%,#1c5fd9);color:#fff;font:700 18px Tahoma,sans-serif;text-shadow:1px 1px 1px #0a2a80}
+#xpmenu .mh s{width:40px;height:40px;border-radius:6px;border:2px solid #fff;background:#ffd23a;display:grid;place-items:center;font-size:24px;text-decoration:none}
+#xpmenu .ml{padding:6px 0;max-height:60vh;overflow:auto;border-bottom:2px solid #e08a1e}
+#xpmenu button,#xpmenu a{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:9px 14px;font:14px Tahoma,Arial;color:#111;cursor:pointer;text-decoration:none}
+#xpmenu button:hover,#xpmenu a:hover{background:#316ac5;color:#fff}
+#xpmenu .mf{padding:6px;background:#d3e5fa;display:flex;justify-content:flex-end}
+#xpmenu .mf button{width:auto;border:1px solid #003c74;border-radius:4px;background:linear-gradient(#fff,#ece9d8);padding:6px 12px}
+#xpmenu .mf button:hover{color:#111;background:#fff3b8}
+body.xp .lkc{bottom:46px!important}
+body:not(.xp) .xtb{display:none!important}
+#xback{display:none}body:not(.xp) #xback{display:block;position:fixed;left:10px;bottom:10px;z-index:2147482000;border:2px solid #fff;border-radius:99px;padding:8px 14px;background:linear-gradient(#5cbf4a,#2f8a20);color:#fff;font:800 14px Tahoma,Arial;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}body.ingame #xback{display:none!important}
+body.ingame #xptb,body.ingame #xpmenu{display:none!important}
+body.xp .card .art{background:linear-gradient(135deg,var(--cc),#1a1a40)}
+body.xp .lkb{top:auto!important;bottom:6px!important;left:auto!important;right:78px!important;transform:none!important;font-size:12px!important;padding:2px 9px!important;z-index:2147483001!important}
+#xbolts{display:none}
+@media(max-width:640px){body.xp .lkb{right:66px!important}}
+/* game player as XP window */
+body.xp #bar{background:linear-gradient(#0a5fe0 0%,#3d95ff 9%,#0a5ae4 45%,#0954d7 85%,#0a49b5 100%)!important;border-bottom:2px solid #0a4fd1;color:#fff;text-shadow:1px 1px 0 #0a2a80;font-family:Tahoma,Arial,sans-serif}
+body.xp #bar button{background:linear-gradient(#fff,#ece9d8 85%,#d6d0b8)!important;color:#111!important;border:1px solid #003c74!important;border-radius:4px!important;text-shadow:none;font:700 13px Tahoma,Arial}
+/* gate = XP welcome */
+body.xp #gate{background:radial-gradient(900px 500px at 20% 20%,#5a8ff0,#1d4fc0 60%,#0c2f85)}
+body.xp .gbox{background:#ece9d8;border:3px solid #0a4fd1;border-radius:10px;backdrop-filter:none;color:#111;box-shadow:0 12px 40px rgba(0,0,40,.6)}
+body.xp .gbox h2,body.xp .gbox p{color:#111}
+body.xp .gbox input{background:#fff;color:#111;border:2px inset #7f9db9;border-radius:3px}
+body.xp #gerr{color:#c00}
+@media(max-width:640px){
+ body.xp .xw{margin:8px 6px!important;padding:10px!important}
+ body.xp .grid{grid-template-columns:repeat(3,1fr)}
+ #xpstart{font-size:19px;padding:0 14px 0 8px}
+ .xtasks a{padding:0 8px;font-size:12px}
+ .xtray #xclk{font-size:12px}
+ body.xp #xpmenu.on{width:100vw}
+}
+</style>
+<div id="xpbg"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="xs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b63d8"/><stop offset=".55" stop-color="#5aa5f5"/><stop offset="1" stop-color="#cfe8ff"/></linearGradient><linearGradient id="xh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7acb3b"/><stop offset=".5" stop-color="#3f9f1f"/><stop offset="1" stop-color="#2a7d12"/></linearGradient><linearGradient id="xh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fae2a"/><stop offset="1" stop-color="#2f8a18"/></linearGradient><filter id="xb"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="1600" height="900" fill="url(#xs)"/><g fill="#fff" filter="url(#xb)" opacity=".92"><ellipse cx="260" cy="170" rx="170" ry="38"/><ellipse cx="360" cy="150" rx="110" ry="42"/><ellipse cx="900" cy="110" rx="200" ry="34"/><ellipse cx="1010" cy="95" rx="120" ry="38"/><ellipse cx="1350" cy="250" rx="180" ry="40"/><ellipse cx="1260" cy="230" rx="100" ry="36"/><ellipse cx="620" cy="300" rx="150" ry="28"/></g><path d="M0 560C300 440 640 430 980 500S1450 560 1600 480V900H0Z" fill="url(#xh)"/><path d="M0 700C380 610 760 650 1120 700S1500 720 1600 660V900H0Z" fill="url(#xh2)"/></svg></div>
+<div id="xptb"><button id="xpstart"><i>🪟</i>start</button><div class="xtasks"><a href="#igre">📁 Igre</a><a href="#marta">🌸 Marta</a><a href="#max">🐱 Max</a><a href="#flekan">🐶 Flekan</a><a href="#popis">🌳 Imena</a><a href="#o-meni">ℹ️ O meni</a></div><div class="xtray"><span id="xbolts"></span><span id="xclk"></span></div></div>
+<button id="xback">🪟 Windows XP izgled</button><div id="xpmenu"><div class="mh"><s id="xpav">🙂</s><span id="xpnm">Gost</span></div><div class="ml">
+<a href="#igre" data-w="igre">📁 Sve igre</a><button id="xmr">🎲 Iznenadi me</button><a href="#marta" data-w="marta">🌸 Za Martu</a><a href="#max" data-w="max">🐱 Max</a><a href="#flekan" data-w="flekan">🐶 Flekan</a><a href="#popis" data-w="popis">🌳 Stablo imena</a><a href="#o-meni" data-w="o-meni">ℹ️ O meni</a><button id="xmp">⭐ Premium</button><button id="xmw">🗗 Prikaži sve prozore</button></div>
+<div class="mf"><button id="xmt">🎨 Klasični izgled</button></div></div>
+<script>
+(function(){
+var B=document.body,$=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+var T={hero:["👋 Dobrodošli – Lukasov hub","hero"],igre:["📁 Igre","igre"],marta:["🌸 Za Martu","marta"],max:["🐱 Max","max"],flekan:["🐶 Flekan","flekan"],popis:["🌳 Stablo imena","popis"],"o-meni":["ℹ️ O meni","o-meni"]};
+function chrome(){
+ var els=[].slice.call(document.querySelectorAll("section.hero,main#igre,section#marta,section#max,section#flekan,section#popis,section#o-meni"));
+ els.forEach(function(el){
+  if(el.querySelector(":scope>.xtb"))return;
+  var k=el.classList.contains("hero")?"hero":el.id,t=T[k];el.classList.add("xw");
+  var bar=document.createElement("div");bar.className="xtb";
+  bar.innerHTML="<span>"+t[0]+"</span><button class='m' title='Smanji'>_</button><button class='x' title='Zatvori'>✕</button>";
+  bar.querySelector(".m").onclick=function(){el.classList.toggle("min")};
+  bar.querySelector(".x").onclick=function(){el.classList.add("cls")};
+  bar.ondblclick=function(){el.classList.toggle("min")};
+  el.insertBefore(bar,el.firstChild)})}
+function showAll(){[].forEach.call(document.querySelectorAll(".xw"),function(e){e.classList.remove("cls","min")})}
+function tick(){var d=new Date();$("xclk").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function user(){var n=ls("lk_name")||"Gost";$("xpnm").textContent=n;var b=document.querySelector(".lkb");$("xbolts").textContent=b?b.textContent:""}
+function tips(){[].forEach.call(document.querySelectorAll(".card"),function(c){if(!c.title){var p=c.querySelector(".body p");if(p)c.title=p.textContent}})}
+function setX(on){B.classList.toggle("xp",on);ls("lk_theme",on?"xp":"classic");$("xmt").textContent=on?"🎨 Klasični izgled":"🪟 Windows XP izgled";if(on)chrome()}
+var X=ls("lk_theme")!=="classic";
+chrome();setX(X);tick();setInterval(tick,20000);setInterval(function(){user();tips()},1500);user();
+$("xpstart").onclick=function(e){e.stopPropagation();$("xpmenu").classList.toggle("on");user()};
+document.addEventListener("click",function(e){if(!e.target.closest("#xpmenu,#xpstart"))$("xpmenu").classList.remove("on")});
+[].forEach.call(document.querySelectorAll("#xpmenu a,.xtasks a"),function(a){a.addEventListener("click",function(){var w=a.getAttribute("data-w")||a.getAttribute("href").slice(1);var el=$(w)||document.querySelector("."+w);if(el)el.classList.remove("cls","min");$("xpmenu").classList.remove("on")})});
+$("xmr").onclick=function(){$("xpmenu").classList.remove("on");var r=$("rnd2")||$("rnd");if(r)r.click()};
+$("xmp").onclick=function(){$("xpmenu").classList.remove("on");var p=$("premNav");if(p)p.click()};
+$("xmw").onclick=function(){showAll();$("xpmenu").classList.remove("on")};
+$("xmt").onclick=function(){setX(!B.classList.contains("xp"));$("xpmenu").classList.remove("on")};
+$("xback").onclick=function(){setX(true)};
+})();
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
