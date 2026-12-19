@@ -25,14 +25,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="hud" id="mis"></div><div class="hud" id="spd"></div><div class="hud" id="hint"></div><div class="hud" id="msg"></div>
 <canvas class="hud" id="mm" width="190" height="190"></canvas><canvas id="big" width="800" height="800"></canvas>
 <div id="ov"><h1>CroGTA 3D</h1><p>Hrvatski otok-grad. Ukradi auto, vozi, obavljaj dostave za novac. Pazi na policiju!</p>
-<p><b>Klikni na igru da zaključaš miš</b> (ESC otključa) · <b>M</b> velika karta · <b>H</b> truba<br><b>Pješice:</b> WASD kretanje · miš = kamera · <b>E</b> uđi u auto<br><b>Auto:</b> W gas · S kočnica/rikverc · A D skretanje · Razmaknica ručna · E izađi<br><b>Mobitel:</b> lijevi joystick, povuci desno za kamera, gumb E</p>
+<p><b>Klikni na igru da zaključaš miš</b> (ESC otključa) · <b>V</b> prvo lice · <b>R</b> vrati auto na cestu · <b>M</b> velika karta · <b>H</b> truba<br><b>Pješice:</b> WASD kretanje · miš = kamera · <b>E</b> uđi u auto<br><b>Auto:</b> W gas · S kočnica/rikverc · A D skretanje · Razmaknica ručna · E izađi<br><b>Mobitel:</b> lijevi joystick, povuci desno za kamera, gumb E</p>
 <p>Žuti stup = početak dostave. Zeleni = odredište (150 s).</p><button id="go">▶ NOVA IGRA</button></div>
 <script src="../shared/lk.js"></script><script src="../shared/g3d.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 var cv=$("c");try{G3D.init(cv)}catch(e){$("ov").innerHTML="<h1>:(</h1><p>Preglednik ne podržava WebGL.</p>";return}
-var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Ručna"},{id:"m",label:"🗺"}]});
+var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Ručna"},{id:"m",label:"🗺"},{id:"v",label:"👁"},{id:"r",label:"↺"}]});
 var PITCH=64,NB=6,SZ=PITCH*NB,DX=[1,0,-1,0],DZ=[0,1,0,-1],PI=Math.PI;
 var sd=4242;function rnd(){sd=(sd*16807)%2147483647;return (sd-1)/2147483646}
 function angDiff(a,b){return ((b-a+PI*3)%(PI*2))-PI}
@@ -74,7 +74,7 @@ var meH=G3D.makeHuman({skin:skins[0],shirt:[1,.45,.1],pants:[.15,.2,.4],hair:[.1
 var beamY=G3D.builder().cyl(0,0,0,.7,45,[1,.85,.1],8,2).cyl(0,0,0,4,.15,[1,.85,.1],16,2).build(),beamG=G3D.builder().cyl(0,0,0,.7,45,[.2,1,.3],8,2).cyl(0,0,0,4,.15,[.2,1,.3],16,2).build();
 /* ===== STANJE ===== */
 var me={x:SZ/2+10,z:SZ/2-14,y:0,ry:0,ph:0,car:null,hv:0};
-var cars=[],peds=[],cam={yaw:PI,pit:.32,off:0},run=false,T=0;
+var cars=[],peds=[],fp=false,cam={yaw:PI,pit:.32,off:0},run=false,T=0;
 var money=+localStorage.getItem("cg3_money")||0,heat=0,bust=0,hitCD=0,bolts=0,msgT=0;
 var mis={st:0,x:0,z:0,t:0};
 function say(t,d,v){if(v)talk(v);var m=$("msg");m.textContent=t;m.classList.add("on");msgT=d||2}
@@ -135,13 +135,13 @@ function update(dt){T+=dt;
   c.x+=Math.sin(c.h)*c.v*dt;c.z+=Math.cos(c.h)*c.v*dt;
   if(pushOut(c,1.9)){if(Math.abs(c.v)>8)say("💥",.4);c.v*=-.25}
   me.x=c.x;me.z=c.z;
-  if(lk[0]){cam.off=3}cam.yaw-=lk[0]*.006;cam.pit=Math.max(0,Math.min(1.1,cam.pit+lk[1]*.004));
+  if(lk[0]){cam.off=3}cam.yaw-=lk[0]*.006;cam.pit=Math.max(fp?-1.2:0,Math.min(fp?1.2:1.1,cam.pit+lk[1]*.004));
   if(cam.off>0)cam.off-=dt;else cam.yaw+=angDiff(cam.yaw,c.h+PI)*Math.min(1,3*dt);
  }else{
   var sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),wx=(-sy)*f+cy*r,wz=(-cy)*f+(-sy)*r,sp2=7;
   me.hv=Math.hypot(wx,wz)*sp2;me.x+=wx*sp2*dt;me.z+=wz*sp2*dt;
   if(Math.hypot(wx,wz)>.1)me.ry+=angDiff(me.ry,Math.atan2(wx,wz))*Math.min(1,14*dt);
-  pushOut(me,.5);me.ph+=me.hv*dt*1.5;cam.yaw-=lk[0]*.006;cam.pit=Math.max(-.1,Math.min(1.2,cam.pit+lk[1]*.004));
+  pushOut(me,.5);me.ph+=me.hv*dt*1.5;cam.yaw-=lk[0]*.006;cam.pit=Math.max(fp?-1.3:-.1,Math.min(fp?1.3:1.2,cam.pit+lk[1]*.004));
  }
  /* auta */
  for(var i=cars.length-1;i>=0;i--){var c=cars[i];
@@ -183,7 +183,9 @@ function update(dt){T+=dt;
   else if(mis.t<=0){say("⏱ Prekasno!",2);newMission()}}
  localStorage.setItem("cg3_money",money);
  audioTick();if(PD.hit("h")){beep(380,.4,"square",.2);beep(480,.4,"square",.15)}
- if(PD.hit("m"))bigOn=!bigOn;$("big").style.display=bigOn?"block":"none";if(bigOn)bigMap();
+ if(PD.hit("m"))bigOn=!bigOn;if(PD.hit("v")){fp=!fp;cam.pit=fp?0:.32}
+ if(PD.hit("r")&&me.car){var c0=me.car,rr=Math.round(c0.x/PITCH)*PITCH,rz=Math.round(c0.z/PITCH)*PITCH;c0.v=0;if(Math.abs(c0.x-rr)<Math.abs(c0.z-rz)){c0.x=rr+4}else{c0.z=rz+4}say("↺ Auto vraćen na cestu",1)}
+$("big").style.display=bigOn?"block":"none";if(bigOn)bigMap();
  if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").classList.remove("on")}
  hud(near)}
 function hud(near){$("money").textContent="$"+money;var s=Math.ceil(heat-.001),t="";for(var i=0;i<5;i++)t+=i<s?"★":"☆";$("stars").textContent=t;
@@ -223,12 +225,13 @@ function minimap(){routeT-=1/60;if(routeT<=0){calcRoute();routeT=.5}var R=100,W=
 /* ===== RENDER ===== */
 function render(){var night=Math.max(0,Math.min(1,Math.sin(T/70-.4)*1.3)),dayc=[.62,.8,.96],ng=[.05,.07,.16],fog=[0,1,2].map(function(i){return dayc[i]*(1-night)+ng[i]*night});
  var dist=me.car?11+Math.min(4,Math.abs(me.car.v)*.12):8,tx=me.x,ty=(me.car?1.6:1.7),tz=me.z,cp=Math.cos(cam.pit);
- var eye=[tx+Math.sin(cam.yaw)*cp*dist,ty+Math.sin(cam.pit)*dist+.5,tz+Math.cos(cam.yaw)*cp*dist];
- G3D.frame(eye,[tx,ty,tz],1.0,{time:T,fog:fog,fogd:.0045,sun:[.4,.9,.3],night:night,far:1500});
+ var eye;if(fp){var hh=me.car?1.25:1.65;eye=[me.x+(me.car?Math.sin(me.car.h)*.3:0),hh,me.z+(me.car?Math.cos(me.car.h)*.3:0)];tx=eye[0]-Math.sin(cam.yaw)*cp*5;ty=eye[1]-Math.sin(cam.pit)*5;tz=eye[2]-Math.cos(cam.yaw)*cp*5}
+ else{for(var dd=dist;dd>1.5;dd-=.7){eye=[tx+Math.sin(cam.yaw)*cp*dd,ty+Math.sin(cam.pit)*dd+.5,tz+Math.cos(cam.yaw)*cp*dd];var inside=false;for(var q=0;q<rects.length;q++){var Rr=rects[q];if(eye[0]>Rr.x0-.6&&eye[0]<Rr.x1+.6&&eye[2]>Rr.z0-.6&&eye[2]<Rr.z1+.6&&eye[1]<40){inside=true;break}}if(!inside)break}}
+ G3D.frame(eye,[tx,ty,tz],fp?1.25:1.0,{time:T,fog:fog,fogd:.0045,sun:[.4,.9,.3],night:night,far:1500});
  G3D.draw(world);G3D.draw(sea);
- cars.forEach(function(c){G3D.draw(shadow,G3D.model(c.x,0,c.z,c.h,1.6))});cars.forEach(function(c){var m=c.type==="cop"?(c.alt?cop1:cop0):cm[c.col];G3D.draw(m,G3D.model(c.x,0,c.z,c.h))});
+ cars.forEach(function(c){G3D.draw(shadow,G3D.model(c.x,0,c.z,c.h,1.6))});cars.forEach(function(c){if(fp&&c===me.car)return;var m=c.type==="cop"?(c.alt?cop1:cop0):cm[c.col];G3D.draw(m,G3D.model(c.x,0,c.z,c.h))});
  peds.forEach(function(p){if(p.hit>0)G3D.drawHuman(humans[p.sk],p.x,p.y,p.z,p.h,p.ph,.2,1,null,{armsUp:true});else G3D.drawHuman(humans[p.sk],p.x,0,p.z,Math.atan2(DX[p.dir],DZ[p.dir]),p.ph,.8,1)});
- if(!me.car)G3D.drawHuman(meH,me.x,0,me.z,me.ry,me.ph,Math.min(1,me.hv/5)*.9,1);
+ if(!me.car&&!fp)G3D.drawHuman(meH,me.x,0,me.z,me.ry,me.ph,Math.min(1,me.hv/5)*.9,1);
  G3D.draw(mis.st?beamG:beamY,G3D.model(mis.x,.1+Math.sin(T*3)*.1,mis.z));
  minimap()}
 var last=performance.now();

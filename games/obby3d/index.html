@@ -15,14 +15,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="c"></canvas>
 <div id="hud"><div id="h1">Checkpoint 0/0</div><div id="h2">⏱ 0:00</div><div id="h3">💀 0</div></div>
 <div id="msg"></div>
-<div id="ov"><h1>🏁 Lukasov Obby 3D</h1><p>Skači s platforme na platformu do cilja na vrhu tornja. Ne pada u lavu! Kad padneš, vraćaš se na zadnji checkpoint (zelena platforma).</p><p><b>Tipke:</b> WASD kretanje · Razmaknica skok · Miš gledanje (klikni i povuci) · R povratak na checkpoint<br><b>Mobitel:</b> lijevi joystick, povuci desno za gledanje, gumb ⤒ za skok</p><button id="go">▶ Igraj</button></div>
+<div id="ov"><h1>🏁 Lukasov Obby 3D</h1><p>Skači s platforme na platformu do cilja na vrhu tornja. Ne pada u lavu! Kad padneš, vraćaš se na zadnji checkpoint (zelena platforma).</p><p><b>Tipke:</b> WASD kretanje · Razmaknica skok · Miš gledanje (klikni da zaključaš miš, ESC otključa) · V prvo/treće lice · R povratak na checkpoint<br><b>Mobitel:</b> lijevi joystick, povuci desno za gledanje, gumb ⤒ za skok</p><button id="go">▶ Igraj</button></div>
 <script src="../shared/lk.js"></script>
 <script src="../shared/g3d.js"></script>
 <script>
 (function(){
 var cv=document.getElementById("c");
 try{G3D.init(cv)}catch(e){document.getElementById("ov").innerHTML="<h1>😕</h1><p>Tvoj preglednik ne podržava WebGL.</p>";return}
-var P=G3D.pad({lock:false,buttons:[{id:" ",label:"⤒ Skok"},{id:"r",label:"↺ CP"}]});
+var P=G3D.pad({lock:true,buttons:[{id:" ",label:"⤒ Skok"},{id:"r",label:"↺ CP"},{id:"v",label:"👁"}]});
 var $=function(i){return document.getElementById(i)};
 var rnd=(function(){var s=12345;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}})();
 var plats=[],mov=[],checks=[],B=G3D.builder();
@@ -46,13 +46,13 @@ function stage4(){var ang=0,R=9,x0=0,z0=cz-R;for(var i=0;i<30;i++){ang+=.62;cy+=
 stage1();stage2();stage3();var fin=stage4();
 /* ukrasi: cilj-zastava + lava */
 B.cyl(fin.x,fin.y,fin.z,.12,9,[.9,.9,.95],6);B.box(fin.x+1.1,fin.y+7,fin.z,2.2,1.4,.1,[.95,.2,.25],2);
-for(var i=0;i<60;i++){var a=rnd()*6.28,r=40+rnd()*90;B.cyl(Math.cos(a)*r,-8,Math.sin(a)*r-60,2+rnd()*4,30+rnd()*50,[.58,.6,.68],7)}
+for(var i=0;i<60;i++){var a=rnd()*6.28,r=40+rnd()*90;if(Math.abs(Math.cos(a)*r)>26)B.cyl(Math.cos(a)*r,-8,Math.sin(a)*r-60,2+rnd()*4,30+rnd()*50,[.58,.6,.68],7)}
 var world=B.build();
 var lava=G3D.builder().plane(0,-14,-60,1600,1600,[.95,.32,.1],3).build();
 var human=G3D.makeHuman({shirt:[1,.45,.1],pants:[.2,.25,.4]});
 /* ----- igrač ----- */
 var pl={x:0,y:.5,z:0,vx:0,vy:0,vz:0,ry:0,ground:false,stand:null,ph:0,cp:0,deaths:0};
-var cam={yaw:0,pit:.35,d:7.5},t0=0,run=false,done=false,time=0,msgT=0;
+var fp=true,cam={yaw:0,pit:0,d:7.5},t0=0,run=false,done=false,time=0,msgT=0;
 function respawn(){var c=checks[pl.cp];pl.x=c.x;pl.y=c.y+.05;pl.z=c.z;pl.vx=pl.vy=pl.vz=0;pl.stand=null}
 function say(t,d){var m=$("msg");m.textContent=t;m.classList.add("on");msgT=d||1.4}
 var HW=.3,HH=1.7;
@@ -86,7 +86,7 @@ function step(dt){
  /* cilj */
  if(!done&&Math.hypot(pl.x-fin.x,pl.z-fin.z)<5&&Math.abs(pl.y-fin.y)<1.2){finish()}
  /* kamera */
- var lk=P.look();cam.yaw-=lk[0]*.006;cam.pit=Math.max(-.2,Math.min(1.2,cam.pit+lk[1]*.005));
+ var lk=P.look();cam.yaw-=lk[0]*.006;if(P.hit("v")){fp=!fp;cam.pit=fp?0:.35}cam.pit=Math.max(fp?-1.4:-.2,Math.min(fp?1.4:1.2,cam.pit+lk[1]*.005));
  if(P.down("arrowleft")&&false)cam.yaw+=1;
  var h1=$("h1"),h2=$("h2"),h3=$("h3");h1.textContent="Checkpoint "+pl.cp+"/"+(checks.length-1);var tt=done?t0:time;h2.textContent="⏱ "+Math.floor(tt/60)+":"+("0"+Math.floor(tt%60)).slice(-2);h3.textContent="💀 "+pl.deaths;
  if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").classList.remove("on")}
@@ -95,11 +95,12 @@ function finish(){done=true;t0=time;var best=+localStorage.getItem("obby_best")|
  var b=0;try{if(window.LK&&LK.consent()){b=3;LK.addBolts(3)}}catch(e){}
  var o=$("ov");o.style.display="flex";o.innerHTML="<h1>🏆 CILJ!</h1><p>Vrijeme: <b>"+time.toFixed(1)+" s</b> · padova: "+pl.deaths+(nb?"<br>🔥 Novi osobni rekord!":"")+(b?"<br>+"+b+" 🔩 vijka":"")+"</p><button id='ag'>↻ Ponovo</button>";$("ag").onclick=function(){location.reload()}}
 function render(){
- var tx=pl.x,ty=pl.y+1.5,tz=pl.z,d=cam.d,eye=[tx+Math.sin(cam.yaw)*Math.cos(cam.pit)*d,ty+Math.sin(cam.pit)*d,tz+Math.cos(cam.yaw)*Math.cos(cam.pit)*d];
- G3D.frame(eye,[tx,ty,tz],1.0,{time:time,fog:[.62,.8,.96],fogd:.012,sun:[.4,.9,.3],night:0});
+ var tx=pl.x,ty=pl.y+1.5,tz=pl.z,d=fp?.01:cam.d,eye=[tx+Math.sin(cam.yaw)*Math.cos(cam.pit)*d,ty+Math.sin(cam.pit)*d,tz+Math.cos(cam.yaw)*Math.cos(cam.pit)*d];
+ var cp=Math.cos(cam.pit),sp=Math.sin(cam.pit);if(fp){eye=[pl.x,pl.y+1.6,pl.z];tx=eye[0]-Math.sin(cam.yaw)*cp*5;ty=eye[1]-sp*5;tz=eye[2]-Math.cos(cam.yaw)*cp*5}
+ G3D.frame(eye,[tx,ty,tz],fp?1.25:1.0,{time:time,fog:[.62,.8,.96],fogd:.012,sun:[.4,.9,.3],night:0});
  G3D.draw(world);for(var i=0;i<mov.length;i++){var m=mov[i];G3D.draw(m.mesh,G3D.model(m.x,m.y,m.z))}
  G3D.draw(lava);
- G3D.drawHuman(human,pl.x,pl.y,pl.z,pl.ry,pl.ph,pl.ground?Math.min(1,Math.hypot(pl.vx,pl.vz)/4)*.9:.3,1,null,pl.ground?null:{armsUp:pl.vy>0})}
+ if(!fp)G3D.drawHuman(human,pl.x,pl.y,pl.z,pl.ry,pl.ph,pl.ground?Math.min(1,Math.hypot(pl.vx,pl.vz)/4)*.9:.3,1,null,pl.ground?null:{armsUp:pl.vy>0})}
 var last=performance.now();
 function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run&&!done)step(dt);render()}
 $("go").onclick=function(){$("ov").style.display="none";run=true;respawn()};
