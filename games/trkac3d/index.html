@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cro Trkač 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#8cc8ff;overflow:hidden;font-family:system-ui,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:34px;display:flex;justify-content:center;gap:10px;pointer-events:none;z-index:5}
+#hud div{background:rgba(10,14,40,.62);color:#fff;font:800 18px system-ui;padding:7px 16px;border-radius:12px}
+#ov{position:fixed;inset:0;background:rgba(8,12,34,.78);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#ov h1{margin:0;font-size:clamp(34px,8vw,64px)}#ov p{margin:0;max-width:560px;font-size:17px;line-height:1.5;color:#d8e0ff}
+#ov button{font:900 22px system-ui;border:0;border-radius:16px;padding:14px 34px;background:linear-gradient(135deg,#ff7a2f,#ffd23a);color:#2a1500;cursor:pointer}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="sc">0 m</div><div id="co">🪙 0</div></div>
+<div id="ov"><h1>🏃 Cro Trkač 3D</h1><p>Trči jadranskom obalom, skupljaj kovanice i izbjegavaj prepreke. Što dalje stigneš, to brže ideš!</p><p><b>Tipke:</b> ◀ ▶ ili A D promjena trake · W / ▲ / razmaknica skok · S / ▼ čučanj (ispod prečke)<br><b>Mobitel:</b> prijeđi prstom lijevo, desno, gore (skok), dolje (čučanj)</p><button id="go">▶ Trči</button></div>
+<script src="../shared/lk.js"></script>
+<script src="../shared/g3d.js"></script>
+<script>
+(function(){
+var cv=document.getElementById("c"),$=function(i){return document.getElementById(i)};
+try{G3D.init(cv)}catch(e){$("ov").innerHTML="<h1>😕</h1><p>Tvoj preglednik ne podržava WebGL.</p>";return}
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+var LW=2.6,TILE=60,NT=4;
+/* ----- scenografija: dvije varijante pločica ----- */
+var tiles=[];
+function mkTile(v){var B=G3D.builder(),r=function(){return rnd()};
+ B.box(0,-.2,0,LW*3+1.6,.2,TILE,[.34,.34,.38]);
+ for(var k=0;k<TILE/6;k++){B.box(-LW/2-.65,0,-TILE/2+k*6+1.5,.12,.01,2.4,[.9,.9,.9],0);B.box(LW/2+.65,0,-TILE/2+k*6+1.5,.12,.01,2.4,[.9,.9,.9],0)}
+ B.box(-LW*1.5-1.5,-.18,0,.9,.2,TILE,[.7,.7,.74]);B.box(LW*1.5+1.5,-.18,0,.9,.2,TILE,[.7,.7,.74]);
+ /* more s lijeve strane */
+ B.plane(-45,-1.2,0,70,TILE,[.1,.55,.8],3);B.box(-LW*1.5-6,-1.4,0,8,1.4,TILE,[.86,.78,.55]);
+ /* kuće s desne strane */
+ var z=-TILE/2+2;while(z<TILE/2-6){var w=7+r()*5,d=7+r()*6,h=7+r()*9,x=LW*1.5+4.2+w/2+r()*3,cl=[[.96,.88,.7],[.98,.78,.6],[.93,.93,.85],[.9,.75,.7],[.8,.88,.92]][Math.floor(r()*5)];
+  B.box(x,0,z+d/2,w,h,d,cl,1);B.roof(x,h,z+d/2,w+.6,2.2+r()*1.2,d+.6,[.78,.28,.18]);z+=d+1.5+r()*3}
+ /* palme i svjetiljke */
+ for(var k=0;k<4;k++){var zz=-TILE/2+6+k*15+r()*4;B.cyl(LW*1.5+2.6,0,zz,.22,6,[.5,.35,.2],6);for(var a=0;a<5;a++){var ang=a*1.2566;B.box(LW*1.5+2.6+Math.cos(ang)*1.1,6.1,zz+Math.sin(ang)*1.1,2.2,.12,.5,[.2,.6,.28])}
+  B.cyl(-LW*1.5-1.5,0,zz+7,.1,5,[.25,.25,.3],6);B.box(-LW*1.5-1.5,5,zz+7,.5,.4,.5,[1,.95,.7],2)}
+ return B.build()}
+for(var v=0;v<2;v++)tiles.push(mkTile(v));
+/* ----- predmeti ----- */
+var barrel=G3D.builder().cyl(0,0,0,.6,1.2,[.78,.32,.2],10).cyl(0,.4,0,.62,.12,[.3,.2,.15],10).cyl(0,.9,0,.62,.12,[.3,.2,.15],10).build();
+var crate=G3D.builder().box(0,0,0,LW*.85,1.4,1.4,[.8,.55,.28]).box(0,.2,0,LW*.85+.05,.12,1.45,[.55,.35,.18]).box(0,1.0,0,LW*.85+.05,.12,1.45,[.55,.35,.18]).build();
+var bar=G3D.builder().box(-LW*.45,0,0,.18,1.9,.18,[.4,.4,.45]).box(LW*.45,0,0,.18,1.9,.18,[.4,.4,.45]).box(0,1.25,0,LW*.9,.5,.25,[.95,.8,.1]).box(0,1.4,0,LW*.9,.1,.27,[.15,.15,.15]).build();
+var cone=G3D.builder().cyl(0,0,0,.5,1.1,[1,.45,.1],10,0,.08).box(0,0,0,1.1,.1,1.1,[.2,.2,.2]).build();
+var coin=G3D.builder().cyl(0,.5,0,.4,.1,[1,.84,.1],12,2).cyl(0,.5,0,.28,.12,[1,.95,.5],12,2).build();
+var human=G3D.makeHuman({shirt:[.9,.2,.2],pants:[.15,.2,.45]});
+/* ----- stanje ----- */
+var st,run=false,over=false,sk=0;
+function reset(){seed=7+Math.floor(Math.random()*999);st={z:0,speed:14,lane:0,x:0,y:0,vy:0,slide:0,obs:[],coins:[],nextZ:-30,score:0,co:0,ph:0,dead:0,t:0}}
+reset();
+function spawn(){
+ var type=Math.floor(rnd()*6),ln=Math.floor(rnd()*3)-1,z=st.nextZ;
+ if(type===0)st.obs.push({k:"b",l:ln,z:z,w:1.2});
+ else if(type===1)st.obs.push({k:"c",l:ln,z:z,w:2.2});
+ else if(type===2){for(var i=-1;i<=1;i++)st.obs.push({k:"r",l:i,z:z,w:2.2})}
+ else if(type===3){var a=ln,b2=(ln+1+Math.floor(rnd()*2))%3-1;st.obs.push({k:"b",l:a,z:z});st.obs.push({k:"b",l:b2===a?(a<1?a+1:a-1):b2,z:z})}
+ else if(type===4){st.obs.push({k:"k",l:ln,z:z});st.obs.push({k:"k",l:ln,z:z-3})}
+ else{st.obs.push({k:"c",l:ln,z:z});}
+ /* kovanice */
+ var cl=Math.floor(rnd()*3)-1;if(type<3&&cl===ln)cl=(cl+1>1)?-1:cl+1;
+ for(var i=0;i<6;i++)st.coins.push({l:cl,z:z-i*2.2-6,y:type===1?2.2:.4,got:0});
+ st.nextZ-=26+rnd()*14}
+function lose(){if(over)return;over=true;st.dead=1;
+ var sc=Math.floor(st.score),best=+localStorage.getItem("trk_best")||0,nb=sc>best;if(nb)localStorage.setItem("trk_best",sc);
+ var b=Math.min(3,Math.floor(sc/700));try{if(b&&window.LK&&LK.consent())LK.addBolts(b);else b=0}catch(e){b=0}
+ setTimeout(function(){var o=$("ov");o.style.display="flex";o.innerHTML="<h1>💥 Kraj trke!</h1><p>Prešao si <b>"+sc+" m</b> i skupio 🪙 "+st.co+(nb?"<br>🔥 Novi rekord!":"<br>Rekord: "+best+" m")+(b?"<br>+"+b+" 🔩":"")+"</p><button id='ag'>↻ Još jednom</button>";$("ag").onclick=function(){$("ov").style.display="none";reset();over=false;run=true}},900)}
+function update(dt){
+ st.t+=dt;if(over){st.speed*=.9;return}
+ st.speed=Math.min(36,14+st.score/45);var dz=st.speed*dt;st.z+=dz;st.score+=dz/1.0*0.5;
+ st.x+=(st.lane*LW-st.x)*Math.min(1,12*dt);
+ if(st.y>0||st.vy>0){st.vy-=34*dt;st.y+=st.vy*dt;if(st.y<=0){st.y=0;st.vy=0}}
+ if(st.slide>0)st.slide-=dt;
+ st.ph+=st.speed*dt*.8;
+ while(st.nextZ>-st.z-160){/* generiraj unaprijed (svijet u koordinatama igrača) */break}
+ /* generiranje u koordinatama svijeta: z negativno prema naprijed */
+ while(-st.nextZ<st.z+170){spawn()}
+ /* sudari */
+ var pz=-st.z;for(var i=st.obs.length-1;i>=0;i--){var o=st.obs[i];if(o.z>pz+10){st.obs.splice(i,1);continue}
+  if(Math.abs(o.z-pz)<.75&&o.l===st.lane){
+   if(o.k==="b"||o.k==="k"){if(st.y<1.1)lose()}
+   else if(o.k==="c"){if(st.y<1.35)lose()}
+   else if(o.k==="r"){if(st.slide<=0)lose()}}}
+ for(var i=st.coins.length-1;i>=0;i--){var c=st.coins[i];if(c.z>pz+10){st.coins.splice(i,1);continue}
+  if(!c.got&&Math.abs(c.z-pz)<1&&c.l===st.lane&&Math.abs(c.y-(st.y+.5))<1.6){c.got=1;st.co++;st.score+=5}}
+ $("sc").textContent=Math.floor(st.score)+" m";$("co").textContent="🪙 "+st.co}
+var tm=0;
+function render(){
+ var nightA=Math.max(0,Math.min(1,Math.sin(st.score/500-.5)*1.4)),ds=1-nightA;
+ var fog=[.62*ds+.05*nightA,.8*ds+.07*nightA,.96*ds+.17*nightA];
+ var cz=-st.z,cx=st.x*.55,sh=over?0:Math.sin(st.t*50)*.01*st.speed/10;
+ G3D.frame([cx,4.1+sh,cz+7.2],[cx*.8,1.4,cz-9],1.0,{time:st.t,fog:fog,fogd:.0085,sun:[.35,.8,.45],night:nightA});
+ var base=Math.floor(st.z/TILE);
+ for(var i=-1;i<NT;i++){var tz=-(base+i)*TILE-TILE/2;G3D.draw(tiles[(base+i+8)%2],G3D.model(0,0,tz-TILE*0))}
+ for(var i=0;i<st.obs.length;i++){var o=st.obs[i];if(o.z<cz-170)continue;var x=o.l*LW;
+  if(o.k==="b")G3D.draw(barrel,G3D.model(x,0,o.z));else if(o.k==="c")G3D.draw(crate,G3D.model(x,0,o.z));
+  else if(o.k==="r")G3D.draw(bar,G3D.model(x,0,o.z));else G3D.draw(cone,G3D.model(x,0,o.z))}
+ for(var i=0;i<st.coins.length;i++){var c=st.coins[i];if(c.got||c.z<cz-170)continue;G3D.draw(coin,G3D.model(c.l*LW,c.y,c.z,st.t*3,1,1.5708))}
+ var sl=st.slide>0;
+ G3D.drawHuman(human,st.x,st.y,cz,Math.PI,st.ph,st.y>0?.2:(over?0:.95),sl?.7:1,null,st.y>0?{armsUp:false}:null)}
+var last=performance.now();
+function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run)update(dt);else st.t+=dt;render()}
+function jump(){if(st.y<=0&&!over){st.vy=12.5;st.slide=0}}
+function slide(){if(!over){st.slide=.75;if(st.y>0)st.vy=-16}}
+function left(){if(st.lane>-1)st.lane--}function right(){if(st.lane<1)st.lane++}
+addEventListener("keydown",function(e){if(!run)return;var k=e.key.toLowerCase();
+ if(k==="arrowleft"||k==="a")left();else if(k==="arrowright"||k==="d")right();else if(k==="arrowup"||k==="w"||k===" ")jump();else if(k==="arrowdown"||k==="s")slide();
+ if([" ","arrowup","arrowdown"].indexOf(k)>=0)e.preventDefault()});
+var tx=0,ty=0,tid=null;
+cv.addEventListener("touchstart",function(e){var t=e.changedTouches[0];tid=t.identifier;tx=t.clientX;ty=t.clientY},{passive:true});
+cv.addEventListener("touchend",function(e){if(!run)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!==tid)continue;var dx=t.clientX-tx,dy=t.clientY-ty;
+ if(Math.abs(dx)>Math.abs(dy)){if(dx>25)right();else if(dx<-25)left()}else{if(dy<-25)jump();else if(dy>25)slide();}}},{passive:true});
+$("go").onclick=function(){$("ov").style.display="none";run=true};
+requestAnimationFrame(loop);
+window.__trk={st:function(){return st},start:function(){$("go").click()},jump:jump,slide:slide,left:left,right:right,state:function(){return {over:over,score:st.score,co:st.co,obs:st.obs.length}}};
+})();
+</script></body></html>

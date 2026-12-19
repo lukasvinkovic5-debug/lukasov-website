@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lukasov Obby 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#8cc8ff;overflow:hidden;font-family:system-ui,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:34px;display:flex;justify-content:center;gap:10px;pointer-events:none;z-index:5;flex-wrap:wrap}
+#hud div{background:rgba(10,14,40,.62);color:#fff;font:800 16px system-ui;padding:7px 14px;border-radius:12px}
+#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;color:#fff;font:900 clamp(28px,7vw,60px) system-ui;text-shadow:0 4px 0 #0007,0 0 30px #000a;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+#msg.on{opacity:1}
+#ov{position:fixed;inset:0;background:rgba(8,12,34,.78);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#ov h1{margin:0;font-size:clamp(34px,8vw,64px)}#ov p{margin:0;max-width:560px;font-size:17px;line-height:1.5;color:#d8e0ff}
+#ov button{font:900 22px system-ui;border:0;border-radius:16px;padding:14px 34px;background:linear-gradient(135deg,#ff7a2f,#ffd23a);color:#2a1500;cursor:pointer}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="h1">Checkpoint 0/0</div><div id="h2">⏱ 0:00</div><div id="h3">💀 0</div></div>
+<div id="msg"></div>
+<div id="ov"><h1>🏁 Lukasov Obby 3D</h1><p>Skači s platforme na platformu do cilja na vrhu tornja. Ne pada u lavu! Kad padneš, vraćaš se na zadnji checkpoint (zelena platforma).</p><p><b>Tipke:</b> WASD kretanje · Razmaknica skok · Miš gledanje (klikni i povuci) · R povratak na checkpoint<br><b>Mobitel:</b> lijevi joystick, povuci desno za gledanje, gumb ⤒ za skok</p><button id="go">▶ Igraj</button></div>
+<script src="../shared/lk.js"></script>
+<script src="../shared/g3d.js"></script>
+<script>
+(function(){
+var cv=document.getElementById("c");
+try{G3D.init(cv)}catch(e){document.getElementById("ov").innerHTML="<h1>😕</h1><p>Tvoj preglednik ne podržava WebGL.</p>";return}
+var P=G3D.pad({lock:false,buttons:[{id:" ",label:"⤒ Skok"},{id:"r",label:"↺ CP"}]});
+var $=function(i){return document.getElementById(i)};
+var rnd=(function(){var s=12345;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}})();
+var plats=[],mov=[],checks=[],B=G3D.builder();
+function hsv(h,s,v){var i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s),m=i%6;return [[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][m]}
+function add(x,y,z,w,d,col,mv,ck,h){h=h||1;var p={x:x,y:y,z:z,w:w,d:d,h:h,ox:x,oy:y,oz:z,dx:0,dy:0,dz:0,mv:mv||null,ck:ck||0};
+ if(mv){p.mesh=G3D.builder().box(0,-h,0,w,h,d,col).box(0,-.14,0,w+.06,.12,d+.06,[col[0]*.7,col[1]*.7,col[2]*.7]).build();mov.push(p)}
+ else{B.box(x,y-h,z,w,h,d,col).box(x,y-.14,z,w+.06,.12,d+.06,[col[0]*.75,col[1]*.75,col[2]*.75])}
+ plats.push(p);if(ck){p.ci=checks.length;checks.push(p)}return p}
+/* ----- razina ----- */
+var cx=0,cy=0,cz=0,N=0;
+add(0,0,0,10,10,[.35,.8,.45],null,1,1.5);
+function stage1(){for(var i=0;i<14;i++){cz-=4.6+rnd()*.9;cx=Math.max(-5,Math.min(5,cx+(rnd()-.5)*5));cy+=rnd()*.4;add(cx,cy,cz,3.2,3.2,hsv(.02+i*.012,.55,.95));
+ if(i===6){cz-=5;add(0,cy,cz,6,6,[.35,.8,.45],null,1,1.2);cx=0}}
+ cz-=5;add(0,cy,cz,7,7,[.35,.8,.45],null,1,1.2);cx=0}
+function stage2(){for(var i=0;i<8;i++){cz-=3.8;var w=1.4-(i>4?.3:0);add(i%2?-1.2:1.2,cy,cz-4,w,9,hsv(.58+i*.02,.5,.95));cz-=8.5;cx=i%2?-1.2:1.2}
+ cz-=4.5;add(0,cy,cz,7,7,[.35,.8,.45],null,1,1.2);cx=0}
+function stage3(){for(var i=0;i<12;i++){cz-=5.2;cy+=.45;add(0,cy,cz,3.4,3.4,hsv(.3+i*.03,.55,.95),{ax:5.2,az:0,ay:i%3===2?1.5:0,sp:.8+i*.06,ph:i});}
+ cz-=5.5;cy+=.5;add(0,cy,cz,7,7,[.35,.8,.45],null,1,1.2);cx=0}
+function stage4(){var ang=0,R=9,x0=0,z0=cz-R;for(var i=0;i<30;i++){ang+=.62;cy+=1.55;var px=x0+Math.sin(ang)*R,pz=z0+Math.cos(ang)*R;add(px,cy,pz,i%5===4?2.2:3.1,i%5===4?2.2:3.1,hsv(.75+i*.008,.6,.97),i%7===6?{ax:0,az:0,ay:2.2,sp:1.2,ph:i}:null);if(i%10===9){add(px,cy+.5,pz,5,5,[.35,.8,.45],null,1,1);}}
+ cy+=2;add(x0,cy,z0,10,10,[1,.82,.2],null,1,1.4);return {x:x0,y:cy,z:z0}}
+stage1();stage2();stage3();var fin=stage4();
+/* ukrasi: cilj-zastava + lava */
+B.cyl(fin.x,fin.y,fin.z,.12,9,[.9,.9,.95],6);B.box(fin.x+1.1,fin.y+7,fin.z,2.2,1.4,.1,[.95,.2,.25],2);
+for(var i=0;i<60;i++){var a=rnd()*6.28,r=40+rnd()*90;B.cyl(Math.cos(a)*r,-8,Math.sin(a)*r-60,2+rnd()*4,30+rnd()*50,[.58,.6,.68],7)}
+var world=B.build();
+var lava=G3D.builder().plane(0,-14,-60,1600,1600,[.95,.32,.1],3).build();
+var human=G3D.makeHuman({shirt:[1,.45,.1],pants:[.2,.25,.4]});
+/* ----- igrač ----- */
+var pl={x:0,y:.5,z:0,vx:0,vy:0,vz:0,ry:0,ground:false,stand:null,ph:0,cp:0,deaths:0};
+var cam={yaw:0,pit:.35,d:7.5},t0=0,run=false,done=false,time=0,msgT=0;
+function respawn(){var c=checks[pl.cp];pl.x=c.x;pl.y=c.y+.05;pl.z=c.z;pl.vx=pl.vy=pl.vz=0;pl.stand=null}
+function say(t,d){var m=$("msg");m.textContent=t;m.classList.add("on");msgT=d||1.4}
+var HW=.3,HH=1.7;
+function overlap(p,x,y,z){return x+HW>p.x-p.w/2&&x-HW<p.x+p.w/2&&z+HW>p.z-p.d/2&&z-HW<p.z+p.d/2&&y+HH>p.y-p.h&&y<p.y}
+function step(dt){
+ time+=dt;
+ for(var i=0;i<mov.length;i++){var m=mov[i],mv=m.mv,s=Math.sin(time*mv.sp+mv.ph),nx=m.ox+mv.ax*s,ny=m.oy+mv.ay*(.5+.5*Math.sin(time*mv.sp*.7+mv.ph)),nz=m.oz+mv.az*s;m.dx=nx-m.x;m.dy=ny-m.y;m.dz=nz-m.z;m.x=nx;m.y=ny;m.z=nz}
+ if(pl.stand){pl.x+=pl.stand.dx;pl.y+=pl.stand.dy;pl.z+=pl.stand.dz}
+ /* ulaz */
+ var f=0,r=0;if(P.down("w")||P.down("arrowup"))f+=1;if(P.down("s")||P.down("arrowdown"))f-=1;if(P.down("a")||P.down("arrowleft"))r-=1;if(P.down("d")||P.down("arrowright"))r+=1;
+ f+=-P.jy;r+=P.jx;var l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
+ var sy=Math.sin(cam.yaw),cy2=Math.cos(cam.yaw);
+ var wx=(-sy)*f+cy2*r,wz=(-cy2)*f+(-sy)*r;   /* kamera gleda prema -smjeru yaw */
+ var sp=6.2,acc=pl.ground?40:18;
+ pl.vx+=(wx*sp-pl.vx)*Math.min(1,acc*dt/sp);pl.vz+=(wz*sp-pl.vz)*Math.min(1,acc*dt/sp);
+ if(Math.hypot(wx,wz)>.1)pl.ry+=((Math.atan2(wx,wz)-pl.ry+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,14*dt);
+ if((P.hit(" ")||P.down(" ")&&false)&&pl.ground){pl.vy=9.2;pl.ground=false;pl.stand=null}
+ pl.vy-=26*dt;if(pl.vy<-40)pl.vy=-40;
+ /* x */
+ var nx=pl.x+pl.vx*dt;for(var i=0;i<plats.length;i++){var p=plats[i];if(overlap(p,nx,pl.y,pl.z)&&pl.y<p.y-.25){nx=pl.x;pl.vx=0;break}}pl.x=nx;
+ var nz=pl.z+pl.vz*dt;for(var i=0;i<plats.length;i++){var p=plats[i];if(overlap(p,pl.x,pl.y,nz)&&pl.y<p.y-.25){nz=pl.z;pl.vz=0;break}}pl.z=nz;
+ var ny=pl.y+pl.vy*dt;pl.ground=false;pl.stand=null;
+ for(var i=0;i<plats.length;i++){var p=plats[i];
+  if(pl.x+HW>p.x-p.w/2&&pl.x-HW<p.x+p.w/2&&pl.z+HW>p.z-p.d/2&&pl.z-HW<p.z+p.d/2){
+   if(pl.vy<=0&&pl.y>=p.y-.35&&ny<=p.y){ny=p.y;pl.vy=0;pl.ground=true;pl.stand=p;if(p.ck&&p.ci>pl.cp&&p.ci!=null){pl.cp=p.ci;say("✅ Checkpoint "+pl.cp+"!")}}
+   else if(pl.vy>0&&pl.y+HH<=p.y-p.h+.3&&ny+HH>p.y-p.h){ny=p.y-p.h-HH;pl.vy=0}}}
+ pl.y=ny;
+ if(pl.y<-12){pl.deaths++;say("💀 Pao si!",1);respawn()}
+ if(P.hit("r"))respawn();
+ pl.ph+=Math.hypot(pl.vx,pl.vz)*dt*1.9;
+ /* cilj */
+ if(!done&&Math.hypot(pl.x-fin.x,pl.z-fin.z)<5&&Math.abs(pl.y-fin.y)<1.2){finish()}
+ /* kamera */
+ var lk=P.look();cam.yaw-=lk[0]*.006;cam.pit=Math.max(-.2,Math.min(1.2,cam.pit+lk[1]*.005));
+ if(P.down("arrowleft")&&false)cam.yaw+=1;
+ var h1=$("h1"),h2=$("h2"),h3=$("h3");h1.textContent="Checkpoint "+pl.cp+"/"+(checks.length-1);var tt=done?t0:time;h2.textContent="⏱ "+Math.floor(tt/60)+":"+("0"+Math.floor(tt%60)).slice(-2);h3.textContent="💀 "+pl.deaths;
+ if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").classList.remove("on")}
+}
+function finish(){done=true;t0=time;var best=+localStorage.getItem("obby_best")||0,nb=!best||time<best;if(nb)localStorage.setItem("obby_best",time.toFixed(1));
+ var b=0;try{if(window.LK&&LK.consent()){b=3;LK.addBolts(3)}}catch(e){}
+ var o=$("ov");o.style.display="flex";o.innerHTML="<h1>🏆 CILJ!</h1><p>Vrijeme: <b>"+time.toFixed(1)+" s</b> · padova: "+pl.deaths+(nb?"<br>🔥 Novi osobni rekord!":"")+(b?"<br>+"+b+" 🔩 vijka":"")+"</p><button id='ag'>↻ Ponovo</button>";$("ag").onclick=function(){location.reload()}}
+function render(){
+ var tx=pl.x,ty=pl.y+1.5,tz=pl.z,d=cam.d,eye=[tx+Math.sin(cam.yaw)*Math.cos(cam.pit)*d,ty+Math.sin(cam.pit)*d,tz+Math.cos(cam.yaw)*Math.cos(cam.pit)*d];
+ G3D.frame(eye,[tx,ty,tz],1.0,{time:time,fog:[.62,.8,.96],fogd:.012,sun:[.4,.9,.3],night:0});
+ G3D.draw(world);for(var i=0;i<mov.length;i++){var m=mov[i];G3D.draw(m.mesh,G3D.model(m.x,m.y,m.z))}
+ G3D.draw(lava);
+ G3D.drawHuman(human,pl.x,pl.y,pl.z,pl.ry,pl.ph,pl.ground?Math.min(1,Math.hypot(pl.vx,pl.vz)/4)*.9:.3,1,null,pl.ground?null:{armsUp:pl.vy>0})}
+var last=performance.now();
+function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run&&!done)step(dt);render()}
+$("go").onclick=function(){$("ov").style.display="none";run=true;respawn()};
+requestAnimationFrame(loop);
+window.__obby={pl:pl,plats:plats,cam:cam,checks:checks,state:function(){return {run:run,done:done,time:time}},start:function(){$("go").click()}};
+})();
+</script></body></html>
