@@ -22,7 +22,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov h1{margin:0;font-size:clamp(40px,10vw,84px);color:#ffb000;text-shadow:0 5px 0 #7a1d00}
 #ov p{margin:0;max-width:600px;font:16px/1.5 system-ui;color:#ddd}
 #ov button{font:900 24px Impact,system-ui;border:0;border-radius:8px;padding:12px 36px;background:#ffb000;color:#200;cursor:pointer}
-</style></head><body>
+@media (pointer:coarse){#mm{left:10px;top:30px;bottom:auto;width:104px;height:104px}#money{top:30px;font-size:22px}#stars{top:58px;font-size:20px}#bolts{display:none}#mis{top:30px;font-size:14px;max-width:46vw}#hint{bottom:auto;top:72px;font-size:14px}#spd{right:auto;left:50%;transform:translateX(-50%);bottom:10px;font-size:22px}#stam{bottom:34px!important}#hpb{bottom:50px!important}#msg{font-size:clamp(22px,5vw,40px)}#xh{opacity:.5}}
+#big{pointer-events:auto}</style></head><body>
 <canvas id="c"></canvas>
 <div class="hud" id="money">$0</div><div class="hud" id="stars"></div><div class="hud" id="bolts"></div>
 <div class="hud" id="mis"></div><div class="hud" id="spd"></div><div class="hud" id="hint"></div><div class="hud" id="msg"></div>
@@ -37,7 +38,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var cv=$("c");try{G3D.init(cv)}catch(e){$("ov").innerHTML="<h1>:(</h1><p>Preglednik ne podržava WebGL.</p>";return}
-var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Ručna"},{id:"f",label:"🔫"},{id:"c",label:"↓"},{id:"m",label:"🗺"},{id:"v",label:"👁"},{id:"r",label:"↺"}]});
+var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Skok/↑"},{id:"shift",label:"⚡"},{id:"f",label:"🔫"},{id:"c",label:"↓"},{id:"m",label:"🗺"},{id:"v",label:"👁"},{id:"r",label:"↺"}]});
 var PITCH=64,NB=6,SZ=PITCH*NB,DX=[1,0,-1,0],DZ=[0,1,0,-1],PI=Math.PI;
 var sd=4242;function rnd(){sd=(sd*16807)%2147483647;return (sd-1)/2147483646}
 function angDiff(a,b){return ((b-a+PI*3)%(PI*2))-PI}
@@ -318,7 +319,7 @@ function bigMap(){var c=$("big").getContext("2d"),S=800,k=S/SZ;c.drawImage(bg,0,
 /* ===== MINIMAP ===== */
 var bg=document.createElement("canvas");bg.width=bg.height=SZ*2;(function(){var g=bg.getContext("2d");g.fillStyle="#1a6a8a";g.fillRect(0,0,SZ*2,SZ*2);g.fillStyle="#4d5a48";g.fillRect(0,0,SZ*2,SZ*2);g.fillStyle="#d8d4c4";for(var k=0;k<=NB;k++){g.fillRect(0,k*PITCH*2-16,SZ*2,32);g.fillRect(k*PITCH*2-16,0,32,SZ*2)}
  g.fillStyle="#7a7468";rects.forEach(function(q){g.fillRect(q.x0*2,q.z0*2,(q.x1-q.x0)*2,(q.z1-q.z0)*2)})})();
-var mmc=$("mm").getContext("2d");$("mm").addEventListener("click",function(){bigOn=!bigOn});
+var mmc=$("mm").getContext("2d");$("mm").addEventListener("click",function(){bigOn=!bigOn});$("big").addEventListener("click",function(){bigOn=false});
 function minimap(){routeT-=1/60;if(routeT<=0){calcRoute();routeT=.5}var R=100,W=190,c=mmc;c.fillStyle="#1a6a8a";c.fillRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(cam.yaw);c.translate(-W/2,-W/2);
  c.drawImage(bg,(me.x-R)*2,(me.z-R)*2,R*4,R*4,0,0,W,W);var sc=W/(R*2);drawRoute(c,function(x,z){return [W/2+(x-me.x)*sc,W/2+(z-me.z)*sc]},4);
  function dot(x,z,col,r){c.fillStyle=col;c.beginPath();c.arc(W/2+(x-me.x)*sc,W/2+(z-me.z)*sc,r,0,7);c.fill()}
@@ -344,8 +345,8 @@ function render(){var night=Math.max(0,Math.min(1,Math.sin(T/70-.4)*1.3));if(nf=
  minimap()}
 var last=performance.now();
 function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run)update(dt);render()}
-$("go").onclick=function(){$("ov").style.display="none";audioInit();init();run=true;talk("Dobrodošao u grad. Idi u žuti stup za posao.")};
+$("go").onclick=function(){$("ov").style.display="none";try{PD.mobileStart()}catch(e){}audioInit();init();run=true;talk("Dobrodošao u grad. Idi u žuti stup za posao.")};
 init();requestAnimationFrame(loop);
-window.__cg={aimFire:function(f){camE=[me.x,1.7,me.z];var dx=f.x-me.x,dy=f.y+1-1.7,dz=f.z-me.z,l=Math.hypot(dx,dy,dz);camD=[dx/l,dy/l,dz/l];shoot()},foes:foes,rings:function(){return rings},setType:function(t){mis.type=t},parts:parts,hp:function(){return hp},rects:rects,helis:function(){return helis},me:me,cars:cars,peds:peds,mis:mis,cam:cam,start:function(){$("go").click()},heat:function(h){if(h!==undefined)heat=h;return heat},money:function(){return money}};
+window.__cg={pad:PD,aimFire:function(f){camE=[me.x,1.7,me.z];var dx=f.x-me.x,dy=f.y+1-1.7,dz=f.z-me.z,l=Math.hypot(dx,dy,dz);camD=[dx/l,dy/l,dz/l];shoot()},foes:foes,rings:function(){return rings},setType:function(t){mis.type=t},parts:parts,hp:function(){return hp},rects:rects,helis:function(){return helis},me:me,cars:cars,peds:peds,mis:mis,cam:cam,start:function(){$("go").click()},heat:function(h){if(h!==undefined)heat=h;return heat},money:function(){return money}};
 })();
 </script></body></html>

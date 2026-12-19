@@ -11,9 +11,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px}
 #ov h1{margin:0;font-size:clamp(40px,10vw,80px);color:#ffb000;text-shadow:0 5px 0 #7a1d00}#ov p{margin:0;max-width:560px;font:16px/1.5 system-ui;color:#ddd}
 #ov button{font:900 24px Impact,system-ui;border:0;border-radius:8px;padding:12px 36px;background:#ffb000;color:#200;cursor:pointer}
-</style></head><body>
+@media (pointer:coarse){#spd{right:auto;left:50%;transform:translateX(-50%);font-size:24px}#pos{font-size:34px}#mm{width:110px;height:110px}}</style></head><body>
 <canvas id="c"></canvas><div class="hud" id="pos"></div><div class="hud" id="lap"></div><div class="hud" id="spd"></div><div class="hud" id="cd"></div><canvas class="hud" id="mm" width="150" height="150"></canvas>
-<div id="ov"><h1>Cro Utrka 3D</h1><p>3 kruga protiv 3 protivnika. <b>W/▲</b> gas · <b>S/▼</b> kočnica · <b>A D</b> ili strelice skretanje · <b>Razmaknica</b> ručna · izlazak s ceste te usporava.<br>Mobitel: joystick lijevo. Pobjeda +2 🔩, postolje +1 🔩.</p><button id="go">▶ START</button></div>
+<div id="ov"><h1>Cro Utrka 3D</h1><p>3 kruga protiv 3 protivnika. <b>W/▲</b> gas · <b>S/▼</b> kočnica · <b>A D</b> ili strelice skretanje · <b>Razmaknica</b> ručna · izlazak s ceste te usporava.<br>Mobitel: joystick lijevo (gas je automatski, povuci dolje za kočnicu). Pobjeda +2 🔩, postolje +1 🔩.</p><button id="go">▶ START</button></div>
 <script src="../shared/lk.js"></script><script src="../shared/g3d.js"></script>
 <script>
 (function(){
@@ -56,7 +56,7 @@ function update(dt){T+=dt;
   var ni=nearest(c);if(ni<c.idx&&c.idx>N*.8&&ni<N*.2&&c.half){c.lap++;c.half=false;if(c.lap>=3&&!c.done){c.done=1;c.ft=T;if(c.pl)finish()}}if(c.idx<N*.6&&ni>N*.4&&ni>c.idx)c.half=true;c.idx=ni;
   var gas=0,st=0,br=false;
   if(c.pl&&!c.done){var f=0,r=0;if(PD.down("w")||PD.down("arrowup"))f+=1;if(PD.down("s")||PD.down("arrowdown"))f-=1;if(PD.down("a")||PD.down("arrowleft"))r-=1;if(PD.down("d")||PD.down("arrowright"))r+=1;f+=-PD.jy;r+=PD.jx;
-   gas=Math.max(-1,Math.min(1,f));st=Math.max(-1,Math.min(1,r));br=PD.down(" ")}
+   gas=(PD.touch&&Math.abs(PD.jy)<.25)?1:Math.max(-1,Math.min(1,f));st=Math.max(-1,Math.min(1,r));br=PD.down(" ")}
   else{var tg=pts[(c.idx+4)%N],th=Math.atan2(tg[0]-c.x,tg[1]-c.z),dd=angDiff(c.h,th);st=-Math.max(-1,Math.min(1,dd*2));gas=Math.abs(dd)>.5?.2:1;if(c.done)gas=0;if(!c.pl){var ahead=hd(c.idx+6),cu=Math.abs(angDiff(hd(c.idx),ahead));if(cu>.25&&c.v>20)gas=-.3;c.cap=(24+c.i*.8)*c.sk}}
   var maxv=c.pl?34:c.cap||26,off=c.dev>HW+.5;if(off)maxv*=.45;
   if(gas>0)c.v+=Math.max(0,(maxv-c.v))*.9*gas*dt*1.3+gas*8*dt;else if(gas<0)c.v+=c.v>0?-30*dt:gas*10*dt;
@@ -80,7 +80,7 @@ function render(){var p=cars[0],dist=10+Math.min(3,Math.abs(p.v)*.08),cp=Math.co
  cars.forEach(function(c){G3D.draw(shadow,G3D.model(c.x,0,c.z,c.h,1.6));G3D.draw(cms[c.col],G3D.model(c.x,0,c.z,c.h))});minimap()}
 var last=performance.now();function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run)update(dt);render()}
 reset();requestAnimationFrame(loop);
-$("go").onclick=function(){$("ov").style.display="none";run=true;reset()};
+$("go").onclick=function(){try{PD.mobileStart()}catch(e){}$("ov").style.display="none";run=true;reset()};
 window.__ut={cars:function(){return cars},start:function(){$("go").click()},state:function(){return {state:state,T:T,laps:cars.map(function(c){return c.lap}),N:N,v:cars[0].v,dev:cars[0].dev}},warp:function(t){for(var i=0;i<t*30;i++)update(1/30)}};
 })();
 </script></body></html>

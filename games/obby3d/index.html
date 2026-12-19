@@ -22,7 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 (function(){
 var cv=document.getElementById("c");
 try{G3D.init(cv)}catch(e){document.getElementById("ov").innerHTML="<h1>😕</h1><p>Tvoj preglednik ne podržava WebGL.</p>";return}
-var P=G3D.pad({lock:true,buttons:[{id:" ",label:"⤒ Skok"},{id:"r",label:"↺ CP"},{id:"v",label:"👁"}]});
+var P=G3D.pad({lock:true,buttons:[{id:" ",label:"⤒ Skok"},{id:"r",label:"↺ CP"},{id:"v",label:"👁"},{id:"shift",label:"⚡"}]});
 var $=function(i){return document.getElementById(i)};
 var rnd=(function(){var s=12345;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}})();
 var plats=[],mov=[],checks=[],B=G3D.builder();
@@ -103,7 +103,7 @@ function render(){
  if(!fp)G3D.drawHuman(human,pl.x,pl.y,pl.z,pl.ry,pl.ph,pl.ground?Math.min(1,Math.hypot(pl.vx,pl.vz)/4)*.9:.3,1,null,pl.ground?null:{armsUp:pl.vy>0})}
 var last=performance.now();
 function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run&&!done)step(dt);render()}
-$("go").onclick=function(){$("ov").style.display="none";run=true;respawn()};
+$("go").onclick=function(){try{P.mobileStart()}catch(e){}$("ov").style.display="none";run=true;respawn()};
 requestAnimationFrame(loop);
 window.__obby={pl:pl,plats:plats,cam:cam,checks:checks,state:function(){return {run:run,done:done,time:time}},start:function(){$("go").click()}};
 })();

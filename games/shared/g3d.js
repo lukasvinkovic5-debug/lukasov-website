@@ -59,7 +59,7 @@ function init(canvas,o){o=o||{};cv=canvas;gl=cv.getContext("webgl",{antialias:tr
  ["p","n","c"].forEach(function(k){A[k]=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(A[k])});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
  resize();addEventListener("resize",resize);return gl}
-function resize(){var d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)}
+function resize(){var tch="ontouchstart"in window||navigator.maxTouchPoints>0,d=Math.min(devicePixelRatio||1,tch?1.5:2);cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)}
 function frame(eye,target,fov,o){o=o||{};tm=o.time!=null?o.time:tm;if(o.fog)fogCol=o.fog;if(o.fogd!=null)fogD=o.fogd;if(o.sun)sun=o.sun;if(o.night!=null)night=o.night;
  gl.clearColor(fogCol[0],fogCol[1],fogCol[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  var vp=mul(persp(fov||1.0,cv.width/cv.height,.3,o.far||1200),look(eye,target));
@@ -86,15 +86,18 @@ function pad(opts){opts=opts||{};var P={keys:{},jx:0,jy:0,lx:0,ly:0,btn:{},press
   jb.addEventListener("touchmove",function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===jid)jm(e.changedTouches[i])},{passive:false});
   function je(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===jid){jid=null;jk.style.transform="";P.jx=P.jy=0}}
   jb.addEventListener("touchend",je);jb.addEventListener("touchcancel",je);
-  /* gledanje: povuci po desnoj polovici */
+  var rh=document.createElement("div");rh.style.cssText="position:fixed;inset:0;z-index:90;background:#0b1030;color:#fff;font:800 22px system-ui;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;pointer-events:auto";rh.innerHTML="📱↻<br><br>Okreni mobitel vodoravno<br>za igranje";document.body.appendChild(rh);
+ var chk=function(){rh.style.display=innerHeight>innerWidth*1.05?"flex":"none"};addEventListener("resize",chk);chk();
+ /* gledanje: povuci po desnoj polovici */
   var lid=null,lx0=0,ly0=0;
   cv.addEventListener("touchstart",function(e){var t=e.changedTouches[0];if(t.clientX>innerWidth*.35&&lid===null){lid=t.identifier;lx0=t.clientX;ly0=t.clientY}},{passive:true});
   cv.addEventListener("touchmove",function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===lid){P.lx+=(t.clientX-lx0)*1.6;P.ly+=(t.clientY-ly0)*1.6;lx0=t.clientX;ly0=t.clientY}}},{passive:true});
   var le=function(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===lid)lid=null};cv.addEventListener("touchend",le);cv.addEventListener("touchcancel",le);
   (opts.buttons||[]).forEach(function(b,i){var d=document.createElement("div");d.textContent=b.label;
-   d.style.cssText="position:absolute;right:"+(18+(i%2)*84)+"px;bottom:"+(28+Math.floor(i/2)*84)+"px;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font:800 14px system-ui;display:grid;place-items:center;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none";
+   d.style.cssText="position:absolute;right:"+(14+(i%3)*66)+"px;bottom:"+(20+Math.floor(i/3)*66)+"px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font:800 12px system-ui;display:grid;place-items:center;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none";
    d.addEventListener("touchstart",function(e){e.preventDefault();P.btn[b.id]=1;P.press[b.id]=1;d.style.background="rgba(255,255,255,.5)"},{passive:false});
    var up=function(e){e.preventDefault();P.btn[b.id]=0;d.style.background="rgba(255,255,255,.22)"};d.addEventListener("touchend",up);d.addEventListener("touchcancel",up);root.appendChild(d)})}
+ P.mobileStart=function(){if(!isT)return;var e=document.documentElement;try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}try{screen.orientation.lock("landscape").catch(function(){})}catch(x){}};
  P.down=function(k,id){return !!(P.keys[k]||P.btn[id||k])};
  P.hit=function(k,id){var r=!!(P.press[k]||P.press[id||k]);P.press[k]=0;if(id)P.press[id]=0;return r};
  P.look=function(){var x=P.lx,y=P.ly;P.lx=P.ly=0;return [x,y]};
