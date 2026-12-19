@@ -273,6 +273,7 @@ const GAMES=[
 {id:"crogta3d",name:"CroGTA 3D",icon:"G3",c:["#ff7a1a","#7a1d00"],cc:"#ff7a1a",desc:"Pravi 3D grad: ukradi auto, vozi, dostavljaj pakete za novac i bježi od policije. Minimapa, pješaci, noć i dan.",tags:["3D","Open world","PC","Mobitel"],cat:"Sandbox"},
 {id:"obby3d",name:"Lukasov Obby 3D",icon:"OB",c:["#35c46a","#7a3bff"],cc:"#35c46a",desc:"3D parkour toranj: skači po platformama, pokretne platforme, checkpointi i lava. Stigni do vrha!",tags:["3D","Parkour","PC","Mobitel"],cat:"Brza"},
 {id:"trkac3d",name:"Cro Trkač 3D",icon:"T3",c:["#19b6c9","#ff7a2f"],cc:"#19b6c9",desc:"Trči jadranskom obalom, mijenjaj trake, skači i čučni. Što dalje, to brže!",tags:["3D","Brza","Mobitel","PC"],cat:"Brza"},
+{id:"utrka3d",name:"Cro Utrka 3D",icon:"U3",c:["#e63946","#1d3557"],cc:"#e63946",desc:"3D auto-utrka: 3 kruga, 3 protivnika, odbrojavanje, minimapa staze. Pobijedi i zaradi vijke!",tags:["3D","Utrka","PC","Mobitel"],cat:"Brza"},
 {id:"plivanje",name:"Lukas Plivač",icon:"PL",c:["#19b6c9","#0b5cff"],cc:"#19b6c9",desc:"Utrka u bazenu: kraul pa leđno, protiv Svena. Što brže klikaš, to brže plivaš. Pobijedi i zaradi vijke!",tags:["Brza","Mobitel","PC"],cat:"Brza"},
 {id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
 ];
@@ -378,7 +379,7 @@ for(const c of cats){const f=document.createElement("button");f.className="fb"+(
 /* player */
 const player=$("#player"),fr=$("#frame"),load=$("#load");
 function openGame(g,x,y){
- if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton","plivanje","sah","crogta3d","obby3d","trkac3d"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
+ if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton","plivanje","sah","crogta3d","obby3d","trkac3d","utrka3d"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
  if(g.pet&&!(window.LK&&LK.premium())){toast("🔒 Ova igra je samo za Premium. Prođi Lukasov Maraton!");try{LK.open("acc")}catch(e){}return}
  player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
  $("#ptitle").textContent=g.name;load.classList.remove("off");
