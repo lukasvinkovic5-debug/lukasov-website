@@ -15,6 +15,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #msg.on{opacity:1}
 #mm{left:14px;bottom:14px;width:190px;height:190px;border:3px solid #000;border-radius:50%;box-shadow:0 0 0 2px #fff8;overflow:hidden;pointer-events:auto!important}
 #big{position:fixed;inset:4vmin;z-index:30;background:#0d2233;border:3px solid #fff;border-radius:10px;display:none;width:92vmin;height:92vmin;margin:auto;left:0;right:0;top:0;bottom:0}
+#hurt{position:fixed;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 120px 40px rgba(255,0,0,.55);opacity:0;transition:opacity .15s}
+#xh{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:5;pointer-events:none;opacity:.85}
+#xh:before,#xh:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}#xh:before{left:10px;top:0;width:2px;height:22px}#xh:after{top:10px;left:0;height:2px;width:22px}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px}
 #ov h1{margin:0;font-size:clamp(40px,10vw,84px);color:#ffb000;text-shadow:0 5px 0 #7a1d00}
 #ov p{margin:0;max-width:600px;font:16px/1.5 system-ui;color:#ddd}
@@ -25,15 +28,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="hud" id="mis"></div><div class="hud" id="spd"></div><div class="hud" id="hint"></div><div class="hud" id="msg"></div>
 <canvas class="hud" id="mm" width="190" height="190"></canvas><canvas id="big" width="800" height="800"></canvas>
 <div class="hud" id="stam" style="left:50%;transform:translateX(-50%);bottom:56px;width:170px;height:9px;background:#0008;border-radius:5px;display:none"><div id="stamf" style="height:100%;width:100%;background:#ffd23a;border-radius:5px"></div></div>
+<div id="hurt"></div><div id="xh"></div><div class="hud" id="hpb" style="left:50%;transform:translateX(-50%);bottom:68px;width:170px;height:9px;background:#0008;border-radius:5px;display:none"><div id="hpf" style="height:100%;width:100%;background:#e33;border-radius:5px"></div></div>
 <div id="ov"><h1>CroGTA 3D</h1><p>Hrvatski otok-grad. Ukradi auto, vozi, obavljaj dostave za novac. Pazi na policiju!</p>
 <p><b>Klikni na igru da zaključaš miš</b> (ESC otključa) · <b>V</b> prvo lice · <i>postoje tajni cheat kodovi…</i> · <b>R</b> vrati auto na cestu · <b>M</b> velika karta · <b>H</b> truba<br><b>Pješice:</b> WASD kretanje · <b>Shift</b> sprint · <b>Razmaknica</b> skok · trči (Shift) u niski zidić ili sanduk i sam ga preskočiš · miš = kamera · <b>E</b> uđi u auto<br><b>Auto:</b> W gas · S kočnica/rikverc · A D skretanje · Razmaknica ručna · E izađi<br><b>Mobitel:</b> lijevi joystick, povuci desno za kamera, gumb E</p>
-<p>Žuti stup = početak dostave. Zeleni = odredište (150 s).</p><button id="go">▶ NOVA IGRA</button></div>
+<p>Žuti stup = početak misije: dostava, utrka kroz točke, lov na lopova, obračun s bandom, prstenovi helikopterom. <b>F</b> ili klik = blaster (bez krvi: pogođeni se onesvijeste uz zvjezdice).</p><button id="go">▶ NOVA IGRA</button></div>
 <script src="../shared/lk.js"></script><script src="../shared/g3d.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 var cv=$("c");try{G3D.init(cv)}catch(e){$("ov").innerHTML="<h1>:(</h1><p>Preglednik ne podržava WebGL.</p>";return}
-var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Ručna"},{id:"c",label:"↓"},{id:"m",label:"🗺"},{id:"v",label:"👁"},{id:"r",label:"↺"}]});
+var PD=G3D.pad({lock:true,buttons:[{id:"e",label:"E"},{id:" ",label:"Ručna"},{id:"f",label:"🔫"},{id:"c",label:"↓"},{id:"m",label:"🗺"},{id:"v",label:"👁"},{id:"r",label:"↺"}]});
 var PITCH=64,NB=6,SZ=PITCH*NB,DX=[1,0,-1,0],DZ=[0,1,0,-1],PI=Math.PI;
 var sd=4242;function rnd(){sd=(sd*16807)%2147483647;return (sd-1)/2147483646}
 function angDiff(a,b){return ((b-a+PI*3)%(PI*2))-PI}
@@ -80,7 +84,10 @@ var beamY=G3D.builder().cyl(0,0,0,.7,45,[1,.85,.1],8,2).cyl(0,0,0,4,.15,[1,.85,.
 var me={x:SZ/2+10,z:SZ/2-14,y:0,ry:0,ph:0,car:null,hv:0};
 var cars=[],peds=[],fp=false,cam={yaw:PI,pit:.32,off:0},run=false,T=0;
 var money=+localStorage.getItem("cg3_money")||0,heat=0,bust=0,hitCD=0,bolts=0,msgT=0;
-var mis={st:0,x:0,z:0,t:0};
+var mis={st:0,x:0,z:0,t:0,cool:0};
+var foes=[],rings=[],parts=[],hp=100,hpT=0,wc=0,mouseDown=false,hurt=0,camE=[0,2,0],camD=[0,0,1];
+var MN={dostava:"📦 Dostava",utrka:"🏁 Utrka kroz točke",lov:"🚓 Uhvati lopova",banda:"🔫 Obračun s bandom",heli:"🚁 Prstenovi helikopterom"},MTYPES=["dostava","utrka","lov","banda","heli"];
+addEventListener("mousedown",function(e){if(e.button===0&&document.pointerLockElement)mouseDown=true});addEventListener("mouseup",function(){mouseDown=false});
 function say(t,d,v){if(v)talk(v);var m=$("msg");m.textContent=t;m.classList.add("on");msgT=d||2}
 function laneT(d,x,z,o){if(d===0)return Math.round(z/PITCH)*PITCH+o;if(d===2)return Math.round(z/PITCH)*PITCH-o;if(d===1)return Math.round(x/PITCH)*PITCH-o;return Math.round(x/PITCH)*PITCH+o}
 function valid(t,ri,rj){return t===0?ri<NB:t===2?ri>0:t===1?rj<NB:rj>0}
@@ -89,7 +96,7 @@ function stepLane(a,dt,off,chase){var d=a.dir,v=a.v*dt;a.x+=DX[d]*v;a.z+=DZ[d]*v
  var al=(d===0||d===2)?a.x:a.z,ci=Math.round(al/PITCH);
  if(Math.abs(al-ci*PITCH)<=Math.abs(v)+.3&&ci!==a.lastI){a.lastI=ci;var ri=Math.round(a.x/PITCH),rj=Math.round(a.z/PITCH),o=[];
   [d,(d+1)%4,(d+3)%4].forEach(function(t){if(valid(t,ri,rj))o.push(t)});if(!o.length)o=[(d+2)%4];
-  var pick;if(chase){var bd=1e9;o.forEach(function(t){var dd=Math.hypot((ri+DX[t])*PITCH-me.x,(rj+DZ[t])*PITCH-me.z)+rnd()*8;if(dd<bd){bd=dd;pick=t}})}
+  var pick;if(chase){var bd=chase<0?-1e9:1e9;o.forEach(function(t){var dd=Math.hypot((ri+DX[t])*PITCH-me.x,(rj+DZ[t])*PITCH-me.z)+rnd()*8;if(chase<0?dd>bd:dd<bd){bd=dd;pick=t}})}
   else{pick=(rnd()<.6&&o.indexOf(d)>=0)?d:o[Math.floor(rnd()*o.length)]}
   a.dir=pick;a.lastI=(pick===0||pick===2)?ri:rj;if(pick===0||pick===2)a.lastI=ri;else a.lastI=rj}
  a.h+=angDiff(a.h,Math.atan2(DX[a.dir],DZ[a.dir]))*Math.min(1,6*dt)}
@@ -104,7 +111,8 @@ function spawnCop(){for(var n=0;n<25;n++){var r=roadPos(),dir=Math.floor(Math.ra
 function mkPed(){var dir=Math.floor(Math.random()*4),r=roadPos(),x,z;
  if(dir===0||dir===2){x=Math.random()*SZ;z=r.rj*PITCH+(dir===0?10:-10)}else{z=Math.random()*SZ;x=r.ri*PITCH+(dir===1?-10:10)}
  peds.push({x:x,z:z,h:0,dir:dir,v:1.6,lastI:-99,sk:Math.floor(Math.random()*7),ph:Math.random()*6,hit:0,hx:0,hz:0,y:0})}
-function newMission(){var ri=1+Math.floor(Math.random()*(NB-1)),rj=Math.floor(Math.random()*NB);mis.st=0;mis.x=ri*PITCH;mis.z=(rj+.5)*PITCH}
+function cleanupMission(){foes.length=0;rings=[];if(mis.car){mis.car.flee=0;mis.car.thief=0;mis.car=null}mis.st=0}
+function newMission(){cleanupMission();var t;do{t=MTYPES[Math.floor(Math.random()*MTYPES.length)]}while(t===mis.type);mis.type=t;var ri=1+Math.floor(Math.random()*(NB-1)),rj=Math.floor(Math.random()*NB);mis.x=ri*PITCH;mis.z=(rj+.5)*PITCH}
 function init(){cars.length=0;peds.length=0;me.x=SZ/2+10;me.z=SZ/2-14;me.y=0;me.vy=0;me.st=100;me.car=null;me.heli=null;helis.length=0;heat=0;
  var c=mkCar("civ",SZ/2+4,SZ/2-30,1,0);c.col=0;c.h=0;c.dir=1;
  var c2=mkCar("civ",SZ/2+4,SZ/2-50,1,0);c2.col=3;
@@ -160,6 +168,55 @@ addEventListener("keydown",function(e){if(!run||!e.key||e.key.length!==1)return;
  else if(ok("LUKASDAN")){nf=2;did=1}
  else if(ok("LUKASAUTO")){var c=mkCar("civ",me.x+Math.sin(me.ry)*6,me.z+Math.cos(me.ry)*6,0,0);c.h=me.ry;c.col=0;did=1}
  if(did){say("✔ Cheat aktiviran",1.5);beep(900,.15,"square",.1)}});
+
+/* ===== MISIJE + BORBA ===== */
+var thugH=[0,1,2].map(function(i){return G3D.makeHuman({skin:skins[i],shirt:[.6,.05,.05],pants:[.1,.1,.13],hair:[.05,.05,.05]})});
+var pcube=G3D.builder().box(0,-.1,0,.2,.2,.2,[1,1,1],2).build();
+var ringM=(function(){var b=G3D.builder();for(var k=0;k<16;k++){var a=k/16*PI*2;b.box(Math.cos(a)*8,Math.sin(a)*8-.55,0,1.1,1.1,1.1,[1,.85,.1],2)}return b.build()})();
+function burst(x,y,z,n){var C=[[1,.3,.3],[.3,.8,1],[1,.9,.2],[.4,1,.4],[1,.5,1]];for(var i=0;i<n;i++)parts.push({x:x,y:y,z:z,vx:(Math.random()-.5)*7,vy:Math.random()*6+1,vz:(Math.random()-.5)*7,life:.7,col:C[i%5],g:1,sc:1})}
+function trace(x0,y0,z0,x1,y1,z1,c){var col=c==="#f80"?[1,.5,.1]:[1,.9,.3];for(var k=1;k<=10;k++){var f=k/10;parts.push({x:x0+(x1-x0)*f,y:y0+(y1-y0)*f,z:z0+(z1-z0)*f,vx:0,vy:0,vz:0,life:.09,col:col,g:0,sc:.7})}}
+function rayS(o,d,cx,cy,cz,r){var vx=cx-o[0],vy=cy-o[1],vz=cz-o[2],t=vx*d[0]+vy*d[1]+vz*d[2];if(t<0)return -1;var px=o[0]+d[0]*t-cx,py=o[1]+d[1]*t-cy,pz=o[2]+d[2]*t-cz;return (px*px+py*py+pz*pz<r*r)?t:-1}
+function rayBlock(o,d,tm){for(var t=1.5;t<tm;t+=1.5){var x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;if(y<0)return t;for(var i=0;i<rects.length;i++){var q=rects[i];if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.h)return t}}return tm+1}
+function shoot(){var o=camE,d=camD,best=1e9,tgt=null,tt=null,blk=rayBlock(o,d,90);
+ foes.forEach(function(f){if(f.ko||f.dead)return;var t=rayS(o,d,f.x,f.y+1,f.z,.95);if(t>0&&t<best&&t<blk){best=t;tgt=f;tt="f"}});
+ cars.forEach(function(c){if(c.thief&&c.hp>0){var t=rayS(o,d,c.x,1,c.z,2.5);if(t>0&&t<best&&t<blk){best=t;tgt=c;tt="c"}}});
+ var end=Math.min(best,blk,90),hx=o[0]+d[0]*end,hy=o[1]+d[1]*end,hz=o[2]+d[2]*end;
+ trace(me.x,(me.heli?me.heli.y:me.y)+1.3,me.z,hx,hy,hz,"#ff0");beep(520,.08,"square",.08);burst(hx,hy,hz,tgt?10:4);
+ if(tt==="f"){tgt.hp--;if(tgt.hp<=0){tgt.ko=1.2;say("⭐ Onesviješten!",.6);burst(hx,hy+.5,hz,16)}}
+ else if(tt==="c"){tgt.hp-=12}}
+function knockOut(){var loss=Math.min(money,100);money-=loss;hp=100;hpT=0;if(me.car){me.car.drv=0;me.car=null}me.heli=null;me.x=SZ/2+10;me.z=SZ/2-14;me.y=0;me.vy=0;hurt=0;newMission();say("😵 Onesvijestio si se! -$"+loss,3,"Onesvijestio si se.")}
+function combatTick(dt){
+ if(wc>0)wc-=dt;if((PD.down("f")||mouseDown)&&wc<=0&&!me.car){wc=.2;shoot()}
+ hurt=Math.max(0,hurt-dt*2);$("hurt").style.opacity=Math.min(1,hurt);hpT-=dt;if(hpT<=0&&hp<100)hp=Math.min(100,hp+8*dt);
+ foes.forEach(function(f){
+  if(f.ko>0){f.ko-=dt;f.y=Math.max(0,Math.sin((1-f.ko/1.2)*PI)*3);f.ry+=dt*10;if(f.ko<=0)f.dead=1;return}
+  if(f.dead)return;var dx=me.x-f.x,dz=me.z-f.z,d=Math.hypot(dx,dz);f.ry=Math.atan2(dx,dz);f.x+=Math.sin(T*.8+f.ph)*.8*dt;
+  f.cd-=dt;if(d<48&&f.cd<=0){f.cd=1.8+Math.random()*1.8;trace(f.x,1.3,f.z,me.x,1.2+(me.heli?me.heli.y:0),me.z,"#f80");if(Math.random()<.33){hp-=6;hpT=5;hurt=1;noise(.1,.25)}}});
+ for(var i=parts.length-1;i>=0;i--){var q=parts[i];q.life-=dt;if(q.g)q.vy-=15*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.life<=0)parts.splice(i,1)}
+ if(hp<=0)knockOut()}
+function missionDone(pay){money+=pay;var bb=0;try{if(bolts<3&&window.LK&&LK.consent()){LK.addBolts(1);bolts++;bb=1}}catch(e){}newMission();say("✅ Misija gotova! +$"+pay+(bb?" +1🔩":""),3,"Misija gotova. Plaćeno.")}
+function missionFail(m){newMission();say(m,2.5)}
+function startMission(){var ty=mis.type;mis.st=1;mis.txt="";
+ if(ty==="dostava"){mis.t=150;mis.x=(1+Math.floor(Math.random()*(NB-1)))*PITCH;mis.z=(Math.floor(Math.random()*NB)+.5)*PITCH;if(Math.hypot(mis.x-me.x,mis.z-me.z)<120)mis.x=(mis.x>SZ/2?1:NB-1)*PITCH;say("📦 Dostavi paket!",2,"Paket je u autu. Vozi do zelene oznake.")}
+ else if(ty==="utrka"){if(!me.car){mis.st=0;mis.cool=3;say("🚗 Uđi u auto pa se vrati u stup!",2.5);return}
+  mis.cps=[];var px=me.x,pz=me.z;for(var k=0;k<5;k++){var bst=null;for(var tr=0;tr<8;tr++){var cx=(1+Math.floor(Math.random()*(NB-1)))*PITCH,cz=(Math.floor(Math.random()*NB)+.5)*PITCH,d=Math.hypot(cx-px,cz-pz);if(d>70&&(!bst||d<bst.d))bst={x:cx,z:cz,d:d}}if(!bst)bst={x:PITCH*3,z:PITCH*2.5};mis.cps.push(bst);px=bst.x;pz=bst.z}
+  mis.ci=0;mis.t=75;mis.x=mis.cps[0].x;mis.z=mis.cps[0].z;say("🏁 Utrka! 5 točaka",2,"Utrka počinje. Kreni!")}
+ else if(ty==="lov"){var c=null;for(var n=0;n<40&&!c;n++){var r=roadPos(),dir=Math.floor(Math.random()*4),x,z;if(dir===0||dir===2){x=Math.random()*SZ;z=r.rj*PITCH+(dir===0?4:-4)}else{z=Math.random()*SZ;x=r.ri*PITCH+(dir===1?-4:4)}var dd=Math.hypot(x-me.x,z-me.z);if(dd>45&&dd<95)c=mkCar("civ",x,z,dir,1)}
+  if(!c){mis.st=0;mis.cool=2;return}c.flee=1;c.thief=1;c.hp=100;c.v=14;c.col=4;mis.car=c;mis.t=120;mis.x=c.x;mis.z=c.z;say("🚓 Uhvati lopova!",2,"Lopov bježi! Udari ga autom ili ga pogodi blasterom.")}
+ else if(ty==="banda"){var sp=null;for(var n=0;n<40&&!sp;n++){var ri=1+Math.floor(Math.random()*(NB-1)),rj=Math.floor(Math.random()*NB),x=ri*PITCH,z=(rj+.5)*PITCH,dd=Math.hypot(x-me.x,z-me.z);if(dd>80&&dd<230)sp={x:x,z:z}}if(!sp)sp={x:PITCH*2,z:PITCH*2.5};
+  mis.x=sp.x;mis.z=sp.z;foes.length=0;for(var k=0;k<6;k++)foes.push({x:sp.x+(Math.random()-.5)*8,z:sp.z+(Math.random()-.5)*26,y:0,hp:3,ko:0,cd:1.5+Math.random()*2,ph:Math.random()*6,ry:0,dead:0,sk:k%3});mis.t=150;say("🔫 Banda je označena na karti!",2.5,"Banda se skrila. Idi i obračunaj se s njima.")}
+ else if(ty==="heli"){if(me.car){me.car.drv=0;me.car.ai=0;me.car.v=0;me.car=null}var hl=mkHeli("pl",me.x,6,me.z,me.ry);me.heli=hl;rings=[];var px=me.x,pz=me.z,ang=Math.random()*6.28;
+  for(var k=0;k<6;k++){ang+=(Math.random()-.5)*1.4;var rx=Math.max(25,Math.min(SZ-25,px+Math.sin(ang)*75)),rz=Math.max(25,Math.min(SZ-25,pz+Math.cos(ang)*75));rings.push({x:rx,y:25+Math.random()*30,z:rz,h:ang});px=rx;pz=rz}
+  mis.ri=0;mis.x=rings[0].x;mis.z=rings[0].z;mis.t=110;say("🚁 Proleti kroz prstenove!",2,"Prstenovi su označeni. Leti kroz sve.")}}
+function missionTick(dt){
+ if(mis.cool>0)mis.cool-=dt;
+ if(mis.st===0){if(mis.cool<=0&&Math.hypot(me.x-mis.x,me.z-mis.z)<5&&!me.heli)startMission();return}
+ mis.t-=dt;var ty=mis.type;if(mis.t<=0){missionFail("⏱ Prekasno!");return}
+ if(ty==="dostava"){mis.txt="📦 Dostavi: "+Math.ceil(mis.t)+" s";if(Math.hypot(me.x-mis.x,me.z-mis.z)<5)missionDone(150+Math.floor(mis.t))}
+ else if(ty==="utrka"){var cp=mis.cps[mis.ci];mis.x=cp.x;mis.z=cp.z;mis.txt="🏁 Točka "+(mis.ci+1)+"/5 · "+Math.ceil(mis.t)+" s"+(me.car?"":" · vrati se u auto!");if(me.car&&Math.hypot(me.x-cp.x,me.z-cp.z)<10){mis.ci++;mis.t+=10;beep(800,.15,"square",.12);if(mis.ci>=5)missionDone(300+Math.floor(mis.t)*2)}}
+ else if(ty==="lov"){var c=mis.car;if(!c||cars.indexOf(c)<0){missionFail("Lopov je pobjegao!");return}mis.x=c.x;mis.z=c.z;mis.txt="🚓 Lopov: šteta "+Math.min(100,Math.max(0,Math.round(100-c.hp)))+"% · "+Math.ceil(mis.t)+" s";if(c.hp<=0)missionDone(400);else if(Math.hypot(me.x-c.x,me.z-c.z)>280)missionFail("Lopov je pobjegao!")}
+ else if(ty==="banda"){var al=foes.filter(function(f){return !f.ko&&!f.dead}).length;mis.txt="🔫 Banda: još "+al+" · "+Math.ceil(mis.t)+" s";if(!al)missionDone(500)}
+ else if(ty==="heli"){var rg=rings[mis.ri];mis.x=rg.x;mis.z=rg.z;mis.txt=me.heli?"🚁 Prsten "+(mis.ri+1)+"/6 · "+Math.ceil(mis.t)+" s":"🚁 Uđi u helikopter (E)";if(me.heli&&Math.hypot(me.x-rg.x,me.heli.y-rg.y,me.z-rg.z)<9){mis.ri++;mis.t+=8;beep(900,.15,"square",.12);if(mis.ri>=6)missionDone(600)}}}
 /* ===== UPDATE ===== */
 function update(dt){T+=dt;
  var lk=PD.look();
@@ -199,11 +256,12 @@ function update(dt){T+=dt;
      c.x+=Math.sin(c.h)*c.v*dt;c.z+=Math.cos(c.h)*c.v*dt;if(pushOut(c,1.9))c.v*=.5}
     else{if(c.free){c.free=0;if(dd>70){cars.splice(i,1);continue}}
      var tv=c.stun>0?0:14;c.v+=(tv-c.v)*Math.min(1,1.3*dt);stepLane(c,dt,4,true)}}
-   else{var tv=c.stun>0?0:9+(i%4);
+   else{var tv=(c.stun>0||c.hp<=0)?0:(c.flee?21:9+(i%4));
     for(var k=0;k<cars.length;k++){var o=cars[k];if(o===c)continue;var ax=(o.x-c.x)*DX[c.dir]+(o.z-c.z)*DZ[c.dir],lat=Math.abs((o.x-c.x)*DZ[c.dir]-(o.z-c.z)*DX[c.dir]);if(ax>0&&ax<9&&lat<2.6){tv=0;break}}
-    c.v+=(tv-c.v)*Math.min(1,2*dt);stepLane(c,dt,4,false)}
-   if(c.type==="civ"&&Math.hypot(c.x-me.x,c.z-me.z)>230){cars.splice(i,1);spawnTraffic()}}
+    c.v+=(tv-c.v)*Math.min(1,2*dt);stepLane(c,dt,4,c.flee&&c.hp>0?-1:false)}
+   if(c.type==="civ"&&!c.thief&&Math.hypot(c.x-me.x,c.z-me.z)>230){cars.splice(i,1);spawnTraffic()}}
   if(c!==me.car&&me.car){var d=Math.hypot(c.x-me.car.x,c.z-me.car.z);if(d<3.1){var nx=(me.car.x-c.x)/(d||1),nz=(me.car.z-c.z)/(d||1);me.car.x+=nx*(3.1-d)*.6;me.car.z+=nz*(3.1-d)*.6;c.x-=nx*(3.1-d)*.4;c.z-=nz*(3.1-d)*.4;
+    if(c.thief&&c.hp>0&&Math.abs(me.car.v)>5&&(c.dmgT||0)<T){c.dmgT=T+.7;c.hp-=25;say("💥 Udarac!",.5);noise(.2,.4)}
     if(Math.abs(me.car.v)>3){var cc=c.type==="cop";if(hitCD<=0){heat=Math.min(5,heat+(cc?.6:.25));hitCD=2.5;if(!cc){say("🚨 Sudar!",.8);noise(.3,.5);talk("Joj!")}}me.car.v*=.55;c.stun=1.2;c.v=0}}}
  }
  hitCD-=dt;
@@ -223,11 +281,8 @@ function update(dt){T+=dt;
  var spd=me.car?Math.abs(me.car.v):me.hv;
  if(heat>0&&cl&&spd<8&&!(me.heli&&me.heli.y>3))bust+=dt;else bust=Math.max(0,bust-dt*2);
  if(bust>4){var loss=Math.min(money,Math.floor(100+money*.15));money-=loss;heat=0;bust=0;cars.forEach(function(c,ix){});for(var i=cars.length-1;i>=0;i--)if(cars[i].type==="cop")cars.splice(i,1);
-  if(me.car){me.car.drv=0;me.car=null}me.x=SZ/2+10;me.z=SZ/2-14;mis.st=0;newMission();say("👮 UHIĆEN! -$"+loss,3,"Uhićen si!")}
- /* misija */
- if(mis.st===0){if(Math.hypot(me.x-mis.x,me.z-mis.z)<5){var ri=Math.floor(Math.random()*(NB+1)),rj=Math.floor(Math.random()*NB);mis.st=1;mis.t=150;mis.x=(1+Math.floor(Math.random()*(NB-1)))*PITCH;mis.z=(rj+.5)*PITCH;if(Math.hypot(mis.x-me.x,mis.z-me.z)<120)mis.x=(mis.x>SZ/2?1:NB-1)*PITCH;say("📦 Dostavi paket!",2,"Paket je u autu. Vozi do zelene oznake.")}}
- else{mis.t-=dt;if(Math.hypot(me.x-mis.x,me.z-mis.z)<5){var pay=150+Math.floor(Math.hypot(mis.x-me.x,mis.z-me.z)*0+Math.max(0,mis.t));money+=pay;var bb=0;try{if(bolts<3&&window.LK&&LK.consent()){LK.addBolts(1);bolts++;bb=1}}catch(e){}say("✅ Dostava gotova! +$"+pay+(bb?" +1🔩":""),3,"Dostava gotova. Plaćeno.");newMission()}
-  else if(mis.t<=0){say("⏱ Prekasno!",2);newMission()}}
+  if(me.car){me.car.drv=0;me.car=null}me.x=SZ/2+10;me.z=SZ/2-14;newMission();say("👮 UHIĆEN! -$"+loss,3,"Uhićen si!")}
+ missionTick(dt);combatTick(dt);
  localStorage.setItem("cg3_money",money);
  if(me.car||me.heli){me.y=0;me.vy=0}audioTick();if(PD.hit("h")){beep(380,.4,"square",.2);beep(480,.4,"square",.15)}
  if(PD.hit("m"))bigOn=!bigOn;if(PD.hit("v")){fp=!fp;cam.pit=fp?0:.32}
@@ -238,7 +293,7 @@ $("big").style.display=bigOn?"block":"none";if(bigOn)bigMap();
 function g00(){return groundAt(me.x,me.z,me.y)}
 function hud(near){var sb=$("stam");if(!me.car&&!me.heli&&me.st<99.5){sb.style.display="block";$("stamf").style.width=Math.max(0,me.st)+"%";$("stamf").style.background=me.tired?"#e33":"#ffd23a"}else sb.style.display="none";$("money").textContent="$"+money;var s=Math.ceil(heat-.001),t="";for(var i=0;i<5;i++)t+=i<s?"★":"☆";$("stars").textContent=t;
  $("bolts").textContent=bolts?"🔩 +"+bolts+" ovaj put":"";
- var m=$("mis");m.style.display="block";m.textContent=mis.st===0?"🟡 Idi u žuti stup za dostavu":"📦 Dostavi: "+Math.ceil(mis.t)+" s";
+ var m=$("mis");m.style.display="block";m.textContent=mis.st===0?"🟡 Idi u žuti stup: "+MN[mis.type]:(mis.txt||"");var hb=$("hpb");hb.style.display=hp<99.5?"block":"none";$("hpf").style.width=Math.max(0,hp)+"%";
  var h=$("hint");if(me.heli){h.style.display="block";h.textContent="E – izađi (slijeti) · Razmaknica ↑ · C ↓";var sp0=$("spd");sp0.style.display="block";sp0.textContent=Math.round(me.heli.y)+" m"}else if(me.car){h.style.display="block";h.textContent="E – izađi iz auta";var sp=$("spd");sp.style.display="block";sp.textContent=Math.round(Math.abs(me.car.v)*3.6)+" km/h"}
  else{$("spd").style.display="none";if(nearHeli){h.style.display="block";h.textContent="E – uđi u helikopter"}else if(near){h.style.display="block";h.textContent="E – uđi u auto"}else h.style.display="none"}
  if(bust>.2){h.style.display="block";h.textContent="👮 UHIĆUJU TE… bježi!"}}
@@ -267,7 +322,7 @@ var mmc=$("mm").getContext("2d");$("mm").addEventListener("click",function(){big
 function minimap(){routeT-=1/60;if(routeT<=0){calcRoute();routeT=.5}var R=100,W=190,c=mmc;c.fillStyle="#1a6a8a";c.fillRect(0,0,W,W);c.save();c.translate(W/2,W/2);c.rotate(cam.yaw);c.translate(-W/2,-W/2);
  c.drawImage(bg,(me.x-R)*2,(me.z-R)*2,R*4,R*4,0,0,W,W);var sc=W/(R*2);drawRoute(c,function(x,z){return [W/2+(x-me.x)*sc,W/2+(z-me.z)*sc]},4);
  function dot(x,z,col,r){c.fillStyle=col;c.beginPath();c.arc(W/2+(x-me.x)*sc,W/2+(z-me.z)*sc,r,0,7);c.fill()}
- cars.forEach(function(o){if(o.type==="cop")dot(o.x,o.z,Math.floor(T*6)%2?"#f33":"#38f",3)});helis.forEach(function(o){dot(o.x,o.z,o.type==="pol"?"#f8f":"#fa0",4)});
+ cars.forEach(function(o){if(o.type==="cop")dot(o.x,o.z,Math.floor(T*6)%2?"#f33":"#38f",3)});helis.forEach(function(o){dot(o.x,o.z,o.type==="pol"?"#f8f":"#fa0",4)});foes.forEach(function(o){if(!o.ko&&!o.dead)dot(o.x,o.z,"#e22",3)});
  var mx=mis.x-me.x,mz=mis.z-me.z,md=Math.hypot(mx,mz),lim=R*.9;if(md>lim){mx*=lim/md;mz*=lim/md}dot(me.x+mx,me.z+mz,mis.st?"#3f4":"#fd2",4);
  c.restore();c.fillStyle="#fff";c.strokeStyle="#000";c.lineWidth=2;c.beginPath();c.moveTo(95,80);c.lineTo(102,102);c.lineTo(95,97);c.lineTo(88,102);c.closePath();c.fill();c.stroke()}
 /* ===== RENDER ===== */
@@ -276,8 +331,12 @@ function render(){var night=Math.max(0,Math.min(1,Math.sin(T/70-.4)*1.3));if(nf=
  var eye;if(fp){var hh=me.heli?me.heli.y+1.4:me.car?1.25:1.65+me.y,hs=me.heli?me.heli.h:me.car?me.car.h:0,hq=me.heli?2:me.car?.3:0;eye=[me.x+Math.sin(hs)*hq,hh,me.z+Math.cos(hs)*hq];tx=eye[0]-Math.sin(cam.yaw)*cp*5;ty=eye[1]-Math.sin(cam.pit)*5;tz=eye[2]-Math.cos(cam.yaw)*cp*5}
  else{for(var dd=dist;dd>1.5;dd-=.7){eye=[tx+Math.sin(cam.yaw)*cp*dd,ty+Math.sin(cam.pit)*dd+.5,tz+Math.cos(cam.yaw)*cp*dd];var inside=false;for(var q=0;q<rects.length;q++){var Rr=rects[q];if(eye[0]>Rr.x0-.6&&eye[0]<Rr.x1+.6&&eye[2]>Rr.z0-.6&&eye[2]<Rr.z1+.6&&eye[1]<40){inside=true;break}}if(!inside)break}}
  G3D.frame(eye,[tx,ty,tz],fp?1.25:1.0,{time:T,fog:fog,fogd:.0045,sun:[.4,.9,.3],night:night,far:1500});
+ camE=eye;var dl=Math.hypot(tx-eye[0],ty-eye[1],tz-eye[2])||1;camD=[(tx-eye[0])/dl,(ty-eye[1])/dl,(tz-eye[2])/dl];
  G3D.draw(world);G3D.draw(sea);
- cars.forEach(function(c){G3D.draw(shadow,G3D.model(c.x,0,c.z,c.h,1.6))});cars.forEach(function(c){if(fp&&c===me.car)return;var m=c.type==="cop"?(c.alt?cop1:cop0):cm[c.col];G3D.draw(m,G3D.model(c.x,0,c.z,c.h))});
+ cars.forEach(function(c){G3D.draw(shadow,G3D.model(c.x,0,c.z,c.h,1.6))});cars.forEach(function(c){if(fp&&c===me.car)return;var m=c.type==="cop"?(c.alt?cop1:cop0):cm[c.col];G3D.draw(m,G3D.model(c.x,0,c.z,c.h),c.thief?[1.7,.5,.5]:null)});
+ foes.forEach(function(f){if(f.dead)return;G3D.drawHuman(thugH[f.sk],f.x,f.y,f.z,f.ry,f.ph+T*3,.15,1,null,f.ko?{armsUp:true}:{hold:1});if(f.ko>0)for(var k=0;k<3;k++)G3D.draw(pcube,G3D.model(f.x+Math.cos(T*8+k*2.1)*.6,f.y+2.3,f.z+Math.sin(T*8+k*2.1)*.6,0,1.6),[1,.9,.1])});
+ rings.forEach(function(rg,i){if(i<mis.ri)return;G3D.draw(ringM,G3D.model(rg.x,rg.y,rg.z,rg.h),i===mis.ri?[1,1,1]:[.35,.55,.45])});
+ parts.forEach(function(q){G3D.draw(pcube,G3D.model(q.x,q.y,q.z,0,q.sc*(q.life>.3?1:q.life/.3)+.01),q.col)});
  helis.forEach(function(hl){if(fp&&hl===me.heli)return;G3D.draw(shadow,G3D.model(hl.x,0,hl.z,hl.h,2.2));G3D.draw(hl.type==="pol"?heliPol:heliPl,G3D.model(hl.x,hl.y,hl.z,hl.h));G3D.draw(rotor,G3D.model(hl.x,hl.y,hl.z,hl.rot))});
  peds.forEach(function(p){if(p.hit>0)G3D.drawHuman(humans[p.sk],p.x,p.y,p.z,p.h,p.ph,.2,1,null,{armsUp:true});else G3D.drawHuman(humans[p.sk],p.x,0,p.z,Math.atan2(DX[p.dir],DZ[p.dir]),p.ph,.8,1)});
  if(!me.car&&!me.heli&&!fp)G3D.drawHuman(meH,me.x,me.y,me.z,me.ry,me.ph,Math.min(1,me.hv/5)*.9,1,null,me.y>g00()+.3?{armsUp:true}:null);
@@ -287,6 +346,6 @@ var last=performance.now();
 function loop(n){requestAnimationFrame(loop);var dt=Math.min(.033,(n-last)/1000);last=n;if(run)update(dt);render()}
 $("go").onclick=function(){$("ov").style.display="none";audioInit();init();run=true;talk("Dobrodošao u grad. Idi u žuti stup za posao.")};
 init();requestAnimationFrame(loop);
-window.__cg={rects:rects,helis:function(){return helis},me:me,cars:cars,peds:peds,mis:mis,cam:cam,start:function(){$("go").click()},heat:function(h){if(h!==undefined)heat=h;return heat},money:function(){return money}};
+window.__cg={aimFire:function(f){camE=[me.x,1.7,me.z];var dx=f.x-me.x,dy=f.y+1-1.7,dz=f.z-me.z,l=Math.hypot(dx,dy,dz);camD=[dx/l,dy/l,dz/l];shoot()},foes:foes,rings:function(){return rings},setType:function(t){mis.type=t},parts:parts,hp:function(){return hp},rects:rects,helis:function(){return helis},me:me,cars:cars,peds:peds,mis:mis,cam:cam,start:function(){$("go").click()},heat:function(h){if(h!==undefined)heat=h;return heat},money:function(){return money}};
 })();
 </script></body></html>
