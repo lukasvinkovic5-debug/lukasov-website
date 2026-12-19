@@ -235,13 +235,15 @@ footer{position:relative;z-index:2;text-align:center;color:var(--mut);padding:60
 #bar button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .15s}
 #bar button:hover{transform:scale(1.05)}
 #bar button.alt{background:rgba(255,255,255,.1)}
+#immx{display:none;position:absolute;right:8px;top:8px;z-index:5;width:38px;height:38px;border-radius:50%;border:2px solid #fff8;background:#000a;color:#fff;font:700 18px system-ui;padding:0}
+#player.imm #bar{display:none}#player.imm #immx{display:block}
 #frame{flex:1;width:100%;border:0;background:#000}
 #load{position:absolute;inset:48px 0 0;display:grid;place-items:center;background:#07060d;pointer-events:none;transition:opacity .4s}
 #load.off{opacity:0}
 #load i{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--a);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
-<div id="player"><div id="bar"><button id="back">← Natrag</button><b id="ptitle"></b><button class="alt" id="fs">Cijeli zaslon</button></div><iframe id="frame" title="Igra" allow="fullscreen; autoplay"></iframe><div id="load"><i></i></div></div>
+<div id="player"><div id="bar"><button id="back">← Natrag</button><b id="ptitle"></b><button class="alt" id="fs">Cijeli zaslon</button></div><button id="immx" aria-label="Izađi iz cijelog zaslona">✕</button><iframe id="frame" title="Igra" allowfullscreen allow="fullscreen; autoplay"></iframe><div id="load"><i></i></div></div>
 
 <style>
 .gv{display:none;border:0;border-radius:10px;padding:4px 8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:15px;filter:grayscale(1);opacity:.6}
@@ -386,10 +388,21 @@ function openGame(g,x,y){
  fr.onload=()=>{load.classList.add("off");try{fr.focus();fr.contentWindow.focus()}catch(e){}};
  fr.src="games/"+g.id+"/index.html";player.classList.add("on");document.body.classList.add("ingame");
  try{location.hash=g.id}catch(e){}}
-function closeGame(){document.body.classList.remove("ingame");player.classList.remove("on");setTimeout(()=>{if(!player.classList.contains("on"))fr.src="about:blank"},700);try{history.replaceState(null,"",location.pathname)}catch(e){}}
+function closeGame(){exitFs();document.body.classList.remove("ingame");player.classList.remove("on");setTimeout(()=>{if(!player.classList.contains("on"))fr.src="about:blank"},700);try{history.replaceState(null,"",location.pathname)}catch(e){}}
 $("#back").onclick=closeGame;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&player.classList.contains("on")&&!document.fullscreenElement)closeGame()});
-$("#fs").onclick=()=>{try{const p=player.requestFullscreen&&player.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function exitFs(){player.classList.remove("imm");try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}try{screen.orientation.unlock()}catch(e){}}
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl())player.classList.remove("imm")}));
+$("#immx").onclick=exitFs;
+$("#fs").onclick=async()=>{
+ const rq=player.requestFullscreen||player.webkitRequestFullscreen;let ok=false;
+ if(rq){try{await rq.call(player);ok=true}catch(e){}}
+ player.classList.add("imm");
+ if(ok){try{await screen.orientation.lock("landscape")}catch(e){}}
+ else toast("Ovaj preglednik ne dopušta pravi cijeli zaslon – maknuta je gornja traka. iPhone: Podijeli → Dodaj na početni zaslon.");
+ window.scrollTo(0,1);
+};
 function rnd(e){const g=GAMES[Math.floor(Math.random()*GAMES.length)];openGame(g,e&&e.clientX,e&&e.clientY)}
 $("#rnd").onclick=e=>{e.preventDefault();rnd(e)};$("#rnd2").onclick=rnd;
 function route(){const g=[...GAMES,...MARTA,...MAX,...FLEKAN].find(x=>x.id===location.hash.slice(1));if(g&&!player.classList.contains("on"))openGame(g)}
