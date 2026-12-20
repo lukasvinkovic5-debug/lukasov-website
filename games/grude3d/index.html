@@ -60,6 +60,7 @@ input{font:700 16px system-ui;padding:8px 12px;border-radius:10px;border:2px sol
   <div class="card" data-m="htf"><b>🏰 Drži utvrdu</b><span>Stoji u utvrdi oko jelke i skupljaj bodove.</span></div>
   <div class="card" data-m="on"><b>🌐 Online s prijateljima</b><span>Isti kod sobe = igrate zajedno (do 8).</span></div>
  </div>
+ <div class="row" id="rows">Osjetljivost miša (Fortnite %): <input id="sens" type="number" step="0.1" min="0.5" max="40" value="4.8" style="width:84px;text-transform:none"></div>
  <div class="row" id="rowd">Botovi: <span class="pill" data-d="0">Lako</span><span class="pill on" data-d="1">Srednje</span><span class="pill" data-d="2">Teško</span></div>
  <div class="row" id="rowo" style="display:none">Kod sobe: <input id="room" maxlength="12" autocomplete="off"> <span class="pill" id="rnd">🎲 novi</span></div>
  <div class="row">Grafika: <span class="pill" data-q="auto">Auto</span><span class="pill" data-q="high">Visoka</span><span class="pill" data-q="mid">Srednja</span><span class="pill" data-q="low">Niska</span></div>
@@ -73,6 +74,7 @@ input{font:700 16px system-ui;padding:8px 12px;border-radius:10px;border:2px sol
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)};
+var SX=.0042,SY=.0036;function setSens(pct){if(MOB){SX=.0042;SY=.0036}else{SX=SY=pct*.005555*Math.PI/180}}
 var PI=Math.PI,TAU=PI*2,MOB="ontouchstart"in window||navigator.maxTouchPoints>0;
 var Q=localStorage.getItem("grude_q")||"auto",cv=$("c");
 try{G3R.init(cv,{shadowSize:Q==="high"?2048:Q==="mid"?1024:Q==="low"?512:(MOB?1024:2048),shadow:Q!=="low",scale:Q==="low"?.65:undefined,flakes:Q==="low"?450:undefined})}
@@ -285,7 +287,7 @@ function syncRemotes(){if(!online||!window.MP)return;var list=MP.list(),alive={}
 function updateMe(dt){
  if(me.ko>0){me.ko-=dt;if(me.ko<=0){respawn(me);msg("Natrag u igri!",1)}return}
  if(me.inv>0)me.inv-=dt;
- var lk=PD.look(),sens=MOB?1:1;cy-=lk[0]*.0042;cp=clamp(cp-lk[1]*.0036,-.85,1.0);
+ var lk=PD.look(),sens=MOB?1:1;cy-=lk[0]*SX;cp=clamp(cp-lk[1]*SY,-.85,1.0);
  var f=0,r=0;if(PD.down("w")||PD.down("arrowup"))f+=1;if(PD.down("s")||PD.down("arrowdown"))f-=1;if(PD.down("a")||PD.down("arrowleft"))r-=1;if(PD.down("d")||PD.down("arrowright"))r+=1;
  f+=-PD.jy;r+=PD.jx;var l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
  var fx=Math.sin(cy),fz=Math.cos(cy),rx=-Math.cos(cy),rz=Math.sin(cy),mx=fx*f+rx*r,mz=fz*f+rz*r;
@@ -389,7 +391,7 @@ function loop(n){requestAnimationFrame(loop);var raw=(n-last),dt=Math.min(.05,ra
   for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.l-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.05){p.y=.05;p.vy=0;p.vx*=.8;p.vz*=.8}if(p.l<=0)parts.splice(j,1)}
  }
  render(dt);if(state==="play"||state==="countdown")hud(dt)}
-function updateMeLook(dt){var lk=PD.look();cy-=lk[0]*.0042;cp=clamp(cp-lk[1]*.0036,-.85,1.0)}
+function updateMeLook(dt){var lk=PD.look();cy-=lk[0]*SX;cp=clamp(cp-lk[1]*SY,-.85,1.0)}
 var menuCam=0;
 function cmenu(dt){menuCam+=dt*.12;var a=menuCam,eye=[Math.cos(a)*26,9+Math.sin(a*.7)*2,Math.sin(a)*26];
  var arr=SPR,np=0;G3R.render({eye:eye,target:[0,6,0],fov:1.0,time:T,sun:[-.5,.34,.56],sunC:[2.5,1.78,1.12],skyA:[.3,.42,.7],gndA:[.46,.47,.56],zen:[.07,.15,.42],hor:[1,.56,.32],fogC:[.78,.55,.5],fogD:.011,exposure:.95,lamps:lampL,shadowCenter:[0,0,0],shadowSize:66,sprites:arr,nSprites:0,far:300},function(draw){draw(world,I)})}
@@ -402,8 +404,9 @@ function setupMenu(){mkHelp();
  [].forEach.call(document.querySelectorAll("[data-q]"),function(p){p.classList.toggle("on",p.dataset.q===Q);p.onclick=function(){if(p.dataset.q===Q)return;localStorage.setItem("grude_q",p.dataset.q);location.reload()}});
  var rm=localStorage.getItem("mp_room");function rr(){return Math.random().toString(36).slice(2,6)}$("room").value=(rm&&rm!=="javna"?rm:rr());$("rnd").onclick=function(){$("room").value=rr()};
  try{var j=JSON.parse(localStorage.getItem("mp_join")||"null");if(j&&j.g==="grude"){selMode="on";document.querySelector('.card[data-m="on"]').click();$("room").value=j.r}}catch(e){}
+ $("sens").value=localStorage.getItem("sens_fn")||"4.8";$("sens").addEventListener("keydown",function(e){e.stopPropagation()});$("sens").addEventListener("keyup",function(e){e.stopPropagation()});if(MOB)$("rows").style.display="none";setSens(parseFloat($("sens").value)||4.8);
  $("room").addEventListener("keydown",function(e){e.stopPropagation()});$("room").addEventListener("keyup",function(e){e.stopPropagation()});
- $("play").onclick=function(){try{PD.mobileStart()}catch(e){}if(selMode==="on"){var r=($("room").value||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12)||"javna";localStorage.setItem("mp_room",r);startOnline(r)}else startMatch(selMode,selDiff);if(!MOB){try{cv.requestPointerLock()}catch(e){}}};
+ $("play").onclick=function(){var sv=parseFloat($("sens").value);if(!(sv>0))sv=4.8;sv=Math.min(40,Math.max(.5,sv));localStorage.setItem("sens_fn",String(sv));setSens(sv);try{PD.mobileStart()}catch(e){}if(selMode==="on"){var r=($("room").value||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12)||"javna";localStorage.setItem("mp_room",r);startOnline(r)}else startMatch(selMode,selDiff);if(!MOB){try{cv.requestPointerLock()}catch(e){}}};
  $("resume").onclick=function(){paused=false;$("pause").style.display="none";if(!MOB)try{cv.requestPointerLock()}catch(e){}};$("tomenu").onclick=function(){paused=false;toMenu()}}
 /* ulaz: miš + pauza */
 addEventListener("mousedown",function(e){if(e.button===0&&document.pointerLockElement===cv)fireDown=true});addEventListener("mouseup",function(e){if(e.button===0)fireDown=false});
