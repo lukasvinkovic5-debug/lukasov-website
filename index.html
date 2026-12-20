@@ -276,6 +276,7 @@ const GAMES=[
 {id:"obby3d",name:"Lukasov Obby 3D",icon:"OB",c:["#35c46a","#7a3bff"],cc:"#35c46a",desc:"3D parkour toranj: skači po platformama, pokretne platforme, checkpointi i lava. Stigni do vrha!",tags:["3D","Parkour","PC","Mobitel"],cat:"Brza"},
 {id:"trkac3d",name:"Cro Trkač 3D",icon:"T3",c:["#19b6c9","#ff7a2f"],cc:"#19b6c9",desc:"Trči jadranskom obalom, mijenjaj trake, skači i čučni. Što dalje, to brže!",tags:["3D","Brza","Mobitel","PC"],cat:"Brza"},
 {id:"utrka3d",name:"Cro Utrka 3D",icon:"U3",c:["#e63946","#1d3557"],cc:"#e63946",desc:"3D auto-utrka: 3 kruga, 3 protivnika, odbrojavanje, minimapa staze. Pobijedi i zaradi vijke!",tags:["3D","Utrka","PC","Mobitel"],cat:"Brza"},
+{id:"royale3d",name:"Grudanje Royale",icon:"BR",c:["#b45cff","#3a1b8f"],cc:"#9b5cff",desc:"Battle royale na snijegu: 16 igrača, snježna oluja koja se steže, plijen, snježni zidovi i online runde s prijateljima. Zadnji preživjeli pobjeđuje! Bez krvi.",tags:["3D","Multiplayer","PC","Mobitel"],cat:"Brza"},
 {id:"grude3d",name:"Grudanje 3D",icon:"GR",c:["#8fd0ff","#3a5bd9"],cc:"#5b9cff",desc:"Bitka grudama na božićnom trgu: botovi, 3 načina igre i online s prijateljima. Bez krvi, samo snijeg! Pobijedi i zaradi vijke.",tags:["3D","Multiplayer","PC","Mobitel"],cat:"Brza"},
 {id:"plivanje",name:"Lukas Plivač",icon:"PL",c:["#19b6c9","#0b5cff"],cc:"#19b6c9",desc:"Utrka u bazenu: kraul pa leđno, protiv Svena. Što brže klikaš, to brže plivaš. Pobijedi i zaradi vijke!",tags:["Brza","Mobitel","PC"],cat:"Brza"},
 {id:"croribar",name:"CroRibar",icon:"RI",c:["#2dd4bf","#1e6fa8"],cc:"#2dd4bf",desc:"Brza igra: 60 sekundi ribolova po Jadranu.",tags:["Brza","PC"],cat:"Brza"}
@@ -382,7 +383,7 @@ for(const c of cats){const f=document.createElement("button");f.className="fb"+(
 /* player */
 const player=$("#player"),fr=$("#frame"),load=$("#load");
 function openGame(g,x,y){
- if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton","plivanje","sah","crogta3d","obby3d","trkac3d","utrka3d","grude3d"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
+ if(innerWidth<700&&innerHeight>innerWidth&&["crogta","crocraft","crodrift","crogorje","crolegende","croplatformer","crogalebi","croribar","maraton","plivanje","sah","crogta3d","obby3d","trkac3d","utrka3d","grude3d","royale3d"].indexOf(g.id)>=0)setTimeout(()=>toast("📱 Okreni mobitel vodoravno za bolju igru"),900);
  if(g.pet&&!(window.LK&&LK.premium())){toast("🔒 Ova igra je samo za Premium. Prođi Lukasov Maraton!");try{LK.open("acc")}catch(e){}return}
  player.style.setProperty("--ox",(x||innerWidth/2)+"px");player.style.setProperty("--oy",(y||innerHeight/2)+"px");
  $("#ptitle").textContent=g.name;load.classList.remove("off");

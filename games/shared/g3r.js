@@ -151,7 +151,7 @@ function glows(list){/* [x,y,z,size,r,g,b] */var a=new Float32Array(list.length*
 /* ---------- crtanje ---------- */
 var cur=null,curTint=[1,1,1],curTint2=[1,1,1];
 function drawMesh(prog,mesh,model,t1,t2,alpha){gl.uniformMatrix4fv(U(prog,"uM"),false,model||IDENT);
- if(prog===P.lit){var a=t1||curTint,b=t2||curTint2;gl.uniform3f(U(prog,"uTint"),a[0],a[1],a[2]);gl.uniform3f(U(prog,"uTint2"),b[0],b[1],b[2]);gl.uniform1f(U(prog,"uAlpha"),alpha===undefined?1:alpha)}
+ if(prog===P.lit){var a=t1||curTint,b=t2||curTint2;gl.uniform3f(U(prog,"uTint"),a[0],a[1],a[2]);gl.uniform3f(U(prog,"uTint2"),b[0],b[1],b[2]);gl.uniform1f(U(prog,"uAlpha"),alpha===undefined?1:alpha);if(alpha!==undefined&&alpha<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}else{gl.disable(gl.BLEND);gl.depthMask(true)}}
  gl.bindVertexArray(mesh.vao);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
 var IDENT=ident();
 /* c: {eye,target,fov,time,sun,sunC,skyA,gndA,zen,hor,fog,fogD,cover,exposure,lamps,lampOn,shadowCenter,shadowSize, sprites:Float32Array,nSprites} */
