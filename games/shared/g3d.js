@@ -59,7 +59,7 @@ function init(canvas,o){o=o||{};cv=canvas;gl=cv.getContext("webgl",{antialias:tr
  ["p","n","c"].forEach(function(k){A[k]=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(A[k])});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
  resize();addEventListener("resize",resize);return gl}
-function resize(){var tch="ontouchstart"in window||navigator.maxTouchPoints>0,d=Math.min(devicePixelRatio||1,tch?1.5:2);cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)}
+function resize(){var tch="ontouchstart"in window||navigator.maxTouchPoints>0,d=Math.min(devicePixelRatio||1,tch?1.25:2);cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)}
 function frame(eye,target,fov,o){o=o||{};tm=o.time!=null?o.time:tm;if(o.fog)fogCol=o.fog;if(o.fogd!=null)fogD=o.fogd;if(o.sun)sun=o.sun;if(o.night!=null)night=o.night;
  gl.clearColor(fogCol[0],fogCol[1],fogCol[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  var vp=mul(persp(fov||1.0,cv.width/cv.height,.3,o.far||1200),look(eye,target));
