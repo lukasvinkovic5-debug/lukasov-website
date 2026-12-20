@@ -297,10 +297,12 @@ function updateMe(dt){
  /* bacanje */
  var want=fireDown||PD.down("f");cd-=dt;
  if(want&&me.ammo>0&&cd<=0){if(!me.charging){me.charging=true;charge=.1}charge=Math.min(1,charge+dt/.8)}
- else if(!want&&me.charging){var pw=Math.max(.12,charge),spd=17+pw*21,cam=camera(),tp=aimPoint(cam,spd);var dir=solveAim([me.x,me.y+1.45,me.z],tp,spd);throwBall(me,dir,spd,pw);me.charging=false;charge=0;cd=.3}
+ else if(!want&&me.charging){var pw=Math.max(.12,charge),cam=camera(),ts=pThrow(cam,pw);throwBall(me,ts[0],ts[1],pw);me.charging=false;charge=0;cd=.3}
  else if(want&&me.ammo<=0&&!me.charging&&Math.random()<dt*2)hint("Nema gruda… pričekaj ili drži 📦/R");
  if(me.charging&&me.ammo<=0){me.charging=false;charge=0}
  if(me.charging)me.h+=angD(me.h,cy)*Math.min(1,16*dt)}
+/* jačina = brzina i domet; nišan = samo smjer (ravna linija + malo uvis) */
+function pThrow(cam,pw){var spd=11+pw*27,tp=aimPoint(cam,spd),ox=me.x,oy=me.y+1.45,oz=me.z,dx=tp[0]-ox,dy=tp[1]-oy,dz=tp[2]-oz,L=Math.hypot(dx,dy,dz)||1;dx/=L;dy=dy/L+.1;dz/=L;var n=Math.hypot(dx,dy,dz);return [[dx/n,dy/n,dz/n],spd]}
 function hint(t){var h=$("hint");h.textContent=t;h.style.display="block";clearTimeout(hint.t);hint.t=setTimeout(function(){h.style.display="none"},1500)}
 function camera(){var f=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)],r=[-Math.cos(cy),0,Math.sin(cy)],pv=[me.x,me.y+1.5,me.z],dist=me.charging?2.9:3.7,sh=me.charging?.95:.75,eye;
  for(var t=1;t>.08;t-=.1){eye=[pv[0]-f[0]*dist*t+r[0]*sh*t,Math.max(.3,pv[1]-f[1]*dist*t+.25*t),pv[2]-f[2]*dist*t+r[2]*sh*t];if(!solidAt(eye[0],eye[1],eye[2]))break}
@@ -338,7 +340,7 @@ function render(dt){
  var cam=camera(),eye=cam.eye,tgt=[eye[0]+cam.f[0]*10,eye[1]+cam.f[1]*10,eye[2]+cam.f[2]*10];
  var np=0,cap=420,arr=SPR;
  for(var i=0;i<parts.length&&np<cap;i++){var p=parts[i];arr[np*7]=p.x;arr[np*7+1]=p.y;arr[np*7+2]=p.z;arr[np*7+3]=p.s*Math.min(1,p.l/p.m*1.6);arr[np*7+4]=p.c[0];arr[np*7+5]=p.c[1];arr[np*7+6]=p.c[2];np++}
- if(me&&me.charging&&state==="play"){var spd=17+Math.max(.12,charge)*21,tp=aimPoint(cam,spd),dir=solveAim([me.x,me.y+1.45,me.z],tp,spd),x=me.x+dir[0]*.55,y=me.y+1.45,z=me.z+dir[2]*.55,vx=dir[0]*spd,vy=dir[1]*spd,vz=dir[2]*spd;
+ if(me&&me.charging&&state==="play"){var ts=pThrow(cam,Math.max(.12,charge)),spd=ts[1],dir=ts[0],x=me.x+dir[0]*.55,y=me.y+1.45,z=me.z+dir[2]*.55,vx=dir[0]*spd,vy=dir[1]*spd,vz=dir[2]*spd;
   for(var s=0;s<70&&np<cap;s++){vy-=BG*.04;x+=vx*.04;y+=vy*.04;z+=vz*.04;if(y<.12||solidAt(x,y,z))break;if(s%3===1){arr[np*7]=x;arr[np*7+1]=y;arr[np*7+2]=z;arr[np*7+3]=.07;arr[np*7+4]=1;arr[np*7+5]=1;arr[np*7+6]=.7;np++}}}
  var rt=zoneOwner>=0?TEAMC[zoneOwner]:[.85,.9,1];
  G3R.render({eye:eye,target:tgt,fov:MOB?1.12:1.0,time:T,sun:[-.5,.34,.56],sunC:[2.5,1.78,1.12],skyA:[.3,.42,.7],gndA:[.46,.47,.56],zen:[.07,.15,.42],hor:[1,.56,.32],fogC:[.78,.55,.5],fogD:.011,cover:1,exposure:.95,lamps:lampL,lampOn:1,shadowCenter:[0,0,0],shadowSize:66,sprites:arr,nSprites:np,glowA:.5,far:300},
@@ -393,7 +395,7 @@ function cmenu(dt){menuCam+=dt*.12;var a=menuCam,eye=[Math.cos(a)*26,9+Math.sin(
  var arr=SPR,np=0;G3R.render({eye:eye,target:[0,6,0],fov:1.0,time:T,sun:[-.5,.34,.56],sunC:[2.5,1.78,1.12],skyA:[.3,.42,.7],gndA:[.46,.47,.56],zen:[.07,.15,.42],hor:[1,.56,.32],fogC:[.78,.55,.5],fogD:.011,exposure:.95,lamps:lampL,shadowCenter:[0,0,0],shadowSize:66,sprites:arr,nSprites:0,far:300},function(draw){draw(world,I)})}
 /* =============== MENI i unos =============== */
 var selMode="dm",selDiff=1;
-function mkHelp(){$("help").innerHTML=MOB?"📱 <b>Kontrole:</b> lijevi joystick = hodanje · povuci desno = kamera · veliki ❄ = drži za bacanje (duže držanje = jače) · ⤒ skok · ⚡ trk · 📦 pakiraj grude. Nišan ti pomaže!":"🖱️ <b>Kontrole:</b> WASD hodanje · miš kamera (klikni za zaključavanje) · <b>lijevi klik drži</b> = nabijanje, pusti = bacanje (isprekidana crta pokazuje putanju) · Razmaknica skok · Shift trk · R pakiraj grude · ESC pauza. Trči u nisku prepreku pa je preskočiš."}
+function mkHelp(){$("help").innerHTML=MOB?"📱 <b>Kontrole:</b> lijevi joystick = hodanje · povuci desno = kamera · veliki ❄ = drži za bacanje (duže držanje = jače i dalje) · ⤒ skok · ⚡ trk · 📦 pakiraj grude. Nišan ti pomaže!":"🖱️ <b>Kontrole:</b> WASD hodanje · miš kamera (klikni za zaključavanje) · <b>lijevi klik drži</b> = nabijanje jačine (duže = jače i dalje), pusti = bacanje (isprekidana crta pokazuje putanju) · Razmaknica skok · Shift trk · R pakiraj grude · ESC pauza. Trči u nisku prepreku pa je preskočiš."}
 function setupMenu(){mkHelp();
  [].forEach.call(document.querySelectorAll("#cards .card"),function(c){c.onclick=function(){selMode=c.dataset.m;[].forEach.call(document.querySelectorAll("#cards .card"),function(x){x.classList.toggle("on",x===c)});$("rowd").style.display=selMode==="on"?"none":"flex";$("rowo").style.display=selMode==="on"?"flex":"none"}});
  [].forEach.call(document.querySelectorAll("#rowd .pill"),function(p){p.onclick=function(){selDiff=+p.dataset.d;[].forEach.call(document.querySelectorAll("#rowd .pill"),function(x){x.classList.toggle("on",x===p)})}});
