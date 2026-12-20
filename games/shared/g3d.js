@@ -69,7 +69,7 @@ function draw(mesh,m,tint){if(!mesh||!mesh.n)return;gl.bindBuffer(gl.ARRAY_BUFFE
  gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(A.c,4,gl.FLOAT,false,40,24);
  gl.uniformMatrix4fv(U.m,false,m||I);var t=tint||[1,1,1];gl.uniform3f(U.tint,t[0],t[1],t[2]);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
 /* upravljanje: tipkovnica, miš (povlačenje/pointer lock) i dodir (joystick) */
-function pad(opts){opts=opts||{};var P={keys:{},jx:0,jy:0,lx:0,ly:0,btn:{},press:{}};
+function pad(opts){opts=opts||{};if(opts.canvas)cv=opts.canvas;var P={keys:{},jx:0,jy:0,lx:0,ly:0,btn:{},press:{}};
  addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0)e.preventDefault();if(!P.keys[k])P.press[k]=1;P.keys[k]=1});
  addEventListener("keyup",function(e){P.keys[e.key.toLowerCase()]=0});
  var dragging=false,lastX=0,lastY=0;
@@ -94,7 +94,7 @@ function pad(opts){opts=opts||{};var P={keys:{},jx:0,jy:0,lx:0,ly:0,btn:{},press
   cv.addEventListener("touchmove",function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===lid){P.lx+=(t.clientX-lx0)*1.6;P.ly+=(t.clientY-ly0)*1.6;lx0=t.clientX;ly0=t.clientY}}},{passive:true});
   var le=function(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===lid)lid=null};cv.addEventListener("touchend",le);cv.addEventListener("touchcancel",le);
   (opts.buttons||[]).forEach(function(b,i){var d=document.createElement("div");d.textContent=b.label;
-   d.style.cssText="position:absolute;right:"+(14+(i%3)*66)+"px;bottom:"+(20+Math.floor(i/3)*66)+"px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font:800 12px system-ui;display:grid;place-items:center;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none";
+   d.style.cssText="position:absolute;right:"+(b.x!==undefined?b.x:14+(i%3)*66)+"px;bottom:"+(b.y!==undefined?b.y:20+Math.floor(i/3)*66)+"px;width:"+(b.size||58)+"px;height:"+(b.size||58)+"px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);color:#fff;font:800 12px system-ui;display:grid;place-items:center;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none";
    d.addEventListener("touchstart",function(e){e.preventDefault();P.btn[b.id]=1;P.press[b.id]=1;d.style.background="rgba(255,255,255,.5)"},{passive:false});
    var up=function(e){e.preventDefault();P.btn[b.id]=0;d.style.background="rgba(255,255,255,.22)"};d.addEventListener("touchend",up);d.addEventListener("touchcancel",up);root.appendChild(d)})}
  P.mobileStart=function(){if(!isT)return;var e=document.documentElement;try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}try{screen.orientation.lock("landscape").catch(function(){})}catch(x){}};
