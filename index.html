@@ -712,10 +712,11 @@ if(app){box.style.display="block";b.textContent="🔄 Provjeri update";b.style.b
      if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(g){g&&g.update()});
      done("✅ Updateano! Ponovno se pokreće…",true)})})})}).catch(function(){done("Greška pri updateu, probaj opet.")})};
  return}
-var ios=/iPhone|iPad/i.test(navigator.userAgent),mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
+var ua=navigator.userAgent,ios=/iPhone|iPad/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),mob=/Android/i.test(ua)||ios,ff=/Firefox/i.test(ua),safMac=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|Firefox/i.test(ua)&&!ios;
+b.textContent=mob?"📲 Instaliraj na mobitel":"💻 Instaliraj na računalo";
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;box.style.display="block"});
 addEventListener("appinstalled",function(){box.style.display="none"});
-if(mob)box.style.display="block";
-b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;box.style.display="none"})}else say(ios?"Na iPhoneu: tapni Dijeli pa <b>Dodaj na početni zaslon</b>.":"Otvori u <b>Chromeu</b>, tapni ⋮ (tri točkice) pa <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>.")};
+box.style.display="block";
+b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;box.style.display="none"})}else say(ios?"Na iPhoneu/iPadu: tapni Dijeli pa <b>Dodaj na početni zaslon</b>.":mob?"Otvori u <b>Chromeu</b>, tapni ⋮ (tri točkice) pa <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>.":ff?"<b>Firefox na računalu ne podržava instalaciju aplikacije.</b> Otvori stranicu u <b>Chromeu</b> ili <b>Edgeu</b> pa klikni ikonicu za instalaciju u adresnoj traci (desno) ili ⋮ → <b>Spremi i dijeli → Instaliraj</b>.":safMac?"U Safariju: Datoteka → <b>Dodaj u Dock</b>.":"Klikni ikonicu za instalaciju u adresnoj traci (desno) ili ⋮ → <b>Spremi i dijeli → Instaliraj stranicu kao aplikaciju</b>.")};
 })();</script>
 <script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
