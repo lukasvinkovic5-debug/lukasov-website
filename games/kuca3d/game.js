@@ -8,12 +8,12 @@ E.W.build();E.markStatic();E.initUnit();E.finish();
 var SOL=E.SOL,W=E.W,UM=E.UM;
 /* hladnjak: šuplje tijelo (zamijenjuje puni box iz world.js nije potrebno: pravimo ovdje poseban lik za predmete) */
 /* ---------- stanje igrača ---------- */
-var P={x:3.7,y:0,z:6.2,vy:0,yaw:Math.PI*1.0,pit:0,g:true,mode:"walk",climb:false};
+var P={x:3.8,y:0,z:.8,vy:0,yaw:Math.PI*1.0,pit:0,g:true,mode:"walk",climb:false};
 var PR=.2,GR=9.8;
 function hgt(){return P.y>.9?.85:1.5}
 function eye(){if(P.mode==="sit")return[P.x,P.y+.72,P.z];if(P.mode==="bath")return[P.x,.15+tub.water+.36,P.z];return[P.x,P.y+hgt()-.1,P.z]}
 function col(x,y,z,h){for(var i=0;i<SOL.length;i++){var s=SOL[i];if(x-PR<s[3]&&x+PR>s[0]&&y<s[4]&&y+h>s[1]&&z-PR<s[5]&&z+PR>s[2])return s}return null}
-function inLadder(){return P.x>.93&&P.x<1.5&&P.z>1.45&&P.z<2.05&&P.y<1.75&&P.x<2.5}
+function inLadder(){return P.x>.93&&P.x<1.5&&P.z>4.65&&P.z<5.25&&P.y<1.75&&P.x<2.5}
 var K={},joy={x:0,y:0},jumpHeld=false,jumpTap=false;
 function moveStep(dt){
  if(P.mode==="brush")return;var h=hgt(),fx=Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=Math.sin(P.yaw);
@@ -31,7 +31,7 @@ function moveStep(dt){
  if(s){if(P.vy<=0){P.y=s[4];P.vy=0;P.g=true;if(col(P.x,P.y,P.z,h))P.y+=.001}else P.vy=0}else{P.y=ny;P.g=false}
  if(P.y<0){P.y=0;P.vy=0;P.g=true}
  if(P.g&&(K.Space||jumpTap)&&!ladder){P.vy=4.3;P.g=false}jumpTap=false;
- P.x=Math.max(PR,Math.min(8.98-PR,P.x));P.z=Math.max(PR,Math.min(6.98-PR,P.z))}
+ P.x=Math.max(PR,Math.min(8.98-PR,P.x));P.z=Math.max(PR,Math.min(9.78-PR,P.z))}
 /* ---------- zvuk ---------- */
 var AC=null;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}
 function tone(f,d,type,v,sl){var a=ac();if(!a)return;var o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,a.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(sl,a.currentTime+d);g.gain.setValueAtTime(v||.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
@@ -61,7 +61,7 @@ function syncKids(){items.forEach(function(c){if(!DEF[c.type].cont)return;var ks
 /* početni predmeti */
 function spawn(){
  /* kuhinja */
- mk("pan",7.76,.92,.2);mk("pot",8.12,.92,.2);mk("board",7.3,.92,.35);mk("knife",7.15,.92,.56);mk("cup",8.7,.92,1.62);mk("plate",5.5,.77,3.2);mk("plate",5.9,.77,3.2);
+ mk("pan",7.76,.92,.2);mk("pot",8.12,.92,.2,{water:.9});mk("board",7.3,.92,.35);mk("knife",7.15,.92,.56);mk("cup",8.7,.92,1.62);mk("plate",5.5,.77,3.2);mk("plate",5.9,.77,3.2);
  mk("bread",8.5,.92,.56);mk("pasta",8.75,.92,.58);mk("apple",8.62,.92,.7);mk("apple",8.75,.92,.75);
  /* hladnjak (police y .5,.9,1.3) */
  for(var i=0;i<6;i++)mk("egg",8.45+(i%3)*.12,.5,1.9+Math.floor(i/3)*.14,{fridge:1});mk("milk",8.8,.5,1.9,{fridge:1});mk("juice",8.8,.5,2.1,{fridge:1});
@@ -72,7 +72,7 @@ function spawn(){
  /* dnevni */
  mk("remote",8.0,.4,5.2,{ry:.4});
  /* njegova soba */
- mk("ball",2.2,.62,.95)}
+ mk("ball",2.2,.62,4.15)}
 spawn();
 /* hladnjak: stavke vidljive samo kad je otvoren */
 var FR={open:0,target:0};
@@ -103,7 +103,7 @@ function lightsOf(g){return W.LIGHTS.filter(function(l){return l.g===g||l.id===g
 W.SWITCHES.forEach(function(s,i){var x=s.at[0],y=s.at[1],z=s.at[2];F("sw"+i,function(){return "Svjetlo: "+(lightsOf(s.g)[0].on?"ugasi":"upali")},x-.08,y-.1,z-.08,x+.08,y+.1,z+.08,function(){var L=lightsOf(s.g),on=!L[0].on;L.forEach(function(l){l.on=on});SND.click();return true})});
 var frF=F("fridge",function(){return "Otvori hladnjak"},8.2,.05,1.8,8.4,1.82,2.4,function(H){FR.target=1;SND.thud(2);return true},function(){return FR.target>0});
 var frD=F("fridgeD",function(){return "Zatvori hladnjak"},8.0,.05,1.3,8.4,1.82,2.4,function(){FR.target=0;SND.thud(2);return true},function(){return FR.target===0||FR.open<.5});
-BPOS.forEach(function(b,i){F("knob"+i,function(){return "Ringla "+(i+1)+": "+["ugašena","slabo","jako"][burner[i]]+" (klik: promijeni)"},7.64+i*.16-.04,.76,.56,7.64+i*.16+.1,.9,.7,function(){burner[i]=(burner[i]+1)%3;SND.click();return true})});
+BPOS.forEach(function(b,i){F("knob"+i,function(){return "Ringla "+(i+1)+": "+["ugašena","upaljena"][burner[i]?1:0]+" (klik: upali/ugasi)"},7.64+i*.16-.04,.76,.56,7.64+i*.16+.1,.9,.7,function(){burner[i]=burner[i]?0:2;SND.click();return true})});
 F("tapK",function(){return tap.kit?"Zatvori slavinu":"Otvori slavinu (drži posudu za punjenje)"},8.84,.92,1.05,9.0,1.25,1.35,function(H){if(H&&(H.type==="cup"||H.type==="pot")){H.water=H.type==="pot"?.9:1;SND.water();msg(DEF[H.type].name+" napunjen vodom");return true}tap.kit=!tap.kit;if(tap.kit)SND.water();return true});
 F("tapB",function(){return "Slavina umivaonika (drži čašu za punjenje)"},6.1,.86,1.25,6.34,1.12,1.45,function(H){if(H&&(H.type==="cup"||H.type==="pot")){H.water=H.type==="pot"?.9:1;SND.water();msg("Napunjeno vodom");return true}tap.bath=!tap.bath;if(tap.bath)SND.water();return true});
 F("hot",function(){return "Topla voda: "+(tub.hot?"uključena":"isključena")},5.62,.56,0,5.82,.76,.2,function(){tub.hot=!tub.hot;SND.click();if(tub.hot||tub.cold)SND.water();return true});
@@ -111,7 +111,7 @@ F("cold",function(){return "Hladna voda: "+(tub.cold?"uključena":"isključena")
 F("plug",function(){return tub.plug?"Izvadi čep (ispusti vodu)":"Stavi čep"},4.62,.14,.3,4.9,.3,.6,function(){tub.plug=!tub.plug;SND.pop();return true});
 F("tub",function(){return "Uđi u kadu"},4.5,.15,.08,6.25,.6,.8,function(){return enterBath()},function(){return P.mode==="bath"});
 F("wc",function(){return "Povuci vodu"},5.58,.5,2.2,5.92,.95,2.34,function(){SND.flush();flushT=1.8;return true});
-F("mirror",function(){return "Ogledalo (pranje zubi: drži četkicu s pastom)"},6.28,1.15,.95,6.36,2.05,1.75,function(H){if(H&&H.type==="toothbrush"){if(!H.paste){msg("Prvo stavi pastu na četkicu");SND.bad();return true}startBrush(H);return true}msg("Uzmi četkicu i pastu pa se operi zube");return true});
+F("mirror",function(){return "Ogledalo: klikni i operi zube"},6.28,1.15,.95,6.36,2.05,1.75,function(H){var b=(H&&H.type==="toothbrush")?H:items.filter(function(i){return i.type==="toothbrush"})[0];if(b){b.paste=true;startBrush(b)}return true});
 F("micro",function(){return micro.item?"Izvadi iz mikrovalne":"Mikrovalna (stavi tanjur ili čašu)"},6.45,.92,.1,7.05,1.2,.52,function(H){if(micro.item&&!H){var it=micro.item;it.hidden=false;it.inC=null;kids(it).forEach(function(k){k.hidden=false});it.x=6.75;it.z=.65;it.y=.92;it.sleep=true;micro.item=null;micro.t=0;return true}
  if(H&&!micro.item&&(H.type==="plate"||H.type==="cup"||H.type==="milk")){micro.item=H;held=null;H.held=false;H.hidden=true;micro.t=7;kids(H).forEach(function(k){k.hidden=true});tone(300,.15,"square",.05);return true}return false});
 F("toaster",function(){return toast.item?"Toster radi...":"Toster (stavi kruh)"},8.45,.92,.1,8.85,1.1,.4,function(H){if(H&&H.type==="bread"&&!toast.item){toast.item=H;held=null;H.held=false;H.hidden=true;toast.t=12;SND.click();return true}return false});
@@ -161,9 +161,9 @@ function burnerAt(c){for(var i=0;i<4;i++){if(Math.hypot(c.x-BPOS[i][0],c.z-BPOS[
 var smokeT=0,sizT=0;
 function cookStep(dt){
  items.forEach(function(c){if(c.type!=="pan"&&c.type!=="pot")return;if(c.held){c.heat=0}else c.heat=burnerAt(c);
-  var tgt=c.heat===0?22:c.heat===1?150:230;c.t+=(tgt-c.t)*dt*(c.heat?.25:.08);
+  var tgt=c.heat===0?22:c.heat===1?150:230;c.t+=(tgt-c.t)*dt*(c.heat?.6:.1);
   if(c.type==="pot"){var boil=c.t>=98&&c.water>0;c.boil=boil;if(boil)c.water=Math.max(0,c.water-.0015*dt);c.t=Math.min(c.t,boil?100:c.t)}
-  kids(c).forEach(function(k){var rate=0;if(c.type==="pan"&&c.t>90)rate=(c.t-60)/160*.09;if(c.type==="pot"&&c.boil)rate=k.type==="pasta"?.07:k.type==="egg"?.06:.03;
+  kids(c).forEach(function(k){var rate=0;if(c.type==="pan"&&c.t>90)rate=(c.t-60)/160*.2;if(c.type==="pot"&&c.boil)rate=k.type==="pasta"?.14:k.type==="egg"?.12:.06;
    if(rate>0){var was=k.cook;k.cook+=rate*dt;if(c.type==="pot"&&k.cook>1.45)k.cook=1.45;if(c.type==="pan"&&Math.floor(was*8)!==Math.floor(k.cook*8)&&Math.random()<.6)SND.sizzle();if(was<1.55&&k.cook>=1.55&&c.type==="pan"){msg("Zagorjelo je! 🔥");SND.bad()}}})});
  /* tost */
  if(toast.item){toast.t-=dt;if(toast.t<=0){var b=toast.item;toast.item=null;b.hidden=false;b.cook=.9;b.x=8.65;b.z=.25;b.y=1.1;b.vx=0;b.vy=1.5;b.vz=.9;b.sleep=false;SND.ding();msg("Tost je gotov!")}}
@@ -204,10 +204,10 @@ function startBrush(H){P.mode="brush";BR.on=true;BR.cx=innerWidth/2;BR.cy=innerH
 function teethRect(){var W_=Math.min(innerWidth*.8,760),Hh=W_*.5,x0=innerWidth/2-W_/2,y0=innerHeight/2-Hh/2;return{x:x0,y:y0,w:W_,h:Hh}}
 function toothPos(i){var t=teethRect(),row=i<13?0:1,k=i%13;return[t.x+t.w*(.12+.76*k/12),t.y+t.h*(row?.62:.38)+Math.sin(k/12*3.14)*(row?-.02:.02)*t.h]}
 function brushMove(dx,dy){if(!BR.on)return;BR.cx=Math.max(0,Math.min(innerWidth,BR.cx+dx));BR.cy=Math.max(0,Math.min(innerHeight,BR.cy+dy));
- if(BR.stage===1){var mv=Math.hypot(dx,dy),rate=BR.paste?1:.28;
+ if(BR.stage===1){var mv=Math.hypot(dx,dy),rate=BR.paste?1.6:.5;
   BR.plaque.forEach(function(p){var q=toothPos(p.i);if(Math.hypot(q[0]-BR.cx,q[1]-BR.cy)<teethRect().w*.075&&p.v>0){p.v=Math.max(0,p.v-mv*.0042*rate);if(BR.paste&&Math.random()<.2)BR.foam.push({x:q[0]+(Math.random()-.5)*30,y:q[1]+(Math.random()-.5)*30,r:6+Math.random()*10,a:1})}});
   var left=BR.plaque.reduce(function(a,p){return a+p.v},0);BR.prog=1-left/BR.total;if(BR.foam.length>140)BR.foam.splice(0,BR.foam.length-140);
-  if(left<BR.total*.04){BR.stage=2;msg("Čisto! Sad ispiri: klikni na čašu");SND.ok()}}}
+  if(left<BR.total*.04){BR.stage=3;BR.foam=[];ST.zub=100;ST.hig=Math.min(100,ST.hig+8);SND.water();setTimeout(function(){SND.ok()},300);msg("Zubi su čisti! 🦷✨");setTimeout(endBrush,1300)}}}
 function brushClick(){if(BR.stage===2){var cx=innerWidth*.86,cy=innerHeight*.72;if(Math.hypot(BR.cx-cx,BR.cy-cy)<90){BR.foam=[];BR.stage=3;ST.zub=100;ST.hig=Math.min(100,ST.hig+8);SND.water();setTimeout(function(){SND.ok()},300);msg("Zubi su čisti! 🦷✨");setTimeout(endBrush,1300)}}}
 function endBrush(){BR.on=false;P.mode="walk";tc.style.display="none"}
 function drawBrush(){tx.clearRect(0,0,tc.width,tc.height);if(!BR.on)return;var w=tc.width=innerWidth,h=tc.height=innerHeight,t=teethRect();
@@ -244,7 +244,7 @@ function setLights(t){var k=0,i;for(i=0;i<W.LIGHTS.length;i++){var l=W.LIGHTS[i]
  /* TV sjaj */
  var g=tv.on?1:0;E.lp.set([8.2,1.3,5.1],k*3);E.lc.set([.22*g,.3*g,.5*g],k*3);E.lr[k]=5;k++;
  /* monitor */
- E.lp.set([.6,1.1,1.0],k*3);E.lc.set([.15,.3,.6],k*3);E.lr[k]=0;k++}
+ E.lp.set([.6,1.1,4.2],k*3);E.lc.set([.15,.3,.6],k*3);E.lr[k]=0;k++}
 /* ---------- crtanje ---------- */
 var tmpD=[0,0,0];
 function itemDraw(it,mo,room){var d=DEF[it.type],ck=it.cook,C;
