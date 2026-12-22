@@ -695,13 +695,27 @@ $("xmt").onclick=function(){setX(!B.classList.contains("xp"));$("xpmenu").classL
 $("xback").onclick=function(){setX(true)};
 })();
 </script>
-<div id="inst" style="display:none;position:fixed;right:14px;bottom:14px;z-index:99999;font:600 15px system-ui,sans-serif"><button id="instb" style="background:#7c5cff;color:#fff;border:0;border-radius:14px;padding:12px 16px;font:inherit;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer">📲 Instaliraj aplikaciju</button><div id="insth" style="display:none;margin-top:8px;max-width:260px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;font:400 13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)">Otvori u Chromeu na mobitelu, tapni ⋮ (tri točkice) pa <b>Dodaj na početni zaslon</b> / <b>Instaliraj aplikaciju</b>. Na iPhoneu: Dijeli → Dodaj na početni zaslon.</div></div>
+<div id="inst" style="display:none;position:fixed;right:14px;bottom:54px;z-index:2147483000;font:600 15px system-ui,sans-serif"><button id="instb" style="background:#7c5cff;color:#fff;border:0;border-radius:14px;padding:12px 16px;font:inherit;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer">📲 Instaliraj na mobitel</button><div id="insth" style="display:none;margin-top:8px;max-width:260px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;font:400 13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)"></div></div>
 <script>(function(){var dp=null,box=document.getElementById("inst"),b=document.getElementById("instb"),h=document.getElementById("insth");
-if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
-var mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
+function say(t){h.innerHTML=t;h.style.display="block"}
+var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(app){box.style.display="block";b.textContent="🔄 Provjeri update";b.style.background="#1f9d55";
+ b.onclick=function(){b.disabled=true;b.textContent="Provjeravam…";
+  var done=function(t,rl){b.disabled=false;b.textContent="🔄 Provjeri update";say(t);if(rl)setTimeout(function(){location.reload()},1200)};
+  if(!navigator.onLine){done("Nema interneta, update ne mogu provjeriti.");return}
+  fetch("offline.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+   return caches.open("lhub-data").then(function(c){return c.match("__ver").then(function(m){return m?m.text():""}).then(function(old){
+    if(old===j.v){done("✅ Već imaš najnoviju verziju.");return}
+    b.textContent="Skidam update…";var i=0;
+    function next(){if(i>=j.files.length)return Promise.resolve();var f=j.files.slice(i,i+6);i+=6;return Promise.all(f.map(function(u){return fetch(u,{cache:"reload"}).then(function(r){if(r.ok)return c.put(u,r)})})).then(next)}
+    return next().then(function(){return c.put("__ver",new Response(j.v))}).then(function(){
+     if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(g){g&&g.update()});
+     done("✅ Updateano! Ponovno se pokreće…",true)})})})}).catch(function(){done("Greška pri updateu, probaj opet.")})};
+ return}
+var ios=/iPhone|iPad/i.test(navigator.userAgent),mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;box.style.display="block"});
 addEventListener("appinstalled",function(){box.style.display="none"});
 if(mob)box.style.display="block";
-b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;box.style.display="none"})}else h.style.display=h.style.display==="none"?"block":"none"};
+b.onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;box.style.display="none"})}else say(ios?"Na iPhoneu: tapni Dijeli pa <b>Dodaj na početni zaslon</b>.":"Otvori u <b>Chromeu</b>, tapni ⋮ (tri točkice) pa <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>.")};
 })();</script>
 <script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></body></html>
