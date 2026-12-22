@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kuća 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05060c;overflow:hidden;font-family:"Trebuchet MS",system-ui,Arial,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#tc{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:9;cursor:none}
+.h{position:fixed;z-index:6;pointer-events:none;text-shadow:0 2px 4px #000a}
+#st{left:12px;top:10px;font-size:13px;width:170px}#st div{display:flex;align-items:center;gap:6px;margin-bottom:5px}#st span{width:22px}#st i{display:block;height:9px;border-radius:5px;background:#0007;flex:1;overflow:hidden}#st b{display:block;height:100%;width:70%;border-radius:5px}
+#b1{background:#ffb347}#b2{background:#55c8ff}#b3{background:#7be08a}
+#msg{left:50%;top:18%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#ffd24a;opacity:0;transition:opacity .25s;text-align:center;max-width:90vw}
+#cross{left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fffc;box-shadow:0 0 0 1px #0008}
+#lab{left:50%;top:56%;transform:translateX(-50%);font-size:16px;font-weight:700;text-align:center;max-width:90vw}
+#hint{left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;opacity:.8;text-align:center}
+#menu{position:fixed;inset:0;z-index:20;background:#05060ce6;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:auto}
+#menu div.in{max-width:640px;padding:20px}#menu h1{margin:0 0 6px;font-size:34px}#menu p{margin:6px 0;opacity:.92;line-height:1.5;font-size:15px}
+#menu b.go{display:inline-block;margin-top:12px;padding:12px 28px;border-radius:14px;background:#7c5cff;font-size:20px}
+.k{display:inline-block;padding:1px 7px;border-radius:6px;background:#fff2;border:1px solid #fff4;font-size:12px}
+#tp{position:fixed;inset:0;z-index:7;display:none}
+#joy{position:fixed;left:22px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#fff1;border:2px solid #fff3;z-index:8;display:none}
+#joy i{position:absolute;left:41px;top:41px;width:48px;height:48px;border-radius:50%;background:#fff5}
+.btn{position:fixed;z-index:8;width:64px;height:64px;border-radius:50%;background:#7c5cff99;border:2px solid #fff5;display:none;align-items:center;justify-content:center;font-size:26px}
+#bj{right:24px;bottom:120px}#bu{right:100px;bottom:40px;width:84px;height:84px;background:#ff8a2acc}#bd{right:24px;bottom:40px;width:56px;height:56px;font-size:22px}
+.touch .btn,.touch #tp{display:flex}.touch #hint{display:none}.touch .pcc{display:none}.mbb{display:none}.touch .mbb{display:block}
+</style></head><body>
+<canvas id="c"></canvas><canvas id="tc"></canvas>
+<div class="h" id="st"><div><span>🍽</span><i><b id="b1"></b></i></div><div><span>🛁</span><i><b id="b2"></b></i></div><div><span>🦷</span><i><b id="b3"></b></i></div></div>
+<div class="h" id="msg"></div><div class="h" id="cross"></div><div class="h" id="lab"></div><div class="h" id="hint"></div>
+<div id="tp"></div><div id="joy"><i></i></div>
+<div class="btn" id="bj">⤒</div><div class="btn" id="bu">👆</div><div class="btn" id="bd">✋</div>
+<div id="menu"><div class="in"><h1>🏠 Kuća 3D</h1>
+<p>Cijeli stan u prvom licu. Sve radiš ručno mišem: peri zube, kupaj se, jedi, kuhaj što god želiš i gledaj TV.</p>
+<p class="pcc"><span class="k">W A S D</span> hodanje &nbsp;<span class="k">Miš</span> pogled &nbsp;<span class="k">Razmak</span> skok &nbsp;<span class="k">Shift</span> brže<br>
+<span class="k">Lijevi klik</span> uzmi / koristi / odloži &nbsp;<span class="k">Desni klik</span> baci &nbsp;<span class="k">G</span> ispusti<br>
+<b>Jelo:</b> drži predmet, gledaj prema dolje i drži lijevi klik<br>
+<b>Daljinski:</b> klik = program, <span class="k">E</span> = TV uklj/isklj, <span class="k">kotačić</span> = glasnoća</p>
+<p class="mbb">Lijevo: palac za hodanje. Desno: povuci za pogled. 👆 = klik (drži za jelo/pranje), ✋ = baci/ispusti, ⤒ = skok.</p>
+<p>🦷 Uzmi pastu, klikni na četkicu, zatim klikni na ogledalo u kupaonici.<br>🛁 Stavi čep, otvori toplu i hladnu vodu, uđi u kadu.<br>🍳 Ringla se pali okretanjem gumba, jaja razbij klikom u tavu, dodaj ostalo.</p>
+<b class="go">▶ UĐI U STAN</b></div></div>
+<script src="engine.js"></script><script src="world.js"></script><script src="game.js"></script>
+</body></html>
