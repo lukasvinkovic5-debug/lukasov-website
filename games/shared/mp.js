@@ -132,6 +132,9 @@ var MP=window.MP={
   game:function(){return game},
   room:function(r){if(r===undefined)return room;var nr=clean(r);if(nr===room&&es)return room;leave();room=nr;ls("mp_room",room);lastKey="";lastJ="";connect();bconnect();send(true);return room},
   start:function(g,fn,opts){
+    if(ls("lk_ban")==="1"){toast("🚫 Banan si: multiplayer ti je isključen.",[["OK",function(){}]]);return}
+    var bk=[];try{if(window.LK&&LK.id&&LK.id())bk.push("bans/"+LK.id())}catch(e){}var bn=myName();if(bn&&bn!=="Igrač")bk.push("bans/n_"+ikey(bn));
+    bk.forEach(function(k){dbGet(k+"/b").then(function(b){if(b===true){ls("lk_ban","1");try{if(window.LK&&LK.setBan)LK.setBan(true,"")}catch(e){}MP.stop();toast("🚫 Banan si: multiplayer ti je isključen.",[["OK",function(){}]])}}).catch(function(){})});
     if(game)MP.stop();game=g;getS=fn;opts=opts||{};minI=opts.rate||180;info=opts.info||null;tagTxt=opts.tag||"";gid=opts.gid||game.split("_")[0];prep=opts.prepare||null;invf=opts.invite||null;mine=null;room=clean(ls("mp_room")||"javna");lastKey="";
     css();hud=document.createElement("div");hud.id="mphud";if(opts.pos)hud.style.cssText+=opts.pos;if(opts.hud!==false)document.body.appendChild(hud);
     connect();bconnect();send(true);sendT=setInterval(function(){send(false)},Math.max(40,Math.min(90,minI/2)));

@@ -103,9 +103,12 @@ var LK=window.LK={
  name:function(){return acc.name},
  id:function(){return acc.id||""},
 
- premium:function(){return !!acc.prem},
+ banned:function(){try{return localStorage.getItem("lk_ban")==="1"}catch(e){return false}},
+ banReason:function(){try{return localStorage.getItem("lk_banr")||""}catch(e){return ""}},
+ setBan:function(on,r){try{if(on){localStorage.setItem("lk_ban","1");localStorage.setItem("lk_banr",String(r||"").slice(0,120))}else{localStorage.removeItem("lk_ban");localStorage.removeItem("lk_banr")}}catch(e){}showBan();fire()},
+ premium:function(){return !!acc.prem&&!LK.banned()},
  bolts:function(){return acc.bolts},
- has:function(id){return !!acc.prem&&!!acc.own[id]},
+ has:function(id){return !!acc.prem&&!LK.banned()&&!!acc.own[id]},
  on:function(id){return LK.has(id)&&!!acc.on[id]},
  eq:function(grp){return acc.eq[grp]||""},
  addBolts:function(n){n=Math.floor(n);if(n<=0)return;acc.bolts+=n;acc.total+=n;save();toast("+"+n+" 🔩 zlatnih vijaka");fire()},
@@ -183,6 +186,14 @@ function render(){if(!panel)return;var h='<div><button class="x" id="lkx">✕</b
  if(q("#lkim"))q("#lkim").onclick=function(){if(LK.importCode(q("#lki").value))toast("Račun uvezen");else toast("Neispravan kod")}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function base(){var p=location.pathname;var i=p.indexOf("/games/");if(i>=0)return p.slice(0,i)+"/games/";return p.replace(/[^\/]*$/,"")+"games/"}
+var banEl=null;
+function showBan(){var on=false;try{on=localStorage.getItem("lk_ban")==="1"}catch(e){}
+ if(!on){if(banEl){banEl.remove();banEl=null}return}
+ if(banEl)return;if(!document.body){document.addEventListener("DOMContentLoaded",showBan);return}
+ banEl=document.createElement("div");banEl.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:2147483600;background:#b3261e;color:#fff;border:2px solid #fff;border-radius:10px;padding:8px 12px;font:700 14px system-ui,Arial;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none";
+ var r="";try{r=localStorage.getItem("lk_banr")||""}catch(e){}
+ banEl.textContent="🚫 Banan si. Premium i multiplayer su ti isključeni."+(r?" Razlog: "+r:"");document.body.appendChild(banEl)}
+setTimeout(showBan,300);
 var banner=null;
 function hideBanner(){if(banner){banner.remove();banner=null}}
 function showBanner(){if(consent||banner)return;banner=el('<div class="lkc"><span>🍪 Ova stranica koristi kolačiće za <b>Lukasov račun</b>, zlatne vijke i otključane stvari. Spremaju se samo u tvom pregledniku.</span><span><button class="bt g" id="lka" style="border:0;border-radius:12px;padding:9px 14px;font:800 14px system-ui;background:#ffd23a;color:#2a1a00;cursor:pointer">Prihvaćam</button></span></div>');
