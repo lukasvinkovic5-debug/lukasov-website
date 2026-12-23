@@ -1122,7 +1122,8 @@ class Renderer {
     for (const v of w.vehicles) if (!v.air && v.x - camx > -120 && v.x - camx < vw + 120 && v.y - camy > -120 && v.y - camy < vh + 120) this._vehicle(ctx, v, v.x - camx, v.y - camy, w.t);
     for (const p of w.peds) { if (p.veh) continue; const x = p.x - camx, y = p.y - camy; if (x > -50 && x < vw + 50 && y > -50 && y < vh + 50) this._ped(ctx, p, x, y, w.t); }
     if (!w.player.veh && !window.MPX_pas) this._ped(ctx, w.player, w.player.x - camx, w.player.y - camy, w.t); if (window.MP) for (const o of MP.list()) { const d = o.d; if (d.x === undefined || (o.raw && o.raw.pc)) continue; const ox = d.x - camx, oy = d.y - camy; if (ox < -90 || ox > vw + 90 || oy < -90 || oy > vh + 90) continue; const tn = MP.css(o, 50, .5);
-      if (d.v) { this._vehicle(ctx, { sprite_name: d.v, a: d.a, wrecked: false, kind: "", brake: 0, speed: 0, l: 40, w: 20, tint: tn }, ox, oy, w.t); }
+      if (o.raw && o.raw.ar) { this._air(ctx, { kind: o.raw.k, color: o.raw.c, z: o.raw.z || 0, a: d.a || 0, wrecked: false, driver: true, rotor: w.t * 30 }, ox, oy, w.t); }
+      else if (d.v) { this._vehicle(ctx, { sprite_name: d.v, a: d.a, wrecked: false, kind: "", brake: 0, speed: 0, l: 40, w: 20, tint: tn }, ox, oy, w.t); }
       else this._ped(ctx, { skin: d.s || "hitman1", weapon: d.w || "fists", role: "mp", is_player: false, a: d.a || 0, walk_t: d.wt || 0, in_water: 0, dead: false, swing: 0, x: d.x, tint: tn }, ox, oy, w.t);
       MP.tag(ctx, o, ox, oy - 30); }
     for (const b of w.bullets) { const x = b.x - camx, y = b.y - camy; if (b.kind === "rocket") { LINE(ctx, [255, 200, 90], b.px - camx, b.py - camy, x, y, 5); CIRC(ctx, [255, 255, 220], x, y, 4); } else LINE(ctx, [255, 235, 150], x - b.vx * 0.012, y - b.vy * 0.012, x, y, 2); }
@@ -1465,26 +1466,26 @@ window.MPX=(function(){var pas=null,seq=0,hitStr="",koc=0,kb="",lastBy="",inv=0,
 function mid(){try{return MP.me()}catch(e){return ""}}
 function peer(id){var l=MP.list();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
 return{
- state:function(w){var P=w.player,v=P.veh,s=v?{x:v.x,y:v.y,a:v.a,v:v.sprite_name}:{x:P.x,y:P.y,a:P.a,s:P.skin,w:P.weapon,wt:P.walk_t};s.hp=Math.round(P.hp);s.ko=koc;s.kb=kb;s.hit=hitStr;if(pas)s.pc=pas;s.k=kills;return s},
+ state:function(w){var P=w.player,v=P.veh,s=v?{x:v.x,y:v.y,a:v.a,v:v.sprite_name,iv:1,k:v.kind,c:v.color,z:Math.round(v.z||0),l:v.l,ar:v.air?1:0}:{x:P.x,y:P.y,a:P.a,s:P.skin,w:P.weapon,wt:P.walk_t};s.hp=Math.round(P.hp);s.ko=koc;s.kb=kb;s.hit=hitStr;if(pas)s.pc=pas;s.kl=kills;return s},
  enter:function(w){var P=w.player;
-  if(pas){var q=peer(pas);pas=null;window.MPX_pas=false;if(q){var d=q.d,a=d.a||0;P.x=d.x+Math.sin(a)*40;P.y=d.y-Math.cos(a)*40}w.say("Izašao si iz auta",1.5);return true}
+  if(pas){var q=peer(pas);if(q&&(q.raw||{}).z>6){w.say("Sleti prvo! (visina "+q.raw.z+" m)",2);return true}pas=null;window.MPX_pas=false;if(q){var d=q.d,a=d.a||0;P.x=d.x+Math.sin(a)*40;P.y=d.y-Math.cos(a)*40}w.say("Izašao si iz auta",1.5);return true}
   if(P.veh||P.dead)return false;
   var near=w.nearest_vehicle(P.x,P.y);if(near)return false;
-  var l=MP.list(),best=null;for(var i=0;i<l.length;i++){var o=l[i],r=o.raw||{};if(!r.v||r.pc)continue;var dd=Math.hypot(o.d.x-P.x,o.d.y-P.y);if(dd<70&&(!best||dd<best[0]))best=[dd,o]}
+  var l=MP.list(),best=null;for(var i=0;i<l.length;i++){var o=l[i],r=o.raw||{};if(!r.iv||r.pc)continue;var dd=Math.hypot(o.d.x-P.x,o.d.y-P.y);if(dd<70&&(!best||dd<best[0]))best=[dd,o]}
   if(!best)return false;
   var cnt=0;for(var j=0;j<l.length;j++)if((l[j].raw||{}).pc===best[1].id)cnt++;if(cnt>=3){w.say("Auto je pun",1.5);return true}
   pas=best[1].id;window.MPX_pas=true;w.say("🚗 Suvozač si: vozi "+best[1].n+" (E = izađi)",3);return true},
  tick:function(w,dt){var P=w.player,id=mid(),l=MP.list?MP.list():[];
   if(inv>0)inv-=dt;
-  if(pas){var q=peer(pas);if(!q||!(q.raw||{}).v||(q.raw||{}).pc){pas=null;window.MPX_pas=false;if(q){P.x=q.d.x+30;P.y=q.d.y+30}w.say("Vozač je izašao",1.5)}else{P.x=q.d.x;P.y=q.d.y;P.vx=P.vy=0;Object.assign(w.inp,{up:false,down:false,left:false,right:false,fire:false,handbrake:false});P.cd=1}}
+  if(pas){var q=peer(pas);if(!q||!(q.raw||{}).iv||(q.raw||{}).pc){pas=null;window.MPX_pas=false;if(q){P.x=q.d.x+30;P.y=q.d.y+30}w.say("Vozač je izašao",1.5)}else{P.x=q.d.x;P.y=q.d.y;P.vx=P.vy=0;Object.assign(w.inp,{up:false,down:false,left:false,right:false,fire:false,handbrake:false});P.cd=1}}
   if(P.dead&&!wasDead){wasDead=true;koc++;kb=lastBy;lastBy="";pas=null;window.MPX_pas=false}
   if(!P.dead&&wasDead){wasDead=false;inv=3}
   for(var i=0;i<l.length;i++){var o=l[i],r=o.raw||{};
    var h=String(r.hit||"");if(h){var a=h.split(","),sq=+a[0];if(seenHit[o.id]===undefined)seenHit[o.id]=sq;else if(sq&&sq!==seenHit[o.id]){seenHit[o.id]=sq;if(a[1]===id&&inv<=0&&!pas&&!P.dead&&w.wasted_t<=0){lastBy=o.id;w.hurt_ped(P,40,null,"mp")}}}
    var kc=r.ko||0;if(seenKo[o.id]===undefined)seenKo[o.id]=kc;else if(kc>seenKo[o.id]){seenKo[o.id]=kc;if(r.kb===id){kills++;w.money+=50;w.say("🥊 Nokautirao si "+o.n+"! +$50",3)}}}},
- bullet:function(b){if(pas||!window.MP)return false;var l=MP.list();for(var i=0;i<l.length;i++){var o=l[i],r=o.raw||{};if(r.pc||o.d.x===undefined||(r.hp!==undefined&&r.hp<=0))continue;var rad=r.v?30:14;if(Math.hypot(o.d.x-b.x,o.d.y-b.y)<rad){seq++;hitStr=seq+","+o.id;return true}}return false}
+ bullet:function(b){if(pas||!window.MP)return false;var l=MP.list();for(var i=0;i<l.length;i++){var o=l[i],r=o.raw||{};if(r.pc||o.d.x===undefined||(r.hp!==undefined&&r.hp<=0))continue;var rad=r.iv?Math.max(30,(r.l||60)*0.5):14;if(Math.hypot(o.d.x-b.x,o.d.y-b.y)<rad){seq++;hitStr=seq+","+o.id;return true}}return false}
 }})();
-loadAssets().then(()=>{document.getElementById('ld').remove();window.GAME=new Game();if(window.MP)MP.start("crogta",function(){var w=GAME.world;if(!w||!w.player||w.player.dead)return null;var P=w.player,v=P.veh;return MPX.state(w)},{rate:80,gid:"crogta",info:function(r){return (r.k||0)+" 🥊"}});}).catch(e=>{document.getElementById('ld').textContent='Load error: '+e;});
+loadAssets().then(()=>{document.getElementById('ld').remove();window.GAME=new Game();if(window.MP)MP.start("crogta",function(){var w=GAME.world;if(!w||!w.player||w.player.dead)return null;var P=w.player,v=P.veh;return MPX.state(w)},{rate:80,gid:"crogta",info:function(r){return (r.kl||0)+" 🥊"}});}).catch(e=>{document.getElementById('ld').textContent='Load error: '+e;});
 </script><script src="../shared/lk.js"></script>
 <script>LK.register("crogta",{run:function(k){var g=window.GAME&&GAME.world;if(!g){LK.toast("Prvo pokreni igru (Nova igra)");return}if(g.cheat(k))LK.toast("Cheat aktiviran")}});</script>
 </body></html>
