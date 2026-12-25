@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VR Košarka - VR</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#4a3a22,#05060f 70%);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px}
+#ov h1{margin:0;font-size:clamp(36px,8vw,70px);letter-spacing:1px;color:#ff9a3c;text-shadow:0 4px 0 #0008}
+#ov p{margin:0;max-width:640px;font-size:17px;line-height:1.5;color:#dde}
+#ov .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#ov button{font:800 20px system-ui;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;background:#ff9a3c;color:#101018}
+#ov button.alt{background:#2a2f4a;color:#fff}
+#vrnote{font-size:14px;color:#aab;min-height:20px}
+.k{display:inline-block;background:#fff2;border-radius:6px;padding:1px 8px;margin:0 2px;font-weight:700}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ov"><h1>VR Košarka</h1><p>Primi loptu sa stola i baci je u koš. Koš vrijedi 2 boda, a trojka s daljine 3. Imaš 90 sekundi.</p><p>Quest: grip ili okidač hvata loptu, pusti za bacanje. Lijevi štapić hoda, desni okreće. Na ekranu: WASD hodaš, drži klik za snagu.</p>
+<div class="row"><button id="vrb" style="display:none">🥽 Uđi u VR</button><button id="fb" class="alt">🖥️ Igraj na ekranu</button><button id="bk" class="alt">← Natrag</button></div>
+<div id="vrnote"></div></div>
+<script src="../shared/vr.js"></script>
+<script>
+
+var sky=[.55,.75,.95];
+function hex(h){return [parseInt(h.substr(1,2),16)/255,parseInt(h.substr(3,2),16)/255,parseInt(h.substr(5,2),16)/255]}
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var HS=+(localStorage.getItem("lk_vr_kosarka")||0);
+
+var app,balls=[],score=0,time=0,state="menu",over=0,pts=0,hold=[null,null],holdT=[0,0],msgT=0,msg="";
+var HOOP=[0,3.05,-4.6],RIMR=.36,BR=.12;
+app=VR.create({sky:sky,fog:[40,120],laser:false,bounds:6,speed:2.2,update:function(dt){tick(dt)},render:function(a){draw(a)}});
+if(app){
+ var b=app.mesh();b.box(0,-.05,0,60,.1,60,[.3,.5,.3]);b.box(0,.005,-3,15,.02,22,[.8,.55,.28]);b.box(0,.012,-4.6,.1,.02,10,[1,1,1]);var floor=b.build();
+ b=app.mesh();b.box(0,3.5,-5.05,1.8,1.05,.06,[.95,.95,.98]).box(0,3.3,-5.02,.6,.45,.02,[1,.4,.2]).cyl(0,1.7,-5.6,.08,3.4,[.3,.3,.35],10).box(0,3.3,-5.3,.1,.1,.55,[.3,.3,.35]);
+ for(var i=0;i<16;i++){var an=i/16*6.2832;b.sphere(HOOP[0]+Math.cos(an)*RIMR,HOOP[1],HOOP[2]+Math.sin(an)*RIMR,.025,[1,.45,.1],5)}
+ for(i=0;i<8;i++){var a2=i/8*6.2832;b.box(HOOP[0]+Math.cos(a2)*.3,HOOP[1]-.17,HOOP[2]+Math.sin(a2)*.24,.012,.34,.012,[.95,.95,.95])}
+ var hoop=b.build();
+ b=app.mesh();b.box(0,.45,0,2.2,.06,.6,[.45,.3,.2]).box(-1,.22,0,.08,.44,.5,[.45,.3,.2]).box(1,.22,0,.08,.44,.5,[.45,.3,.2]);var table=b.build();
+ b=app.mesh();b.sphere(0,0,0,BR,[1,.5,.12],14).box(0,0,0,BR*2.02,.008,.008,[.1,.05,0]);var ballM=b.build();
+ var pan=app.panel(512,170,2.6,.86),pst=app.panel(512,230,2,.9);
+ VR.menu(app,{});
+ var RACK=[[-.6,.45+BR+.03,-.8],[0,.45+BR+.03,-.8],[.6,.45+BR+.03,-.8]];
+ function mkBalls(){balls=RACK.map(function(r){return {p:r.slice(),v:[0,0,0],held:-1,home:r,idle:0,prevY:r[1],from:[0,0]}})}
+ mkBalls();
+ pst.text([{t:"KOŠARKA",s:50,c:"#ff9a3c"},{t:"Primi loptu (grip ili okidač) i baci u koš",s:26},{t:"Na ekranu: ciljaj koš, drži klik (snaga) i pusti",s:24}]);
+ var flatHold=0;
+ function assist(S,dir,hold){var G=9.8,th=1.2,H=HOOP,dx=H[0]-S[0],dz=H[2]-S[2],D=Math.hypot(dx,dz),dy=H[1]-S[1],den=2*Math.cos(th)*Math.cos(th)*(D*Math.tan(th)-dy);
+  var vi=Math.sqrt(G*D*D/Math.max(.2,den)),f=.92+Math.min(1.6,hold)/1.6*.16,hh=Math.atan2(dx,-dz),ah=Math.atan2(dir[0],-dir[2]),dd=Math.atan2(Math.sin(ah-hh),Math.cos(ah-hh));
+  var hd=Math.abs(dd)<.5?hh+dd*.2:ah,v=vi*f;return [Math.sin(hd)*Math.cos(th)*v,Math.sin(th)*v,-Math.cos(hd)*Math.cos(th)*v]}
+ function say(t){msg=t;msgT=1.6}
+ function tick(dt){
+  var hs=app.hands;
+  for(var i=0;i<2;i++){var h=hs[i];if(!h.ok)continue;
+   var pressed=h.gripPressed||h.trigPressed,released=(h.gripReleased||h.trigReleased)&&!(h.gripDown||h.trigDown);
+   if(pressed&&hold[i]===null){var bi=-1,bd=app.inVR?.22:1;balls.forEach(function(q,k){if(q.held<0){var d=app.dist(q.p,h.pos);if(d<bd){bd=d;bi=k}}});
+    if(bi>=0){hold[i]=bi;balls[bi].held=i;holdT[i]=0;if(state!=="play"&&(state==="menu"||over>2)){state="play";time=90;score=0;over=0}app.buzz(i,.3,30)}}
+   if(hold[i]!==null){holdT[i]+=dt;var q=balls[hold[i]];q.p=[h.pos[0]+h.dir[0]*.06,h.pos[1]+h.dir[1]*.06,h.pos[2]+h.dir[2]*.06];q.v=[0,0,0];
+    if(released){var v;if(app.inVR){v=h.vel.map(function(x){return x*1.12})}else{v=assist(q.p,h.dir,holdT[i])}
+     q.v=v;q.held=-1;q.idle=0;q.from=[q.p[0],q.p[2]];hold[i]=null;app.buzz(i,.4,30);app.beep(300,.05,"triangle",.1)}}}
+  balls.forEach(function(q){if(q.held>=0)return;var pv=q.p[1];q.v[1]-=9.8*dt;for(var k=0;k<3;k++)q.p[k]+=q.v[k]*dt;
+   if(q.p[1]<BR){q.p[1]=BR;if(Math.abs(q.v[1])>.7){q.v[1]=-q.v[1]*.72;q.v[0]*=.9;q.v[2]*=.9;app.beep(140,.05,"sine",.12)}else{q.v[1]=0;q.v[0]*=1-1.2*dt;q.v[2]*=1-1.2*dt}}
+   /* ploca */
+   if(q.p[2]<-5.02+BR&&q.p[2]>-5.15&&Math.abs(q.p[0])<.9+BR&&q.p[1]>2.97&&q.p[1]<4.03&&q.v[2]<0){q.p[2]=-5.02+BR;q.v[2]=-q.v[2]*.55;app.beep(200,.05,"square",.1)}
+   /* obruc */
+   for(var i=0;i<16;i++){var an=i/16*6.2832,rx=HOOP[0]+Math.cos(an)*RIMR,rz=HOOP[2]+Math.sin(an)*RIMR,dx=q.p[0]-rx,dy=q.p[1]-HOOP[1],dz=q.p[2]-rz,d=Math.hypot(dx,dy,dz),mn=BR+.03;
+    if(d<mn&&d>1e-4){var nx=dx/d,ny=dy/d,nz=dz/d,vn=q.v[0]*nx+q.v[1]*ny+q.v[2]*nz;if(vn<0){q.v[0]-=1.6*vn*nx;q.v[1]-=1.6*vn*ny;q.v[2]-=1.6*vn*nz;app.beep(520,.05,"triangle",.1)}q.p[0]=rx+nx*mn;q.p[1]=HOOP[1]+ny*mn;q.p[2]=rz+nz*mn}}
+   /* kos */
+   if(state==="play"&&pv>HOOP[1]&&q.p[1]<=HOOP[1]&&q.v[1]<0&&Math.hypot(q.p[0]-HOOP[0],q.p[2]-HOOP[2])<RIMR-.04){var dist=Math.hypot(q.from[0]-HOOP[0],q.from[1]-HOOP[2]),pt=dist>=6?3:2;score+=pt;say(pt==3?"TROJKA! +3":"KOŠ! +2");app.beep(880,.12,"triangle",.2);app.beep(1100,.18,"triangle",.15)}
+   if(Math.hypot(q.p[0],q.p[2])>22||q.p[1]<-1){q.p=q.home.slice();q.v=[0,0,0]}
+   q.idle=Math.hypot(q.v[0],q.v[1],q.v[2])<.4?q.idle+dt:0;if(q.idle>4){q.p=q.home.slice();q.v=[0,0,0];q.idle=0}
+  });
+  /* stol kao oslonac */
+  balls.forEach(function(q){if(q.held<0&&Math.abs(q.p[0])<1.1&&Math.abs(q.p[2]+.8)<.3&&q.p[1]<.45+BR+.03&&q.p[1]>.35&&q.v[1]<=0){q.p[1]=.45+BR+.03;q.v[1]=0}});
+  if(state==="play"){time-=dt;if(time<=0){state="over";over=0;if(score>HS){HS=score;try{localStorage.setItem("lk_vr_kosarka",HS)}catch(e){}}app.beep(330,.5,"sawtooth",.2)}}
+  else if(state==="over")over+=dt;
+  msgT-=dt;
+  var pm=(!app.inVR&&hold[0]!==null)?"Snaga "+"▮".repeat(Math.round(Math.min(1.6,holdT[0])/1.6*10))+"▯".repeat(10-Math.round(Math.min(1.6,holdT[0])/1.6*10)):"";if(pm){msg=pm;msgT=.2}
+  pan.text(state==="over"?[{t:"KRAJ! "+score+" bodova",s:52,c:"#7dff7d"},{t:"Rekord "+HS+" · primi loptu za novu igru",s:28}]:[{t:"Bodovi "+score+"   "+(state==="play"?Math.ceil(time)+" s":"90 s"),s:56,c:"#ffd23a"},{t:msgT>0?msg:"Rekord "+HS,s:34,c:msgT>0?"#7dff7d":"#fff"}])}
+ function draw(a){var I=VR.M4.id();a.draw(floor,I);a.draw(hoop,I);a.draw(table,VR.M4.tr(0,0,-.8));
+  balls.forEach(function(q){a.draw(ballM,VR.M4.tr(q.p[0],q.p[1],q.p[2]))});
+  a.drawPanel(pan,VR.M4.tr(0,4.7,-5.0));a.drawPanel(pst,VR.M4.mul(VR.M4.tr(0,1.65,-1.6),VR.M4.rx(-.1)),state==="menu"?1:0)}
+}
+
+</script></body></html>

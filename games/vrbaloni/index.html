@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VR Baloni - VR</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#3a2f6a,#05060f 70%);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px}
+#ov h1{margin:0;font-size:clamp(36px,8vw,70px);letter-spacing:1px;color:#ff5fa2;text-shadow:0 4px 0 #0008}
+#ov p{margin:0;max-width:640px;font-size:17px;line-height:1.5;color:#dde}
+#ov .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#ov button{font:800 20px system-ui;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;background:#ff5fa2;color:#101018}
+#ov button.alt{background:#2a2f4a;color:#fff}
+#vrnote{font-size:14px;color:#aab;min-height:20px}
+.k{display:inline-block;background:#fff2;border-radius:6px;padding:1px 8px;margin:0 2px;font-weight:700}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ov"><h1>VR Baloni</h1><p>Opuštena igra za sve: baloni se dižu oko tebe, a ti ih pucaš rukom ili laserom. Bez vremena i bez poraza.</p><p>Quest: dodirni balon štapićem ili okidač laserom. Lijevi štapić hoda, desni okreće. Na ekranu: WASD i klik.</p>
+<div class="row"><button id="vrb" style="display:none">🥽 Uđi u VR</button><button id="fb" class="alt">🖥️ Igraj na ekranu</button><button id="bk" class="alt">← Natrag</button></div>
+<div id="vrnote"></div></div>
+<script src="../shared/vr.js"></script>
+<script>
+
+var sky=[.6,.82,1];
+function hex(h){return [parseInt(h.substr(1,2),16)/255,parseInt(h.substr(3,2),16)/255,parseInt(h.substr(5,2),16)/255]}
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var HS=+(localStorage.getItem("lk_vr_baloni")||0);
+
+var app,B=[],P=[],score=0,esc=0,spawnT=0,cube,cols=[[1,.3,.3],[.3,.6,1],[1,.85,.2],[.4,.9,.4],[.9,.4,1],[1,.6,.2]];
+app=VR.create({sky:sky,fog:[25,70],laser:true,bounds:6,speed:2.2,update:function(dt){tick(dt)},render:function(a){draw(a)}});
+if(app){
+ var b=app.mesh();b.box(0,-.05,0,80,.1,80,[.4,.75,.4]);for(var i=0;i<14;i++){var an=i/14*6.28,r=14;b.cyl(Math.cos(an)*r,1.4,Math.sin(an)*r,.25,2.8,[.45,.3,.15],8).sphere(Math.cos(an)*r,3.6,Math.sin(an)*r,1.6,[.2,.55,.25],9)}var gnd=b.build();
+ b=app.mesh();b.box(0,0,0,1,1,1,[1,1,1]);cube=b.build();
+ b=app.mesh();b.sphere(0,0,0,.28,[1,1,1],12).box(0,-.31,0,.05,.06,.05,[1,1,1]);var bal=b.build();
+ b=app.mesh();b.box(0,-.7,0,.008,.8,.008,[.9,.9,.9]);var str=b.build();
+ var pan=app.panel(512,130,2,.5);VR.menu(app,{});
+ function spawn(){var a=rnd(0,6.28),r=rnd(1.2,5);B.push({p:[app.rig.x+Math.cos(a)*r,.2,app.rig.z+Math.sin(a)*r],c:cols[Math.floor(Math.random()*cols.length)],v:rnd(.5,1.1),ph:rnd(0,6),pop:0})}
+ function tick(dt){
+  app.laserLen=[10,10];
+  spawnT-=dt;if(spawnT<=0&&B.length<28){spawnT=.35;spawn()}
+  B.forEach(function(q){q.p[1]+=q.v*dt;q.ph+=dt;q.p[0]+=Math.sin(q.ph)*.2*dt});
+  for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;var best=-1,bi=-1;
+   B.forEach(function(q,k){var c=[q.p[0],q.p[1]+.35,q.p[2]],d=app.rayHit(h.rpos,h.dir,c,.33);if(d>0&&(best<0||d<best)){best=d;bi=k}
+    if(app.dist(h.pos,c)<.4&&bi!==k){best=0.01;bi=k}});
+   if(best>0)app.laserLen[i]=Math.min(10,best);
+   if(bi>=0&&(h.trigPressed||app.dist(h.pos,[B[bi].p[0],B[bi].p[1]+.35,B[bi].p[2]])<.4)&&(app.inVR||h.trigPressed)){var q=B[bi];score++;for(var n=0;n<16;n++)P.push({p:[q.p[0],q.p[1]+.35,q.p[2]],v:[rnd(-2,2),rnd(0,2.5),rnd(-2,2)],l:rnd(.5,1.1),c:[Math.random(),Math.random(),Math.random()]});B.splice(bi,1);app.buzz(i,.5,40);app.beep(500+Math.random()*500,.09,"triangle",.18)}}
+  B=B.filter(function(q){if(q.p[1]>9){esc++;return false}return true});
+  P.forEach(function(q){q.l-=dt;q.v[1]-=5*dt;for(var k=0;k<3;k++)q.p[k]+=q.v[k]*dt});P=P.filter(function(q){return q.l>0});
+  pan.text([{t:"🎈 "+score,s:60,c:"#ffd23a"},{t:"Pukni ih rukom ili laserom (okidač)",s:30}])}
+ function draw(a){a.draw(gnd,VR.M4.id());
+  B.forEach(function(q){var M=VR.M4.mul(VR.M4.tr(q.p[0],q.p[1]+.35,q.p[2]),VR.M4.sc(1,1.25,1));a.draw(bal,M,q.c,.25);a.draw(str,VR.M4.tr(q.p[0],q.p[1]+.35,q.p[2]),[.9,.9,.9])});
+  P.forEach(function(q){a.draw(cube,VR.M4.mul(VR.M4.tr(q.p[0],q.p[1],q.p[2]),VR.M4.sc(.06)),q.c,.7)});
+  a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.6,-3.5),VR.M4.rx(.05)))}
+}
+
+</script></body></html>
