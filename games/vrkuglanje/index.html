@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VR Kuglanje - VR</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2c2a55,#05060f 70%);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px}
+#ov h1{margin:0;font-size:clamp(36px,8vw,70px);letter-spacing:1px;color:#ffd23a;text-shadow:0 4px 0 #0008}
+#ov p{margin:0;max-width:640px;font-size:17px;line-height:1.5;color:#dde}
+#ov .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#ov button{font:800 20px system-ui;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;background:#ffd23a;color:#101018}
+#ov button.alt{background:#2a2f4a;color:#fff}
+#vrnote{font-size:14px;color:#aab;min-height:20px}
+.k{display:inline-block;background:#fff2;border-radius:6px;padding:1px 8px;margin:0 2px;font-weight:700}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ov"><h1>VR Kuglanje</h1><p>Uhvati kuglu s police i zakotrljaj je niz stazu. 10 okreta, po 2 bacanja. Strike daje +10, a spare +5 bonusa.</p><p>Quest: grip ili okidač hvata kuglu, zamahni i pusti. Na ekranu: drži klik za snagu, pusti za bacanje.</p>
+<div class="row"><button id="vrb" style="display:none">🥽 Uđi u VR</button><button id="fb" class="alt">🖥️ Igraj na ekranu</button><button id="bk" class="alt">← Natrag</button></div>
+<div id="vrnote"></div></div>
+<script src="../shared/vr.js"></script>
+<script>
+var rnd=function(a,b){return a+Math.random()*(b-a)};var sky=[.2,.2,.3];
+var app,ball={p:[0,.9,-1],v:[0,0,0],held:-1,state:"rack",t:0,gut:0},pins=[],frame=1,throwN=1,score=0,knockedTotal=0,prevStanding=10,msg="",msgT=0,state="menu",bonus=[],hold=0,over=0,HS=+(localStorage.getItem("lk_vr_kuglanje")||0);
+var BR=.11,PX=[[0,-18.2],[-.15,-18.5],[.15,-18.5],[-.3,-18.8],[0,-18.8],[.3,-18.8],[-.45,-19.1],[-.15,-19.1],[.15,-19.1],[.45,-19.1]],hist=[];
+app=VR.create({sky:sky,fog:[25,60],laser:false,bounds:2.5,speed:1.5,update:function(dt){tick(dt)},render:function(a){draw(a)}});
+if(app){
+ var b=app.mesh();b.box(0,-.05,-10,30,.1,40,[.12,.12,.16]);b.box(0,0,-10,1.05,.02,20,[.85,.65,.4]);b.box(-.7,-.02,-10,.28,.04,20,[.1,.1,.12]).box(.7,-.02,-10,.28,.04,20,[.1,.1,.12]);b.box(0,.6,-20.2,4,1.6,.3,[.15,.15,.2]).box(0,.45,-1,1.6,.06,.5,[.4,.3,.25]).box(0,0,-2,1.2,.02,.05,[1,.3,.3]);var lane=b.build();
+ b=app.mesh();b.cyl(0,.18,0,.045,.36,[.96,.96,.96],10).cyl(0,.38,0,.03,.08,[.96,.96,.96],10).sphere(0,.45,0,.04,[.96,.96,.96],8).cyl(0,.3,0,.048,.04,[.9,.1,.1],10);var pinM=b.build();
+ b=app.mesh();b.sphere(0,0,0,BR,[.15,.35,.85],14).sphere(.06,.06,.08,.012,[0,0,0],4).sphere(.03,.08,.08,.012,[0,0,0],4).sphere(.08,.03,.08,.012,[0,0,0],4);var ballM=b.build();
+ var pan=app.panel(512,180,2.2,.77);VR.menu(app,{});
+ function setPins(sub){pins=PX.map(function(q,i){return {x:q[0],z:q[1],vx:0,vz:0,tilt:0,down:0,keep:sub?sub[i]:1}}).filter(function(p){return p.keep});}
+ function resetBall(){ball={p:[0,.9,-1],v:[0,0,0],held:-1,state:"rack",t:0,gut:0}}
+ function newGame(){frame=1;throwN=1;score=0;bonus=[];state="play";setPins();resetBall();say("Počelo! Okret 1")}
+ function say(t){msg=t;msgT=2}
+ function standing(){return pins.filter(function(p){return !p.down}).length}
+ var flatHold=0;
+ function tick(dt){
+  var hs=app.hands;
+  for(var i=0;i<2;i++){var h=hs[i];if(!h.ok)continue;var pr=h.gripPressed||h.trigPressed,rel=(h.gripReleased||h.trigReleased)&&!(h.gripDown||h.trigDown);
+   if(pr&&ball.state==="rack"&&ball.held<0&&app.dist(ball.p,h.pos)<(app.inVR?.25:1.2)){if(state!=="play"&&(state==="menu"||over>2))newGame();ball.held=i;hold=0}
+   if(ball.held===i){hold+=dt;ball.p=[h.pos[0]+h.dir[0]*.05,h.pos[1]+h.dir[1]*.05,h.pos[2]+h.dir[2]*.05];ball.v=[0,0,0];
+    if(rel){var v;if(app.inVR){v=[h.vel[0],Math.min(0,h.vel[1]),h.vel[2]];var sp=Math.hypot(v[0],v[2]);if(sp<2){v[2]-=2-sp}}else{var pw=5+Math.min(1.5,hold)/1.5*6,dl=Math.hypot(h.dir[0],h.dir[2])||1;v=[h.dir[0]/dl*pw,0,h.dir[2]/dl*pw]}
+     ball.v=v;ball.held=-1;ball.state="roll";ball.t=0;ball.prev=standing();app.beep(200,.08,"triangle",.15);app.buzz(i,.4,40)}}}
+  if(ball.state==="roll"){ball.t+=dt;ball.v[1]-=9.8*dt;for(var k=0;k<3;k++)ball.p[k]+=ball.v[k]*dt;
+   var onLane=Math.abs(ball.p[0])<.52;
+   if(ball.p[1]<BR){ball.p[1]=BR;ball.v[1]=Math.abs(ball.v[1])>1?-ball.v[1]*.15:0}
+   if(!onLane&&ball.p[2]<-2){ball.gut=1;ball.p[1]=Math.max(.04,ball.p[1]-dt*.4)}
+   if(ball.p[2]>-2&&ball.p[1]<=BR+.001&&ball.t>.3&&ball.p[2]>-1.9){}
+   var f=Math.max(0,1-.1*dt);ball.v[0]*=f;ball.v[2]*=f;
+   pins.forEach(function(p){if(p.down)return;var dx=ball.p[0]-p.x,dz=ball.p[2]-p.z,d=Math.hypot(dx,dz);if(d<BR+.05&&ball.p[1]<.4&&!ball.gut){p.down=1;var sp=Math.hypot(ball.v[0],ball.v[2])*.7+1;p.vx=-dx/(d||1)*sp+ball.v[0]*.2;p.vz=-dz/(d||1)*sp+ball.v[2]*.25;ball.v[0]*=.93;ball.v[2]*=.93;app.beep(300+Math.random()*200,.05,"square",.12)}});
+   if(ball.p[2]<-20.6||ball.t>9||Math.hypot(ball.v[0],ball.v[2])<.15){ball.state="done";ball.t=0}}
+  pins.forEach(function(p){if(p.down){p.tilt=Math.min(1.5,p.tilt+dt*5);p.x+=p.vx*dt;p.z+=p.vz*dt;var f=Math.max(0,1-1.8*dt);p.vx*=f;p.vz*=f;
+    pins.forEach(function(q){if(q!==p&&!q.down&&Math.hypot(p.x-q.x,p.z-q.z)<.14&&Math.hypot(p.vx,p.vz)>.6){q.down=1;q.vx=p.vx*.7+(q.x-p.x)*3;q.vz=p.vz*.7+(q.z-p.z)*3;app.beep(400+Math.random()*200,.04,"square",.1)}});
+    if(p.z<-19.9){p.z=-19.9;p.vz=0}if(Math.abs(p.x)>.95){p.vx=0}}});
+  if(ball.state==="done"){ball.t+=dt;if(ball.t>1.8&&pins.every(function(p){return !p.down||Math.hypot(p.vx,p.vz)<.3})){
+    var st=standing(),knocked=prevStanding0();
+    endThrow(st)}}
+  msgT-=dt;if(state==="over")over+=dt;
+  pan.text(state==="over"?[{t:"KRAJ! "+score+" bodova",s:52,c:"#7dff7d"},{t:"Rekord "+HS+" · primi loptu za novu igru",s:28}]:state==="menu"?[{t:"🎳 KUGLANJE",s:50,c:"#ffd23a"},{t:"Uhvati kuglu i baci",s:32}]:[{t:"Okret "+frame+"/10 · bacanje "+throwN,s:36,c:"#ffd23a"},{t:msgT>0?msg:"Bodovi "+score+" · čunjevi "+standing(),s:40}])}
+ var startOfFrame=10;function prevStanding0(){return 0}
+ var frameStart=10;
+ function endThrow(st){
+  var knockedNow=(throwN===1?10:frameStart)-st;
+  score+=knockedNow;
+  var tag="";if(throwN===1&&st===0){score+=10;tag="STRIKE! +10 bonus";}else if(throwN===2&&st===0){score+=5;tag="SPARE! +5 bonus"}else tag=knockedNow+" čunjeva";
+  say(tag);app.beep(st===0?880:440,.2,"triangle",.2);
+  if(throwN===1&&st>0){throwN=2;frameStart=st;pins=pins.filter(function(p){return !p.down}); }
+  else{frame++;throwN=1;frameStart=10;setPins();if(frame>10){state="over";over=0;if(score>HS){HS=score;try{localStorage.setItem("lk_vr_kuglanje",HS)}catch(e){}}resetBall();return}}
+  resetBall()}
+ function draw(a){var I=VR.M4.id();a.draw(lane,I);
+  pins.forEach(function(p){var M=VR.M4.mul(VR.M4.tr(p.x,p.down?.04:0,p.z),VR.M4.rz(p.tilt*(p.vx>0?-1:1)));a.draw(pinM,M)});
+  a.draw(ballM,VR.M4.tr(ball.p[0],ball.p[1],ball.p[2]));
+  a.drawPanel(pan,VR.M4.tr(0,2.2,-5))}
+}
+
+</script></body></html>
