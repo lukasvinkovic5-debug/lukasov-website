@@ -202,7 +202,7 @@ class Game{
   txt('VISINA '+pct+'%',CUTE_S,ink,190,44,false,soft);txt('VRIJEME '+fmtTime(wd.time),CUTE_S,'rgb(110,90,170)',310,32,false,soft);
   if(wd.need_coins)txt('SKUPI JOŠ '+(wd.req-wd.coins_got)+' SRCA!',CUTE,'rgb(214,60,110)',W/2,90,true,soft);
   if(this.banner>0){const a=Math.min(1,this.banner/.6);g.fillStyle='rgba(255,238,246,'+.84*a+')';g.fillRect(0,140,W,100);
-   g.globalAlpha=a;txt('BONUS LEVEL',CUTE,'rgb(214,60,110)',W/2,150,true,soft);txt('MARTINA SLATKA ZEMLJA',CUTE_L,ink,W/2,180,true,soft);g.globalAlpha=1}
+   g.globalAlpha=a;txt('BONUS LEVEL',CUTE,'rgb(214,60,110)',W/2,150,true,soft);txt('SLATKA ZEMLJA',CUTE_L,ink,W/2,180,true,soft);g.globalAlpha=1}
   if(this.flash>0){g.fillStyle='rgba(255,90,140,'+.43*this.flash/.35+')';g.fillRect(0,0,W,H)}}
  hud(){if(this.cute){this.hudCute();return}const wd=this.world,C=COLORS;panel(14,12,650,62,'rgba(22,30,38,.84)');
   txt('NOVČIĆI '+wd.coins_got+'/'+wd.req,SMALL,wd.coins_got>=wd.req?C.GOLD:C.WHITE,28,22);
@@ -245,7 +245,7 @@ class Game{
   for(let i=0;i<10;i++){const hx=70+(i*97)%820,hy=500-((t*(14+i*3)+i*90)%470);drawF(F.m_float,i%3,hx,Math.floor(hy))}
   const ph=IM.m_photo,pw=ph.width,phh=ph.height;g.save();g.translate(66+(pw+24)/2+10,62+(phh+62)/2+10);g.rotate(-3*Math.PI/180);
   rr(-(pw+24)/2,-(phh+62)/2,pw+24,phh+62,14);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle='rgb(255,170,200)';g.stroke();g.drawImage(ph,-(pw+24)/2+12,-(phh+62)/2+12);g.restore();
-  const ink='rgb(150,60,100)',soft='#fff',cx=650;txt('BRAVO, MARTA!',CUTE_L,'rgb(214,60,110)',cx,56,true,soft);txt('Bonus level je gotov!',CUTE,ink,cx,122,true,soft);
+  const ink='rgb(150,60,100)',soft='#fff',cx=650;txt('BRAVO!',CUTE_L,'rgb(214,60,110)',cx,56,true,soft);txt('Bonus level je gotov!',CUTE,ink,cx,122,true,soft);
   let y=178;for(const l of wrap('Popela si se po cijeloj slici sve do vrha glave, skupila srca i otvorila poklon. Ovaj je level napravljen samo za tebe.',CUTE_S,430)){txt(l,CUTE_S,ink,cx,y,true,soft);y+=30}
   for(let i=0;i<5;i++)drawF(F.m_heart,Math.floor(t*6+i),cx-85+i*36,y+14);
   txt('Srca: '+this.world.coins_got+'   Vrijeme: '+fmtTime(this.finalTime),CUTE_S,'rgb(110,90,170)',cx,y+62,true,soft);this.btn={};this.button('next',500,440,300,46,'NATRAG U MENI')}

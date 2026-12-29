@@ -174,13 +174,13 @@ function updHelis(dt,stars){
 var cb="";
 addEventListener("keydown",function(e){if(!run||!e.key||e.key.length!==1)return;cb=(cb+e.key.toUpperCase()).slice(-14);
  var ok=function(c){return cb.slice(-c.length)===c&&(cb="",true)},did=0;
- if(ok("LUKASPARA")){money+=5000;did=1}
- else if(ok("LUKASMIR")){heat=0;bust=0;did=1}
- else if(ok("LUKASHELI")){mkHeli("pl",me.x+Math.sin(me.ry)*8,.1,me.z+Math.cos(me.ry)*8,me.ry);did=1}
- else if(ok("LUKASBRZO")){me.turbo=!me.turbo;did=1}
- else if(ok("LUKASNOC")){nf=1;did=1}
- else if(ok("LUKASDAN")){nf=2;did=1}
- else if(ok("LUKASAUTO")){var c=mkCar("civ",me.x+Math.sin(me.ry)*6,me.z+Math.cos(me.ry)*6,0,0);c.h=me.ry;c.col=0;did=1}
+ if(ok("PANDAPARA")){money+=5000;did=1}
+ else if(ok("PANDAMIR")){heat=0;bust=0;did=1}
+ else if(ok("PANDAHELI")){mkHeli("pl",me.x+Math.sin(me.ry)*8,.1,me.z+Math.cos(me.ry)*8,me.ry);did=1}
+ else if(ok("PANDABRZO")){me.turbo=!me.turbo;did=1}
+ else if(ok("PANDANOC")){nf=1;did=1}
+ else if(ok("PANDADAN")){nf=2;did=1}
+ else if(ok("PANDAAUTO")){var c=mkCar("civ",me.x+Math.sin(me.ry)*6,me.z+Math.cos(me.ry)*6,0,0);c.h=me.ry;c.col=0;did=1}
  if(did){say("✔ Cheat aktiviran",1.5);beep(900,.15,"square",.1)}});
 
 /* ===== MISIJE + BORBA ===== */

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lukas Plivač</title>
+<title>Panda Plivač</title>
 <style>
 html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:manipulation;font-family:system-ui,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#14233d}
@@ -15,7 +15,7 @@ addEventListener("resize",fit);fit();
 var cl=function(v,a,b){return Math.max(a,Math.min(b,v))},ease=function(v){v=cl(v,0,1);return v*v*(3-2*v)};
 var hash=function(n){var s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 var PX0=110,PX1=1170,PY=130,NL=4,LH=108,LEN=50;
-var CAP=["#e63946","#ffd400","#2a9d8f","#9b5de5"],NAMES=["Ivan","LUKAS","SVEN","Marko"],ME=1,SV=2;
+var CAP=["#e63946","#ffd400","#2a9d8f","#9b5de5"],NAMES=["Ivan","PANDA","SVEN","Marko"],ME=1,SV=2;
 var DIFF=[{n:"Lako",sv:2.05,o:[1.7,1.85]},{n:"Srednje",sv:2.4,o:[1.9,2.05]},{n:"Teško",sv:2.75,o:[2.15,2.3]}];
 var diff=+(localStorage.getItem("pliv_diff")||1);
 var st="menu",t=0,clock=0,P=[],cnt=0,lastSide=0,pulse=0,clicks=[],finishedAt=0,res=null,audio=null,msg="",msgT=0;
@@ -118,7 +118,7 @@ function drawRace(){
   if(st==="count")xx=PX0-30;
   var back=d>LEN,dir=back?-1:1,fl=1;if(p.turned&&p.turnT>0)fl=Math.cos((1-p.turnT/.45)*Math.PI);
   swimmer(i,xx,y,p.ph,st==="count"?1:dir,back,fl,p.v);
-  if(i===ME)T("LUKAS",xx,y-30,24,"#ffd400");if(i===SV)T("SVEN",xx,y-30,24,"#fff");
+  if(i===ME)T("PANDA",xx,y-30,24,"#ffd400");if(i===SV)T("SVEN",xx,y-30,24,"#fff");
  }
  // HUD
  var me=P[ME];
@@ -142,7 +142,7 @@ function menu(){
  pool();var t0=performance.now()/1000;
  for(var i=0;i<4;i++){swimmer(i,200+((t0*60+i*180)%900),PY+i*LH+LH/2,t0*8+i,1,false,1,2)}
  x.fillStyle="rgba(10,15,35,.72)";x.fillRect(0,0,1280,720);
- T("🏊 LUKAS PLIVAČ",640,150,88,"#ffd400");
+ T("🏊 PANDA PLIVAČ",640,150,88,"#ffd400");
  T("kraul 50 m + leđno 50 m — pobijedi Svena!",640,215,34,"#fff");
  T("Klikaj (ili tipkaj) što brže možeš. Naizmjenično lijevo/desno daje bonus.",640,275,26,"#cfe",undefined,false);
  T("Tipke: ◀ ▶ ili A D, ili samo dodiruj ekran",640,312,24,"#9bd",undefined,false);

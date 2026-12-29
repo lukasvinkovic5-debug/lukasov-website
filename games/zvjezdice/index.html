@@ -35,7 +35,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   x.fillStyle="#fff";x.font="bold 26px system-ui";x.textAlign="left";x.fillText("⭐ "+score,16,30);x.textAlign="right";x.fillText("⏰ "+Math.max(0,Math.ceil(time)),W-16,30);
   if(time<=0){st="over";if(score>best){best=score;try{localStorage.setItem("mz_best",best)}catch(e){}}}}
  else{x.fillStyle="#fff";x.textAlign="center";x.font="bold "+Math.min(54,W/10)+"px system-ui";
-  x.fillText(st==="menu"?"Hvataj zvjezdice! 🌟":"Bravo, Marta! 🎉",W/2,H*.3);
+  x.fillText(st==="menu"?"Hvataj zvjezdice! 🌟":"Bravo! 🎉",W/2,H*.3);
   x.font="bold "+Math.min(30,W/16)+"px system-ui";
   if(st==="over")x.fillText("Uhvatila si "+score+"!   Rekord: "+best,W/2,H*.42);
   else x.fillText("Pomiči košaru prstom ili mišem",W/2,H*.42);

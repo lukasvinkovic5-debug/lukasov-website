@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Flappy Lukas</title>
+<title>Flappy Panda</title>
 <style>
 html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:none;font-family:system-ui,Arial,sans-serif;user-select:none}
 canvas{display:block;width:100vw;height:100vh;image-rendering:auto}
@@ -75,20 +75,22 @@ function drawBird(){
  x.save();x.translate(bird.x,bird.y);x.rotate(bird.rot);
  const wing=Math.sin(t/3)*6;
  const sk=(window.LK&&LK.premium&&LK.premium())?LK.eq("skin_flappy"):"";
- let bc="#ffd23f";if(sk==="gold")bc="#ffc400";else if(sk==="robot")bc="#9fb0c6";else if(sk==="rainbow")bc="hsl("+((t*6)%360)+",95%,60%)";else if(sk==="ghost"){bc="#e8f0ff";x.globalAlpha=.6}else if(sk==="king")bc="#ffd23f";
- x.fillStyle=bc;x.strokeStyle=sk==="robot"?"#3d4a5c":"#7a5a00";x.lineWidth=3;
+ let bc="#ffffff";if(sk==="gold")bc="#ffc400";else if(sk==="robot")bc="#9fb0c6";else if(sk==="rainbow")bc="hsl("+((t*6)%360)+",95%,60%)";else if(sk==="ghost"){bc="#e8f0ff";x.globalAlpha=.6}else if(sk==="king")bc="#fff4c2";
+ x.fillStyle=bc;x.strokeStyle=sk==="robot"?"#3d4a5c":"#1d1d24";x.lineWidth=3;
  x.beginPath();x.ellipse(0,0,bird.r+6,bird.r+2,0,0,7);x.fill();x.stroke();if(sk==="gold"){x.fillStyle="rgba(255,255,255,.45)";x.beginPath();x.ellipse(-8,-10,6,3,-.5,0,7);x.fill()}if(sk==="robot"){x.fillStyle="#e8403a";x.fillRect(-14,-22,4,8);x.fillRect(-20,-24,16,4)}
- x.fillStyle="#fff";x.beginPath();x.ellipse(-6,4+wing/2,11,7,-.3,0,7);x.fill();x.stroke();
+ x.fillStyle=sk==="robot"?"#3d4a5c":"#1d1d24";x.beginPath();x.ellipse(-6,4+wing/2,11,7,-.3,0,7);x.fill();x.stroke();x.beginPath();x.ellipse(-16,12,6,5,0,0,7);x.fill();
  if(face){x.save();x.beginPath();x.arc(8,-4,14,0,7);x.clip();x.drawImage(face,-6,-18,28,28);x.restore();
   x.strokeStyle="#fff";x.lineWidth=3;x.beginPath();x.arc(8,-4,14,0,7);x.stroke()}
- else{ // nacrtani Lukas: kosa, oci, usta
-  x.fillStyle="#ffe0bd";x.beginPath();x.arc(8,-3,13,0,7);x.fill();x.stroke();
-  x.fillStyle="#6b4a2b";x.beginPath();x.arc(8,-9,13,Math.PI,0);x.fill();x.fillRect(-5,-10,26,4);
-  x.fillStyle="#111";x.beginPath();x.arc(4,-3,2,0,7);x.arc(13,-3,2,0,7);x.fill();
-  x.beginPath();x.arc(9,4,4,0.1*Math.PI,0.9*Math.PI);x.stroke()}
+ else{ // nacrtana panda: uši, mrlje oko očiju, nosić
+  x.fillStyle="#1d1d24";x.beginPath();x.arc(-1,-14,5.5,0,7);x.arc(18,-14,5.5,0,7);x.fill();
+  x.fillStyle="#fff";x.beginPath();x.arc(8,-3,13,0,7);x.fill();x.stroke();
+  x.fillStyle="#1d1d24";x.beginPath();x.ellipse(3,-4,3.6,5,-.5,0,7);x.ellipse(13,-4,3.6,5,.5,0,7);x.fill();
+  x.fillStyle="#fff";x.beginPath();x.arc(3.6,-4.6,1.6,0,7);x.arc(12.4,-4.6,1.6,0,7);x.fill();
+  x.fillStyle="#1d1d24";x.beginPath();x.ellipse(8,2.5,2.6,1.8,0,0,7);x.fill();
+  x.lineWidth=1.6;x.beginPath();x.arc(8,4.5,3,.15*Math.PI,.85*Math.PI);x.stroke();x.lineWidth=3;
+  x.fillStyle="rgba(255,150,180,.55)";x.beginPath();x.arc(-.5,3,2.6,0,7);x.arc(16.5,3,2.6,0,7);x.fill()}
  if(sk==="king"){x.fillStyle="#ffd23f";x.strokeStyle="#7a5a00";x.beginPath();x.moveTo(-2,-14);x.lineTo(0,-30);x.lineTo(6,-20);x.lineTo(12,-32);x.lineTo(18,-20);x.lineTo(24,-30);x.lineTo(26,-14);x.closePath();x.fill();x.stroke()}
  x.globalAlpha=1;
- x.fillStyle="#ff8a1f";x.beginPath();x.moveTo(20,2);x.lineTo(32,6);x.lineTo(20,10);x.closePath();x.fill();x.stroke();
  x.restore()}
 function draw(){
  x.setTransform(1,0,0,1,0,0);x.fillStyle="#000";x.fillRect(0,0,cv.width,cv.height);
@@ -100,18 +102,18 @@ function draw(){
  x.fillStyle="#c8ae62";for(let i=0;i<14;i++)x.fillRect(((i*34-(st==="play"?t*SPD:0))%(W+34)+W+34)%(W+34)-34,Hh-56,18,8);
  for(const p of parts){x.globalAlpha=p.l/30;x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5)}x.globalAlpha=1;
  drawBird();
- if(window.MP)for(const o of MP.list()){const d=o.d;if(d.y===undefined)continue;const gx=bird.x+((d.dist||0)-dist);if(gx<-40||gx>W+40)continue;x.save();x.translate(gx,d.y);x.rotate(d.r||0);x.globalAlpha=.8;x.fillStyle=MP.css(o,58);x.strokeStyle="#222";x.lineWidth=3;x.beginPath();x.ellipse(0,0,23,19,0,0,7);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.ellipse(-6,4,11,7,-.3,0,7);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.arc(8,-4,10,0,7);x.fill();x.stroke();x.fillStyle="#111";x.beginPath();x.arc(11,-4,2.5,0,7);x.fill();x.fillStyle="#ff8a1f";x.beginPath();x.moveTo(20,2);x.lineTo(32,6);x.lineTo(20,10);x.closePath();x.fill();x.stroke();x.restore();MP.tag(x,o,gx,d.y-30,o.raw.s)}
+ if(window.MP)for(const o of MP.list()){const d=o.d;if(d.y===undefined)continue;const gx=bird.x+((d.dist||0)-dist);if(gx<-40||gx>W+40)continue;x.save();x.translate(gx,d.y);x.rotate(d.r||0);x.globalAlpha=.8;x.fillStyle=MP.css(o,58);x.strokeStyle="#222";x.lineWidth=3;x.beginPath();x.ellipse(0,0,23,19,0,0,7);x.fill();x.stroke();x.fillStyle="#1d1d24";x.beginPath();x.ellipse(-6,4,11,7,-.3,0,7);x.fill();x.beginPath();x.arc(0,-13,5,0,7);x.arc(16,-13,5,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(8,-3,11,0,7);x.fill();x.stroke();x.fillStyle="#1d1d24";x.beginPath();x.ellipse(4,-4,3,4.4,-.5,0,7);x.ellipse(12,-4,3,4.4,.5,0,7);x.ellipse(8,2.5,2.4,1.6,0,0,7);x.fill();x.restore();MP.tag(x,o,gx,d.y-30,o.raw.s)}
  x.textAlign="center";x.lineJoin="round";
  function tx(s,px,py,sz,c){x.font="900 "+sz+"px system-ui,Arial";x.lineWidth=sz/5;x.strokeStyle="#0a2a3a";x.strokeText(s,px,py);x.fillStyle=c||"#fff";x.fillText(s,px,py)}
  if(st==="play"||st==="dead")tx(score,W/2,90,56);
- if(st==="ready"){tx("FLAPPY LUKAS",W/2,190,38,"#ffd23f");tx("Dodirni / SPACE za skok",W/2,360,20);tx("Rekord: "+best,W/2,400,20,"#bfe")}
+ if(st==="ready"){tx("FLAPPY PANDA",W/2,190,38,"#ffffff");tx("Dodirni / SPACE za skok",W/2,360,20);tx("Rekord: "+best,W/2,400,20,"#bfe")}
  if(st==="dead"){x.fillStyle="#00000088";x.fillRect(30,230,W-60,190);
   tx("GAME OVER",W/2,285,36,"#ff6b6b");tx("Rezultat: "+score,W/2,335,26);tx("Rekord: "+best,W/2,370,22,"#ffd23f");
   if(t>25)tx("dodirni za ponovo",W/2,405,18,"#bfe")}
  x.restore()}
 let last=performance.now(),acc=0;
 (function loop(n){acc+=Math.min(100,n-last);last=n;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)})(last);
-if(window.MP)MP.start("flappylukas",function(){return st==="play"||st==="dead"?{y:bird.y,r:bird.rot,dist:dist,s:score}:null});
+if(window.MP)MP.start("flappypanda",function(){return st==="play"||st==="dead"?{y:bird.y,r:bird.rot,dist:dist,s:score}:null});
 if(window.LK)LK.register("flappy",{});
 window.__dbg={get:()=>({st,score,y:bird.y}),flap};
 </script></body></html>

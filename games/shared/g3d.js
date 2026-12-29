@@ -1,4 +1,4 @@
-/* G3D: mali WebGL 3D motor za Lukasove igre (low-poly, bez ovisnosti). */
+/* G3D: mali WebGL 3D motor za Breeze Panda igre (low-poly, bez ovisnosti). */
 var G3D=(function(){
 var gl,cv,prog,U={},A={},fogCol=[.6,.78,.95],sun=[.45,.8,.35],fogD=.0009,tm=0,night=0;
 var VS="attribute vec3 p;attribute vec3 n;attribute vec4 c;uniform mat4 vp,m;varying vec4 vc;varying vec3 wp;varying vec3 wn;varying float fd;"+

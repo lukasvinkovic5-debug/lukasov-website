@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lukasov Kviz</title><style>
+<title>Panda Kviz</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;min-height:100%;background:linear-gradient(135deg,#1b1347,#3a1c71 50%,#d76d77);font-family:system-ui,Arial,sans-serif;color:#fff}
 .w{max-width:620px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:14px;justify-content:center}
@@ -59,12 +59,12 @@ const Q=[
 ["Koliko je 9 + 10?",["19","18","21","20"],0],
 ["Kako se zove naša galaksija?",["Mliječni put","Andromeda","Orion","Sirius"],0],
 ["Koji metal je tekući na sobnoj temperaturi?",["Živa","Željezo","Zlato","Bakar"],0],
-["Koja životinja leti kroz cijevi u Flappy Lukas?",["Ptica","Riba","Zec","Krava"],0],
+["Kroz što leti panda u igri Flappy Panda?",["Kroz cijevi","Kroz prstenove","Kroz oblake","Kroz tunele"],0],
 ["Koji je glavni sastojak kruha?",["Brašno","Šećer","Sol","Med"],0]
 ];
 const w=document.getElementById("w");let best=+(localStorage.getItem("kv_best")||0);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function home(){w.innerHTML='<div class="big">🧠</div><h1>Lukasov Kviz</h1><div class="res">'+Q.length+' pitanja, svaki put 10 nasumičnih.<br>4 ponuđena odgovora, samo jedan je točan.<br>Rekord: <b>'+best+'/10</b></div><button class="go" id="st">▶ Kreni</button>';document.getElementById("st").onclick=run}
+function home(){w.innerHTML='<div class="big">🧠</div><h1>Panda Kviz</h1><div class="res">'+Q.length+' pitanja, svaki put 10 nasumičnih.<br>4 ponuđena odgovora, samo jedan je točan.<br>Rekord: <b>'+best+'/10</b></div><button class="go" id="st">▶ Kreni</button>';document.getElementById("st").onclick=run}
 let runN=0;function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296}}
 function sshuffle(a,seed){a=a.slice();const r=mulb(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mkSeed(){let r=(window.MP&&MP.room)?MP.room():"javna",h=7;for(let i=0;i<r.length;i++)h=(h*31+r.charCodeAt(i))>>>0;return(h+Math.floor(Date.now()/180000)*131+runN*17)>>>0}

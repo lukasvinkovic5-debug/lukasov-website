@@ -22,7 +22,7 @@ var RH=2.6,W={FX:[],LIGHTS:[],SPAWN:[]};E.W=W;
  X.fillStyle="#fff9";for(i=0;i<9;i++)X.fillRect(r[0]+16,r[1]+14+i*15,60+(i*47%140),6);X.fillStyle="#36d6ff";X.fillRect(r[0]+170,r[1]+20,62,40);X.fillStyle="#ff5a7a";X.fillRect(r[0]+170,r[1]+70,62,30);
  r=R.blinds;X.fillStyle="#d9d9d2";X.fillRect(r[0],r[1],r[2],r[3]);X.fillStyle="#b4b4ab";for(i=0;i<32;i++)X.fillRect(r[0],r[1]+i*8+5,r[2],3);
  r=R.jersey;X.fillStyle="#f2cc1a";X.fillRect(r[0],r[1],r[2],r[3]);X.fillStyle="#1f56c4";X.fillRect(r[0],r[1],24,r[3]);X.fillRect(r[0]+r[2]-24,r[1],24,r[3]);X.font="900 90px Arial";X.textAlign="center";X.fillText("10",r[0]+r[2]/2,r[1]+150);
- r=R.board;X.fillStyle="#17171c";X.fillRect(r[0],r[1],r[2],r[3]);X.strokeStyle="#fff";X.lineWidth=5;X.strokeRect(r[0]+10,r[1]+10,r[2]-20,r[3]-20);X.strokeRect(r[0]+100,r[1]+100,100,80);X.fillStyle="#fff";X.font="900 34px Arial";X.textAlign="center";X.fillText("LUKAS",r[0]+r[2]/2,r[1]+70);
+ r=R.board;X.fillStyle="#17171c";X.fillRect(r[0],r[1],r[2],r[3]);X.strokeStyle="#fff";X.lineWidth=5;X.strokeRect(r[0]+10,r[1]+10,r[2]-20,r[3]-20);X.strokeRect(r[0]+100,r[1]+100,100,80);X.fillStyle="#fff";X.font="900 34px Arial";X.textAlign="center";X.fillText("PANDA",r[0]+r[2]/2,r[1]+70);
  r=R.note;X.fillStyle="#fafafa";X.fillRect(r[0],r[1],r[2],r[3]);X.fillStyle="#8a93a6";for(i=0;i<9;i++)X.fillRect(r[0]+14,r[1]+20+i*18,100+(i*31%40),4);
  r=R.cur;X.fillStyle="#e8e6df";X.fillRect(r[0],r[1],r[2],r[3]);X.fillStyle="#d0cec6";for(i=0;i<8;i++)X.fillRect(r[0]+i*20,r[1],6,r[3]);
  r=R.mirror;g=X.createLinearGradient(r[0],r[1],r[0]+r[2],r[1]+r[3]);g.addColorStop(0,"#cfe3ee");g.addColorStop(1,"#9fb9c8");X.fillStyle=g;X.fillRect(r[0],r[1],r[2],r[3]);
@@ -211,7 +211,7 @@ W.build=function(){
   {id:"bath",room:3,pos:[5.4,2.5,1.2],on:true,col:[1,1,.95]},{id:"kit",room:4,pos:[7.7,2.5,1.2],on:true,col:[1,.98,.88]},
   {id:"din",room:5,pos:[5.9,2.5,3.1],on:true,col:[1,.93,.78],g:"liv"},{id:"liv",room:5,pos:[7.4,2.5,5.2],on:true,col:[1,.93,.78],g:"liv"},{id:"liv2",room:5,pos:[3.9,2.5,4.6],on:true,col:[1,.93,.78],g:"liv"},
   {id:"sis",room:7,pos:[1.5,2.5,8.4],on:true,col:[1,.93,.78]}];
- W.SWITCHES=[{room:0,at:[2.94,1.25,5.65],n:[-1,0,0],g:"his",label:"svjetlo (moja soba)"},{room:1,at:[2.94,1.25,.5],n:[-1,0,0],g:"mar",label:"svjetlo (Martinina soba)"},
+ W.SWITCHES=[{room:0,at:[2.94,1.25,5.65],n:[-1,0,0],g:"his",label:"svjetlo (moja soba)"},{room:1,at:[2.94,1.25,.5],n:[-1,0,0],g:"mar",label:"svjetlo (dječja soba)"},
   {room:2,at:[4.34,1.25,.7],n:[-1,0,0],g:"hall",label:"svjetlo (ulaz i hodnik)"},{room:3,at:[4.46,1.25,1.15],n:[1,0,0],g:"bath",label:"svjetlo (kupaonica)"},
   {room:4,at:[6.46,1.25,1.55],n:[1,0,0],g:"kit",label:"svjetlo (kuhinja)"},{room:5,at:[3.06,1.25,4.4],n:[1,0,0],g:"liv",label:"svjetlo (dnevni)"},
   {room:6,at:[3.06,1.25,9.2],n:[1,0,0],g:"hall",label:"svjetlo (hodnik)"},{room:7,at:[2.94,1.25,9.2],n:[-1,0,0],g:"sis",label:"svjetlo (sestrina soba)"}];

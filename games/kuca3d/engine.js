@@ -7,7 +7,7 @@ var cv=$("c"),gl=cv.getContext("webgl2",{antialias:true,powerPreference:"high-pe
 E.cv=cv;E.gl=gl;if(!gl){document.body.innerHTML='<p style="padding:30px;color:#fff">Tvoj preglednik ne podržava WebGL2.</p>';return}
 /* ---------- sobe ---------- */
 var RECTS=[[0,3.2,3,7],[0,0,3,3.2],[3,0,4.4,2.4],[4.4,0,6.4,2.4],[6.4,0,9,2.4],[3,2.4,9,7],[3,7,6.4,9.8],[0,7,3,9.8]];
-E.ROOMS=["Lukasova soba","Martinina soba","Ulaz","Kupaonica","Kuhinja","Dnevni boravak","Hodnik","Sestrina soba"];
+E.ROOMS=["Moja soba","Dječja soba","Ulaz","Kupaonica","Kuhinja","Dnevni boravak","Hodnik","Sestrina soba"];
 E.roomAt=function(x,z){for(var i=0;i<RECTS.length;i++){var r=RECTS[i];if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3])return i}return -1};
 /* ---------- builder ---------- */
 var V=[],SOL=[];E.SOL=SOL;

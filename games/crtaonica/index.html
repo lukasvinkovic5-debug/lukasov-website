@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Martina crtaonica</title>
+<title>Crtaonica</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff6fb;font-family:system-ui,Arial,sans-serif;touch-action:none}
@@ -30,7 +30,7 @@ btn("🧽 Gumica",()=>{mode="erase";sync()},"er");
 btn("⭐ Zvijezde",()=>{mode="star";sync()},"st");btn("💖 Srca",()=>{mode="heart";sync()},"ht");
 btn("↩️",()=>{if(hist.length){x.putImageData(hist.pop(),0,0)}});
 btn("🗑️",()=>{snap();x.fillStyle="#fff";x.fillRect(0,0,innerWidth,innerHeight)});
-btn("💾",()=>{try{const a=document.createElement("a");a.download="martin-crtez.png";a.href=cv.toDataURL("image/png");a.click()}catch(e){}});
+btn("💾",()=>{try{const a=document.createElement("a");a.download="crtez.png";a.href=cv.toDataURL("image/png");a.click()}catch(e){}});
 function sync(){document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on",(mode!=="erase"&&mode!=="star"&&mode!=="heart"&&((mode==="rainbow"&&s.dataset.c==="rb")||(mode==="pen"&&s.dataset.c===col)))));
  [["s1",6],["s2",16],["s3",34]].forEach(([i,v])=>document.getElementById(i).classList.toggle("on",size===v));
  document.getElementById("er").classList.toggle("on",mode==="erase");document.getElementById("st").classList.toggle("on",mode==="star");document.getElementById("ht").classList.toggle("on",mode==="heart")}

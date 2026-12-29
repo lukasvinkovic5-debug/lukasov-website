@@ -1,9 +1,9 @@
-LUKASOV HUB ZA IGRE -> GOOGLE PLAY (upute)
+BREEZE PANDA -> GOOGLE PLAY (upute)
 ===========================================
 Sto sam napravio (u ovom paketu):
-- ikona kontrolera (icon-512.png, maskable verzije), 
+- ikona Breeze Panda (icon-512.png, maskable verzije), 
 - manifest.webmanifest + sw.js  => sajt je sad PWA (na mobitelu "Dodaj na pocetni zaslon" radi kao aplikacija, i offline)
-- index.html: ime "Lukasov hub za igre", manifest, service worker
+- index.html: ime "Breeze Panda", manifest, service worker
 - privacy.html (pravila privatnosti - Play ih TRAZI; upisi e-mail na dnu)
 - Play_feature_graphic_1024x500.png (veliki banner za Play)
 
@@ -16,12 +16,12 @@ KORACI
 3) Napravi Android paket (AAB): otvori https://www.pwabuilder.com , upisi adresu
    https://lukasvinkovic5-debug.github.io/lukasov-website/
    -> Package for stores -> Android -> Generate. Skini zip i SPREMI signing key + lozinku na sigurno (bez njih ne mozes raditi update!).
-4) U Play Consoleu: Create app -> ime "Lukasov hub za igre", Igra, Besplatna. Upload AAB. Ikona = icon-512.png, banner = Play_feature_graphic_1024x500.png, screenshotovi (mobitel, 2-8 komada: napravi screenshot igara).
+4) U Play Consoleu: Create app -> ime "Breeze Panda", Igra, Besplatna. Upload AAB. Ikona = icon-512.png, banner = Play_feature_graphic_1024x500.png, screenshotovi (mobitel, 2-8 komada: napravi screenshot igara).
 5) Obrasci: Privacy policy URL = https://lukasvinkovic5-debug.github.io/lukasov-website/privacy.html ; Data safety (ime, spremljeno na serveru Firebase, nema reklama); Content rating upitnik (nasilje: CroGTA ima crtani kriminal - odgovori iskreno); ciljana publika.
 6) Digital Asset Links: PWABuilder ti da fajl assetlinks.json - stavi ga u mapu ".well-known" na sajtu (inace app prikazuje traku s adresom).
 
 KRATKI OPIS (80 znakova):  Besplatne igrice: CroGTA, CroCraft, Plivac, Kviz i jos puno toga!
-DUGI OPIS: Lukasov hub za igre je zbirka besplatnih igrica u jednoj aplikaciji: open-world CroGTA, CroCraft, vozacke CroDrift i CroGorje, Flappy Lukas, Lukas Plivac, Kviz i jos mnogo toga. Igraj s prijateljima u multiplayeru, skupljaj zlatne vijke i otkljucaj Premium.
+DUGI OPIS: Breeze Panda je zbirka besplatnih igrica u jednoj aplikaciji: open-world CroGTA, CroCraft, vozacke CroDrift i CroGorje, Flappy Panda, Panda Plivac, Kviz i jos mnogo toga. Igraj s prijateljima u multiplayeru, skupljaj zlatne vijke i otkljucaj Premium.
 
 NAPOMENA: Google ponekad odbije aplikacije koje su samo "omot" oko web stranice. S puno igara i multiplayerom imas dobre sanse, ali nema garancije.
-Ikona je opcenit kontroler, namjerno NE kopija Sonyjevog PlayStationa (zbog zastitnog znaka; Play ih odbija).
+Ikona je nasa nacrtana panda (originalni crtez, nije tudi logo ni zastitni znak).

@@ -10,14 +10,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
 </style></head><body>
-<div class="top">🦶 <span id="sc">0</span> · ❌ <span id="es">0</span>/5</div><canvas id="c"></canvas><div style="position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#6a3d1f;font-weight:800;z-index:5">Dodirni kad noga prođe pored Maxa. Pazi da ti ne pobjegnu!</div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
+<div class="top">🦶 <span id="sc">0</span> · ❌ <span id="es">0</span>/5</div><canvas id="c"></canvas><div style="position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#6a3d1f;font-weight:800;z-index:5">Dodirni kad noga prođe pored pande. Pazi da ti ne pobjegnu!</div><div class="ov" id="ov"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" id="again">Opet!</button></div>
 <script src="../shared/lk.js"></script><script src="../shared/pets.js"></script>
 <script>
 if(PETS.gate()){
 const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
 function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
 const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
-const CL=[["#3b5b8c","#fff"],["#7a4a8a","#f5d0e0"],["#444","#ffe14d"],["#2e7d5b","#fff"],["#c25b3a","#ddd"]],SAY=["AU!","Max!","Pusti me!","Opet?!","Ajme!","Mačkooo!"];
+const CL=[["#3b5b8c","#fff"],["#7a4a8a","#f5d0e0"],["#444","#ffe14d"],["#2e7d5b","#fff"],["#c25b3a","#ddd"]],SAY=["AU!","Panda!","Pusti me!","Opet?!","Ajme!","Pandooo!"];
 let W_=[],sc=0,es=0,sp=0,run=false,bite=0,msg=null,flash=0;
 function start(){W_=[];sc=0;es=0;sp=.6;run=true;$("#sc").textContent=0;$("#es").textContent=0;$("#ov").classList.remove("on")}
 $("#again").onclick=start;
@@ -36,11 +36,11 @@ PETS.loop((dt,t)=>{
   for(const s of[0,1]){const sw=Math.sin(w.ph+s*3.14)*18,lx=w.x+sw;
    x.fillStyle=w.c[0];x.fillRect(lx-14,gy-170+j,28,120);x.fillStyle=w.c[1];x.fillRect(lx-13,gy-52+j,26,40);x.fillStyle="#f0c9a6";x.beginPath();x.ellipse(lx+6,gy-8+j,24,10,0,0,7);x.fill()}}
  bite=Math.max(0,bite-dt);flash=Math.max(0,flash-dt);
- PETS.drawMax(x,mxp(),gy+S*.12,S,{mouth:bite>0?1:0,t:t,fat:1.05,blink:Math.sin(t*1.3)>.98,lx:3,ly:0});
+ PETS.drawPanda(x,mxp(),gy+S*.12,S,{mouth:bite>0?1:0,t:t,fat:1.05,blink:Math.sin(t*1.3)>.98,lx:3,ly:0});
  if(msg){msg.l-=dt;if(msg.l<=0)msg=null;else{x.globalAlpha=msg.l;x.font="900 34px system-ui";x.textAlign="center";x.fillStyle="#d33";x.fillText(msg.t,msg.x,msg.y-(1-msg.l)*40);x.globalAlpha=1}}
  if(flash>0){x.fillStyle="rgba(255,0,0,"+flash*.3+")";x.fillRect(0,0,W,H)}
 });
-over("Popikaj gležnjeve 🦶","Max voli popikavati Lukasa dok hoda. Dodirni (ili Space) kad noga prođe pored njega.");$("#again").textContent="Kreni!";
+over("Popikaj gležnjeve 🦶","Panda voli popikavati prolaznike. Dodirni (ili Space) kad noga prođe pored nje.");$("#again").textContent="Kreni!";
 
 }
 </script></body></html>

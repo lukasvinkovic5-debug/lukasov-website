@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Fućkanje</title><style>
+<title>Pandina pjesma</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Comic Sans MS",Arial,sans-serif;background:linear-gradient(#e6f7ff,#9fd6ee)}
 .top{position:fixed;top:38px;left:0;right:0;text-align:center;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);z-index:5;pointer-events:none}
@@ -16,18 +16,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 if(PETS.gate()){
 const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
 function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
-const fc=$("#fc").getContext("2d");let mouth=0;PETS.loop((dt,t)=>{fc.clearRect(0,0,230,230);mouth=Math.max(0,mouth-dt*3);PETS.drawFlekan(fc,115,224,200,{mouth,t})});
+const fc=$("#fc").getContext("2d");let mouth=0;PETS.loop((dt,t)=>{fc.clearRect(0,0,230,230);mouth=Math.max(0,mouth-dt*3);PETS.drawPanda(fc,115,224,196,{mouth,t})});
 const COL=["#4cc76a","#ff5c6c","#ffd23a","#4c9cff"],FQ=[[1300,1700],[1500,1900],[1750,2200],[2000,2500]];
-const pd=$("#pd");const pads=COL.map((c,i)=>{const b=document.createElement("button");b.className="p";b.style.background=c;b.textContent=["🥒","🍎","🥕","🫐"][i];b.onclick=()=>press(i);pd.append(b);return b});
+const pd=$("#pd");const pads=COL.map((c,i)=>{const b=document.createElement("button");b.className="p";b.style.background=c;b.textContent=["🎋","🍎","🍐","🫐"][i];b.onclick=()=>press(i);pd.append(b);return b});
 let seq,pos,lock,run=false;
 function snd(i){PETS.tone(FQ[i][0],.14,"square",.05,FQ[i][1]);setTimeout(()=>PETS.tone(FQ[i][1],.12,"square",.05,FQ[i][1]*1.15),120)}
 function flash(i){pads[i].classList.add("on");mouth=1;snd(i);setTimeout(()=>pads[i].classList.remove("on"),320)}
-function play(){lock=true;pos=0;$("#hint").textContent="Slušaj Flekana…";let k=0;(function s(){if(k>=seq.length){lock=false;$("#hint").textContent="Sada ti!";return}flash(seq[k++]);setTimeout(s,Math.max(320,620-seq.length*14))})()}
+function play(){lock=true;pos=0;$("#hint").textContent="Slušaj pandu…";let k=0;(function s(){if(k>=seq.length){lock=false;$("#hint").textContent="Sada ti!";return}flash(seq[k++]);setTimeout(s,Math.max(320,620-seq.length*14))})()}
 function add(){seq.push(Math.floor(Math.random()*4));setTimeout(play,800)}
 function start(){seq=[];run=true;$("#sc").textContent=0;$("#ov").classList.remove("on");add()}
-function press(i){if(lock||!run)return;flash(i);if(i!==seq[pos]){run=false;PETS.bad();const n=seq.length-1;PETS.best("flfuk",n);if(n>=7)PETS.reward();setTimeout(()=>over("Flekan se zbunio 🥒","Zapamtio si niz od <b>"+n+"</b>. Rekord: "+PETS.best("flfuk")+(n>=7?"<br>🔩 +1 zlatni vijak":"")),600);return}
+function press(i){if(lock||!run)return;flash(i);if(i!==seq[pos]){run=false;PETS.bad();const n=seq.length-1;PETS.best("flfuk",n);if(n>=7)PETS.reward();setTimeout(()=>over("Panda se zbunila 🎋","Zapamtio si niz od <b>"+n+"</b>. Rekord: "+PETS.best("flfuk")+(n>=7?"<br>🔩 +1 zlatni vijak":"")),600);return}
  pos++;if(pos===seq.length){$("#sc").textContent=seq.length;lock=true;$("#hint").textContent="Bravo!";PETS.wheek();add()}}
-$("#again").onclick=start;over("Fućkanje 🎶","Flekan fućka niz tonova. Zapamti ih i ponovi istim redom!");$("#again").textContent="Kreni!";
+$("#again").onclick=start;over("Pandina pjesma 🎶","Panda pjeva niz tonova. Zapamti ih i ponovi istim redom!");$("#again").textContent="Kreni!";
 
 }
 </script></body></html>

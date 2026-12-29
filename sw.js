@@ -1,4 +1,4 @@
-// Lukasov hub: mreža prvo, a cijela stranica se sprema u keš pa radi i offline. Popis datoteka je u offline.json (pravi ga mkoffline.py).
+// Breeze Panda: mreža prvo, a cijela stranica se sprema u keš pa radi i offline. Popis datoteka je u offline.json (pravi ga mkoffline.py).
 var C="lhub-v2",D="lhub-data";
 function precache(){return fetch("offline.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
  return caches.open(D).then(function(c){return caches.match("__ver").then(function(m){return(m?m.text():Promise.resolve("")).then(function(old){

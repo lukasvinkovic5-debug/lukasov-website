@@ -18,7 +18,7 @@ const $=PETS.$,rnd=PETS.rnd,shuffle=PETS.shuffle;
 function over(t,p){$("#ovt").textContent=t;$("#ovp").innerHTML=p;$("#ov").classList.add("on")}
 const cv=$("#c"),x=cv.getContext("2d");let W,H;PETS.fit(cv,(w,h)=>{W=w;H=h});
 let sc=0,ug=0,run=false,ring=null,wait=0,msg=null,eyes=0,mouth=0,shake=0;
-function geo(){const S=Math.min(H*.62,W*.9,420);return{S,cx:W/2,cy:H*.78,nx:W/2,ny:H*.78-S*.45}}
+function geo(){const S=Math.min(H*.62,W*.9,420);return{S,cx:W/2,cy:H*.78,nx:W/2,ny:H*.78-S*.635}}
 function start(){sc=0;ug=0;run=true;ring=null;wait=.6;$("#sc").textContent=0;$("#ug").textContent=0;$("#ov").classList.remove("on")}
 $("#again").onclick=start;
 function tap(){if(!run||!ring)return;const g=geo(),nr=g.S*.07,d=Math.abs(ring.r-nr);let q;
@@ -26,18 +26,18 @@ function tap(){if(!run||!ring)return;const g=geo(),nr=g.S*.07,d=Math.abs(ring.r-
  else if(d<nr*1.6){q=1;msg={t:"Dobro! +1",c:"#3a8a3a"};eyes=.6;PETS.tone(700,.12,"triangle")}
  else{q=0;ug++;msg={t:ring.r>nr?"Prebrzo!":"Prekasno!",c:"#c33"};PETS.bad();shake=.4;$("#ug").textContent=ug}
  msg.l=1;sc+=q;$("#sc").textContent=sc;ring=null;wait=.7;
- if(ug>=3){run=false;PETS.best("flnos",sc);if(sc>=25)PETS.reward();setTimeout(()=>over("Flekan se uvrijedio 😤","Pomazio si ga <b>"+sc+"</b> bodova. Rekord: "+PETS.best("flnos")+(sc>=25?"<br>🔩 +1 zlatni vijak":"")),500)}}
+ if(ug>=3){run=false;PETS.best("flnos",sc);if(sc>=25)PETS.reward();setTimeout(()=>over("Panda se uvrijedila 😤","Pomazio si ju <b>"+sc+"</b> bodova. Rekord: "+PETS.best("flnos")+(sc>=25?"<br>🔩 +1 zlatni vijak":"")),500)}}
 addEventListener("pointerdown",tap);addEventListener("keydown",e=>{if(e.code==="Space")tap()});
 PETS.loop((dt,t)=>{const g=geo();
- if(run){if(ring){ring.r-=ring.v*dt;if(ring.r<g.S*.07*.4){ug++;$("#ug").textContent=ug;msg={t:"Prekasno!",c:"#c33",l:1};PETS.bad();shake=.4;ring=null;wait=.7;if(ug>=3){run=false;PETS.best("flnos",sc);setTimeout(()=>over("Flekan se uvrijedio 😤","Pomazio si ga <b>"+sc+"</b> bodova. Rekord: "+PETS.best("flnos")),500)}}}
+ if(run){if(ring){ring.r-=ring.v*dt;if(ring.r<g.S*.07*.4){ug++;$("#ug").textContent=ug;msg={t:"Prekasno!",c:"#c33",l:1};PETS.bad();shake=.4;ring=null;wait=.7;if(ug>=3){run=false;PETS.best("flnos",sc);setTimeout(()=>over("Panda se uvrijedila 😤","Pomazio si ju <b>"+sc+"</b> bodova. Rekord: "+PETS.best("flnos")),500)}}}
   else{wait-=dt;if(wait<=0){const sp=g.S*(.45+Math.min(.5,sc*.015));ring={r:g.S*.5,v:sp}}}}
  eyes=Math.max(0,eyes-dt*1.5);mouth=Math.max(0,mouth-dt*3);shake=Math.max(0,shake-dt);
  x.clearRect(0,0,W,H);const ox=shake>0?Math.sin(t*60)*6:0;
- PETS.drawFlekan(x,g.cx+ox,g.cy,g.S,{eyes:eyes>.2?"closed":"open",mouth,t});
+ PETS.drawPanda(x,g.cx+ox,g.cy,g.S,{eyes:eyes>.2?"closed":"open",mouth,t});
  if(ring){x.strokeStyle="#ff4f8f";x.lineWidth=5;x.beginPath();x.arc(g.nx,g.ny,Math.max(2,ring.r),0,6.3);x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=3;x.beginPath();x.arc(g.nx,g.ny,g.S*.07,0,6.3);x.stroke()}
  if(msg){msg.l-=dt;if(msg.l<=0)msg=null;else{x.globalAlpha=msg.l;x.font="900 36px system-ui";x.textAlign="center";x.fillStyle=msg.c;x.fillText(msg.t,W/2,H*.2-(1-msg.l)*30);x.globalAlpha=1}}
 });
-over("Boop nosa 💗","Flekan se voli mazati po nosu, ali samo ako to napraviš u pravi tren. Dodirni kad se krug poklopi s nosićem.");$("#again").textContent="Kreni!";
+over("Boop nosa 💗","Panda se voli mazati po nosu, ali samo ako to napraviš u pravi tren. Dodirni kad se krug poklopi s nosićem.");$("#again").textContent="Kreni!";
 
 }
 </script></body></html>

@@ -1,4 +1,4 @@
-/* VR.js - mala WebXR/WebGL2 biblioteka za Lukasove VR igre (Meta Quest preglednik + ekran/miš kao rezerva) */
+/* VR.js - mala WebXR/WebGL2 biblioteka za Breeze Panda VR igre (Meta Quest preglednik + ekran/miš kao rezerva) */
 (function(){"use strict";var VR=window.VR={};
 var M4={
  id:function(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])},

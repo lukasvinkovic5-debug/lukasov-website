@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lukasov Maraton</title><style>
+<title>Panda Maraton</title><style>
 html,body{margin:0;height:100%;background:#0a0716;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif}
 canvas{display:block;width:100vw;height:100vh}
 </style><script src="../shared/mp.js"></script></head><body><canvas id="c"></canvas>
@@ -121,7 +121,7 @@ function draw(){x.setTransform(1,0,0,1,0,0);x.fillStyle="#0a0716";x.fillRect(0,0
  if(G.shake>0)x.translate((R()-.5)*10,(R()-.5)*10);
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b1347");g.addColorStop(1,"#0a0716");x.fillStyle=g;x.fillRect(0,0,W,H);
  bh=[];
- if(G.scene==="menu"){center("🏁",170,80);center("LUKASOV",250,44,"#ffd23a");center("MARATON",296,44,"#ff3d81");x.font="600 15px system-ui";x.fillStyle="#c9c2ea";x.textAlign="center";
+ if(G.scene==="menu"){center("🏁",170,80);center("PANDA",250,44,"#ffd23a");center("MARATON",296,44,"#ff3d81");x.font="600 15px system-ui";x.fillStyle="#c9c2ea";x.textAlign="center";
   ["40 levela. 5 života za sve. Svaki 8. level je BOSS.","Prođeš li cijeli maraton, otključavaš ⭐ PREMIUM račun","i zlatne vijke za cheatove i kozmetiku u igrama.","Checkpoint svaki 8. level (život se vrati +1)."].forEach((t,i)=>x.fillText(t,W/2,350+i*24));
   bh[0]=btn("▶ NOVI POKUŠAJ",450,300);if(G.cp>1)bh[1]=btn("↻ NASTAVI (level "+G.cp+")",520,300);
   x.font="600 12px system-ui";x.fillStyle="#8a82b3";x.fillText(LK.consent()?"Račun: "+(LK.name()||"bez imena")+(LK.premium()?" ⭐":"")+"  ·  🔩 "+LK.bolts():"Prihvati kolačiće da se vijci spremaju",W/2,640)}

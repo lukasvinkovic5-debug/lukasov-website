@@ -1,4 +1,4 @@
-/* Lukasov račun: kolačići, Premium račun, zlatni vijci, trgovina (cheatovi + kozmetika). Sve se sprema u pregledniku (localStorage + kolačić). */
+/* Breeze Panda račun: kolačići, Premium račun, zlatni vijci, trgovina (cheatovi + kozmetika). Sve se sprema u pregledniku (localStorage + kolačić). */
 (function(){
 "use strict";
 var KEY="lk_acc",CK="lk_ck";
@@ -9,17 +9,17 @@ var CAT=[
  {id:"bd_star",g:"site",c:"Značka",n:"Značka ⭐ Zvijezda",d:"Pokazuje se uz tvoje ime",p:3,t:"badge",v:"⭐"},
  {id:"bd_crown",g:"site",c:"Značka",n:"Značka 👑 Kruna",d:"Za prave kraljeve",p:8,t:"badge",v:"👑"},
  {id:"bd_bolt",g:"site",c:"Značka",n:"Značka 🔩 Zlatni vijak",d:"Tvoj zlatni vijak",p:12,t:"badge",v:"🔩"},
- {id:"fl_s_gold",g:"flappy",c:"Skin",n:"Zlatna ptica",d:"Flappy Lukas: sjajni zlatni Lukas",p:5,t:"skin",v:"gold"},
- {id:"fl_s_robot",g:"flappy",c:"Skin",n:"Robot Lukas",d:"Flappy Lukas: metalni robot",p:7,t:"skin",v:"robot"},
- {id:"fl_s_rain",g:"flappy",c:"Skin",n:"Duga Lukas",d:"Flappy Lukas: mijenja boje",p:9,t:"skin",v:"rainbow"},
- {id:"fl_s_ghost",g:"flappy",c:"Skin",n:"Duh Lukas",d:"Flappy Lukas: prozirni duh",p:9,t:"skin",v:"ghost"},
- {id:"fl_s_king",g:"flappy",c:"Skin",n:"Kralj Lukas",d:"Flappy Lukas: s krunom",p:12,t:"skin",v:"king"},
- {id:"fl_c_slow",g:"flappy",c:"Cheat",n:"Usporeno vrijeme",d:"Flappy Lukas: cijevi idu sporije",p:5,t:"cheat"},
- {id:"fl_c_low",g:"flappy",c:"Cheat",n:"Mjesečeva gravitacija",d:"Flappy Lukas: ptica pada sporo",p:5,t:"cheat"},
- {id:"fl_c_wide",g:"flappy",c:"Cheat",n:"Široke rupe",d:"Flappy Lukas: veći razmak među cijevima",p:6,t:"cheat"},
- {id:"fl_c_shield",g:"flappy",c:"Cheat",n:"Štit (3 života)",d:"Flappy Lukas: preživiš 3 udarca",p:8,t:"cheat"},
- {id:"fl_c_double",g:"flappy",c:"Cheat",n:"Dvostruki bodovi",d:"Flappy Lukas: svaka cijev vrijedi 2",p:6,t:"cheat"},
- {id:"fl_c_ghost",g:"flappy",c:"Cheat",n:"Duh mod",d:"Flappy Lukas: prolaziš kroz cijevi",p:15,t:"cheat"},
+ {id:"fl_s_gold",g:"flappy",c:"Skin",n:"Zlatna panda",d:"Flappy Panda: sjajna zlatna panda",p:5,t:"skin",v:"gold"},
+ {id:"fl_s_robot",g:"flappy",c:"Skin",n:"Robot panda",d:"Flappy Panda: metalni robot",p:7,t:"skin",v:"robot"},
+ {id:"fl_s_rain",g:"flappy",c:"Skin",n:"Duga panda",d:"Flappy Panda: mijenja boje",p:9,t:"skin",v:"rainbow"},
+ {id:"fl_s_ghost",g:"flappy",c:"Skin",n:"Duh panda",d:"Flappy Panda: prozirni duh",p:9,t:"skin",v:"ghost"},
+ {id:"fl_s_king",g:"flappy",c:"Skin",n:"Kraljevska panda",d:"Flappy Panda: s krunom",p:12,t:"skin",v:"king"},
+ {id:"fl_c_slow",g:"flappy",c:"Cheat",n:"Usporeno vrijeme",d:"Flappy Panda: cijevi idu sporije",p:5,t:"cheat"},
+ {id:"fl_c_low",g:"flappy",c:"Cheat",n:"Mjesečeva gravitacija",d:"Flappy Panda: panda pada sporo",p:5,t:"cheat"},
+ {id:"fl_c_wide",g:"flappy",c:"Cheat",n:"Široke rupe",d:"Flappy Panda: veći razmak među cijevima",p:6,t:"cheat"},
+ {id:"fl_c_shield",g:"flappy",c:"Cheat",n:"Štit (3 života)",d:"Flappy Panda: preživiš 3 udarca",p:8,t:"cheat"},
+ {id:"fl_c_double",g:"flappy",c:"Cheat",n:"Dvostruki bodovi",d:"Flappy Panda: svaka cijev vrijedi 2",p:6,t:"cheat"},
+ {id:"fl_c_ghost",g:"flappy",c:"Cheat",n:"Duh mod",d:"Flappy Panda: prolaziš kroz cijevi",p:15,t:"cheat"},
  {id:"gt_speedy",g:"crogta",c:"Cheat",n:"Superauto",d:"CroGTA: dobiješ najbrži auto",p:4,t:"cheat",k:"speedy"},
  {id:"gt_tank",g:"crogta",c:"Cheat",n:"Tenk",d:"CroGTA: dobiješ tenk",p:8,t:"cheat",k:"tank"},
  {id:"gt_heli",g:"crogta",c:"Cheat",n:"Helikopter",d:"CroGTA: dobiješ helikopter",p:8,t:"cheat",k:"heli"},
@@ -85,7 +85,7 @@ var CAT=[
  {id:"gj_nitro",g:"crogorje",c:"Cheat",n:"Nitro",d:"CroGorje: nagli ubrzaj",p:4,t:"cheat",k:"nitro"},
  {id:"gj_stop",g:"crogorje",c:"Cheat",n:"Stani odmah",d:"CroGorje: auto stane",p:2,t:"cheat",k:"stop"}
 ];
-var GN={site:"Stranica",flappy:"Flappy Lukas",crogta:"CroGTA",crocraft:"CroCraft",crolegende:"CroLegende 3D",croplatformer:"CroPlatformer",crogalebi:"CroGalebi",croribar:"CroRibar",crodrift:"CroDrift",crogorje:"CroGorje"};
+var GN={site:"Stranica",flappy:"Flappy Panda",crogta:"CroGTA",crocraft:"CroCraft",crolegende:"CroLegende 3D",croplatformer:"CroPlatformer",crogalebi:"CroGalebi",croribar:"CroRibar",crodrift:"CroDrift",crogorje:"CroGorje"};
 function defAcc(){return{v:1,name:"",prem:false,bolts:0,total:0,own:{},on:{},eq:{},cp:1,made:0}}
 var acc=defAcc(),consent=false,handlers={},cbs=[],game="site";
 function rid(){var a="abcdefghijklmnopqrstuvwxyz0123456789",r="";for(var i=0;i<14;i++)r+=a[Math.floor(Math.random()*a.length)];return r}
@@ -113,7 +113,7 @@ var LK=window.LK={
  eq:function(grp){return acc.eq[grp]||""},
  addBolts:function(n){n=Math.floor(n);if(n<=0)return;acc.bolts+=n;acc.total+=n;save();toast("+"+n+" 🔩 zlatnih vijaka");fire()},
  unlockPremium:function(){acc.earned=true;if(!acc.prem){acc.prem=true;if(!acc.name)acc.name="Igrač";acc.bolts+=50;acc.total+=50;save();toast("🏆 PREMIUM RAČUN OTKLJUČAN! +50 🔩");fire()}else save()},
- setGrant:function(on,nm){if(on){if(!acc.prem){acc.prem=true;acc.gr=1;if(!acc.name)acc.name=(nm||"Igrač").slice(0,16);if(!acc.gb){acc.gb=1;acc.bolts+=50;acc.total+=50}save();toast("⭐ Lukas ti je dao PREMIUM! +50 🔩");fire()}}else if(acc.gr&&!acc.earned&&acc.prem){acc.prem=false;acc.gr=0;save();fire()}},
+ setGrant:function(on,nm){if(on){if(!acc.prem){acc.prem=true;acc.gr=1;if(!acc.name)acc.name=(nm||"Igrač").slice(0,16);if(!acc.gb){acc.gb=1;acc.bolts+=50;acc.total+=50}save();toast("⭐ Admin ti je dao PREMIUM! +50 🔩");fire()}}else if(acc.gr&&!acc.earned&&acc.prem){acc.prem=false;acc.gr=0;save();fire()}},
  setCheckpoint:function(n){if(n>acc.cp){acc.cp=n;save()}},
  checkpoint:function(){return acc.cp||1},
  toast:function(t){toast(t)},
@@ -153,20 +153,20 @@ var panel=null,tab="acc";
 function openPanel(t){if(panel)return;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}tab=t||(game!=="site"&&LK.premium()?"ch":"acc");panel=document.createElement("div");panel.className="lkp";panel.onclick=function(e){if(e.target===panel)closePanel()};document.body.appendChild(panel);render()}
 function closePanel(){if(panel){panel.remove();panel=null}}
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
-function render(){if(!panel)return;var h='<div><button class="x" id="lkx">✕</button><h2>🔩 Lukasov račun</h2>';
+function render(){if(!panel)return;var h='<div><button class="x" id="lkx">✕</button><h2>🔩 Breeze Panda račun</h2>';
  h+='<div class="t"><button data-t="acc" class="'+(tab==="acc"?"on":"")+'">Račun</button><button data-t="shop" class="'+(tab==="shop"?"on":"")+'">Trgovina</button><button data-t="ch" class="'+(tab==="ch"?"on":"")+'">Moji cheatovi</button><button data-t="code" class="'+(tab==="code"?"on":"")+'">Prijenos</button></div>';
  if(!consent){h+='<p>Za račun i zlatne vijke treba prihvatiti kolačiće (sprema se samo u tvom pregledniku).</p><button class="bt g" id="lkc">🍪 Prihvaćam kolačiće</button>'}
  else if(tab==="acc"){
-  if(!acc.name){h+='<p>Napravi račun: upiši nadimak. Zlatne vijke možeš skupljati odmah, a <b>Premium</b> otključavaš prolaskom igre <b>Lukasov Maraton</b> (40 levela, JAKO teška).</p><input id="lkn" maxlength="16" placeholder="Tvoj nadimak"><p><button class="bt g" id="lkm">Napravi račun</button></p>'}
+  if(!acc.name){h+='<p>Napravi račun: upiši nadimak. Zlatne vijke možeš skupljati odmah, a <b>Premium</b> otključavaš prolaskom igre <b>Panda Maraton</b> (40 levela, JAKO teška).</p><input id="lkn" maxlength="16" placeholder="Tvoj nadimak"><p><button class="bt g" id="lkm">Napravi račun</button></p>'}
   else{h+='<div class="row"><div><b>'+esc(acc.name)+' '+(acc.eq.badge||"")+'</b><small>'+(acc.prem?"⭐ PREMIUM račun":"Besplatni račun (Premium se otključava u Maratonu)")+'</small></div><div style="font-size:22px;font-weight:900;color:#ffd23a">🔩 '+acc.bolts+'</div></div><p>Ukupno skupljeno: '+acc.total+' 🔩 · Maraton checkpoint: level '+(acc.cp||1)+'/40</p>';
-   if(!acc.prem)h+='<p><a class="bt g" style="text-decoration:none;display:inline-block" href="'+base()+'maraton/index.html">🏁 Kreni u Lukasov Maraton</a></p>'}}
+   if(!acc.prem)h+='<p><a class="bt g" style="text-decoration:none;display:inline-block" href="'+base()+'maraton/index.html">🏁 Kreni u Panda Maraton</a></p>'}}
  else if(tab==="shop"){
-  if(!acc.prem)h+='<p>🔒 Trgovina je samo za <b>Premium</b> račune. Prođi Lukasov Maraton da je otključaš. Vijke ćeš zadržati.</p>';
+  if(!acc.prem)h+='<p>🔒 Trgovina je samo za <b>Premium</b> račune. Prođi Panda Maraton da je otključaš. Vijke ćeš zadržati.</p>';
   var gs=["site","flappy","crogta","crocraft","crolegende","croplatformer","crogalebi","croribar","crodrift","crogorje"];gs.forEach(function(g){h+='<h2 style="font-size:17px;margin-top:14px">'+GN[g]+'</h2>';CAT.filter(function(c){return c.g===g}).forEach(function(c){var own=!!acc.own[c.id];
    h+='<div class="row"><div><b>'+c.c+': '+c.n+'</b><small>'+c.d+'</small></div>'+(own?'<span style="color:#7dffb0;font-weight:800">✔ tvoje</span>':'<button class="bt g" data-b="'+c.id+'" '+((!acc.prem||acc.bolts<c.p)?"disabled":"")+'>'+c.p+' 🔩</button>')+'</div>'})})}
  else if(tab==="ch"){
   var mine=CAT.filter(function(c){return c.g===game&&acc.own[c.id]&&acc.prem});
-  if(game==="site"){h+='<p>Otvori ovaj izbornik unutar igre (Flappy Lukas ili CroGTA) da vidiš cheatove za tu igru. Ovdje možeš namjestiti temu i značku.</p>';
+  if(game==="site"){h+='<p>Otvori ovaj izbornik unutar igre (Flappy Panda ili CroGTA) da vidiš cheatove za tu igru. Ovdje možeš namjestiti temu i značku.</p>';
    CAT.filter(function(c){return c.g==="site"&&acc.own[c.id]&&acc.prem}).forEach(function(c){var on=(c.t==="theme"&&acc.eq.theme===c.v)||(c.t==="badge"&&acc.eq.badge===c.v);h+='<div class="row"><div><b>'+c.n+'</b></div><button class="bt'+(on?" g":"")+'" data-e="'+c.id+'">'+(on?"Uključeno":"Uključi")+'</button></div>'})}
   else{h+='<h2 style="font-size:17px">'+GN[game]+'</h2>';if(!mine.length)h+='<p>Još nemaš ništa za ovu igru. Kupi u Trgovini (treba Premium).</p>';
    mine.forEach(function(c){var tog=(c.t==="skin");var on=tog?acc.eq["skin_"+c.g]===c.v:!!acc.on[c.id];
@@ -196,7 +196,7 @@ function showBan(){var on=false;try{on=localStorage.getItem("lk_ban")==="1"}catc
 setTimeout(showBan,300);
 var banner=null;
 function hideBanner(){if(banner){banner.remove();banner=null}}
-function showBanner(){if(consent||banner)return;banner=el('<div class="lkc"><span>🍪 Ova stranica koristi kolačiće za <b>Lukasov račun</b>, zlatne vijke i otključane stvari. Spremaju se samo u tvom pregledniku.</span><span><button class="bt g" id="lka" style="border:0;border-radius:12px;padding:9px 14px;font:800 14px system-ui;background:#ffd23a;color:#2a1a00;cursor:pointer">Prihvaćam</button></span></div>');
+function showBanner(){if(consent||banner)return;banner=el('<div class="lkc"><span>🍪 Ova stranica koristi kolačiće za <b>Breeze Panda račun</b>, zlatne vijke i otključane stvari. Spremaju se samo u tvom pregledniku.</span><span><button class="bt g" id="lka" style="border:0;border-radius:12px;padding:9px 14px;font:800 14px system-ui;background:#ffd23a;color:#2a1a00;cursor:pointer">Prihvaćam</button></span></div>');
  document.body.appendChild(banner);banner.querySelector("#lka").onclick=function(){LK.giveConsent();hideBanner();if(!acc.name)setTimeout(function(){openPanel("acc")},300)}}
 load();
 addEventListener("keydown",function(e){if(e.code==="F4"&&game!=="site"){e.preventDefault();panel?closePanel():openPanel()}});

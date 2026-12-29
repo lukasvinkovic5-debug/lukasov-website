@@ -223,14 +223,14 @@ function drawBrush(){tx.clearRect(0,0,tc.width,tc.height);if(!BR.on)return;var w
  tx.save();tx.translate(BR.cx,BR.cy);tx.rotate(-.5);tx.fillStyle="#2a79e0";tx.fillRect(-12,-8,230,16);tx.fillStyle="#fff";tx.fillRect(-26,-12,36,24);tx.fillStyle="#9dd6ff";for(var i=0;i<6;i++)tx.fillRect(-24+i*6,-18,3,8);tx.restore()}
 /* ---------- TV ---------- */
 var tvVideo=document.createElement("video");tvVideo.src="tv.mp4";tvVideo.loop=true;tvVideo.playsInline=true;tvVideo.preload="auto";tvVideo.muted=false;tvVideo.volume=.6;var tvOK=false;tvVideo.addEventListener("canplay",function(){tvOK=true});tvVideo.addEventListener("error",function(){tvOK=false});
-var CH=["Lukas TV (trailer)","Crtići","Vrijeme","Retro igra"];
+var CH=["Breeze TV (trailer)","Crtići","Vrijeme","Retro igra"];
 function setTV(on){tv.on=on;if(!on){try{tvVideo.pause()}catch(e){}tvScreenOff();msg("TV ugašen")}else{msg("TV: "+CH[tv.ch]);if(tv.ch===0)playVid()}SND.click()}
 function playVid(){try{tvVideo.volume=tv.vol;var p=tvVideo.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function tvScreenOff(){var c=E.tvCtx;c.fillStyle="#050507";c.fillRect(0,0,320,180)}tvScreenOff();
 function nextCh(){tv.ch=(tv.ch+1)%CH.length;if(tv.ch!==0){try{tvVideo.pause()}catch(e){}}else playVid();msg("Program: "+CH[tv.ch])}
 var snake=[[10,8],[9,8],[8,8]],sdir=[1,0],apple=[16,6],stT=0;
 function tvDraw(t,dt){var c=E.tvCtx;if(!tv.on)return;
- if(tv.ch===0){if(tvOK&&tvVideo.readyState>=2){c.drawImage(tvVideo,0,0,320,180)}else{c.fillStyle="#102a60";c.fillRect(0,0,320,180);c.fillStyle="#fff";c.font="bold 20px Arial";c.textAlign="center";c.fillText("LUKAS TV",160,86);c.font="12px Arial";c.fillText(tvOK?"učitavanje...":"(trailer nije dostupan)",160,108)}}
+ if(tv.ch===0){if(tvOK&&tvVideo.readyState>=2){c.drawImage(tvVideo,0,0,320,180)}else{c.fillStyle="#102a60";c.fillRect(0,0,320,180);c.fillStyle="#fff";c.font="bold 20px Arial";c.textAlign="center";c.fillText("BREEZE TV",160,86);c.font="12px Arial";c.fillText(tvOK?"učitavanje...":"(trailer nije dostupan)",160,108)}}
  else if(tv.ch===1){var g=c.createLinearGradient(0,0,0,180);g.addColorStop(0,"#7fd3ff");g.addColorStop(1,"#cdf5ff");c.fillStyle=g;c.fillRect(0,0,320,180);c.fillStyle="#7bd45a";c.fillRect(0,140,320,40);
   for(var i=0;i<3;i++){var bx=160+Math.sin(t*1.3+i*2.1)*110,by=110-Math.abs(Math.sin(t*2.2+i))*60;c.fillStyle=["#ff5a7a","#ffd24a","#a855d6"][i];c.beginPath();c.arc(bx,by,18,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(bx-6,by-4,4,0,7);c.arc(bx+6,by-4,4,0,7);c.fill();c.fillStyle="#222";c.beginPath();c.arc(bx-6,by-4,1.8,0,7);c.arc(bx+6,by-4,1.8,0,7);c.fill()}
   c.fillStyle="#fff";c.font="bold 18px Arial";c.textAlign="center";c.fillText("CRTIĆI",160,26)}
