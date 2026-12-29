@@ -176,6 +176,8 @@ VR.create=function(o){
   app.hands.forEach(function(h){h.ok=false});
   for(var k=0;k<s.inputSources.length;k++){var src=s.inputSources[k],idx=src.handedness==="left"?0:src.handedness==="right"?1:-1;if(idx<0||!src.gamepad||!src.targetRaySpace)continue;
    var rp=frame.getPose(src.targetRaySpace,ref);if(!rp)continue;var gpz=src.gripSpace?frame.getPose(src.gripSpace,ref):null,gm=(gpz||rp).transform.matrix,rm=rp.transform.matrix,h=app.hands[idx];
+   /* duge ruke (opcija armScale): ruke se produze od tocke ispod glave (ramena) */
+   if(o.armScale&&o.armScale!==1){var kS=o.armScale,pv=[hl[0],hl[1]-.15,hl[2]];var ext=function(m){var c=new Float32Array(m);c[12]=pv[0]+(m[12]-pv[0])*kS;c[13]=pv[1]+(m[13]-pv[1])*kS;c[14]=pv[2]+(m[14]-pv[2])*kS;return c};gm=ext(gm);rm=ext(rm)}
    app._src[idx]=src;h.ok=true;var gpd=src.gamepad,B=gpd.buttons,ax=gpd.axes;
    h.pos=wp([gm[12],gm[13],gm[14]]);h.rpos=wp([rm[12],rm[13],rm[14]]);h.dir=wd([-rm[8],-rm[9],-rm[10]]);h.M=M4.mul(rigM(),gm);h.lpos=[gm[12],gm[13],gm[14]];h._gm=gm;h._rl=[rm[12],rm[13],rm[14]];
    edges(h,B[0]?B[0].value:0,B[1]?B[1].value:0);h.a=!!(B[4]&&B[4].pressed);h.b=!!(B[5]&&B[5].pressed);
