@@ -1,0 +1,66 @@
+# Salje stranicu na MyDataKnox (FTP) nakon svake promjene na GitHubu.
+# Ne radi nista dok se u Settings > Secrets and variables > Actions ne dodaju:
+#   FTP_SERVER   (samo adresa, npr. ftp.vasadomena.hr)
+#   FTP_USERNAME
+#   FTP_PASSWORD
+# FTP racun mora vidjeti SAMO folder poddomene. Zastita ispod zaustavi slanje
+# ako u tom folderu ima nesto drugo (npr. webshop).
+name: Deploy to MyDataKnox
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - name: Skip if the FTP secrets are not set yet
+        if: env.FTP_SERVER == ''
+        run: echo "FTP secrets are not set yet, so nothing was sent. Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD under Settings > Secrets and variables > Actions."
+
+      - name: Get the website code
+        if: env.FTP_SERVER != ''
+        uses: actions/checkout@v4
+
+      - name: Safety check (folder must be empty or this website, protects the webshop)
+        if: env.FTP_SERVER != ''
+        run: |
+          set -e
+          LIST=$(curl -sS --ssl-reqd -k --user "$FTP_USERNAME:$FTP_PASSWORD" --list-only "ftp://$FTP_SERVER/")
+          echo "Files in the FTP folder:"
+          echo "$LIST" | head -40
+          if echo "$LIST" | grep -qxE 'offline\.json|\.ftp-deploy-sync-state\.json'; then
+            echo "This is the website folder, OK."
+            exit 0
+          fi
+          OTHER=$(echo "$LIST" | grep -vxE '\.|\.\.|cgi-bin|\.well-known|lukasov-website|error_log|' || true)
+          if [ -n "$OTHER" ]; then
+            echo "::error::The FTP folder already contains other files (maybe the webshop). Nothing was sent. Make a separate FTP account whose folder is ONLY the subdomain folder."
+            exit 1
+          fi
+          echo "The folder is empty, OK."
+
+      - name: Upload the website
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
