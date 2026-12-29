@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Lemurija VR</title>
 <style>
@@ -19,27 +19,27 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="msg"></div>
 <div id="ov">
 <h1>🦎 Lemurija VR</h1>
-<p>Originalna VR igra kretanja kandžama: uhvati zrak (<b>grip</b>) i povuci ruku prema sebi da se zamahneš, kao pravo penjanje/kretanje. Na ekranu: WASD + miš, tipke po modu.</p>
-<p>Odaberi mod:</p>
+<p>An original VR claw-movement game: grab the air (<b>grip</b>) and pull your hand toward you to swing, just like real climbing/brachiating. On screen: WASD + mouse, extra keys per mode.</p>
+<p>Choose a mode:</p>
 <div class="row" id="modes">
- <button class="pick" data-m="rudnik">⛏️ Rudnik</button>
- <button class="pick" data-m="lovac">👻 Lovac</button>
- <button class="pick" data-m="splash">💧 Nema Pljuska</button>
+ <button class="pick" data-m="rudnik">⛏️ Mine</button>
+ <button class="pick" data-m="lovac">👻 Hunter</button>
+ <button class="pick" data-m="splash">💧 No Splash</button>
  <button class="pick" data-m="pvp">⚔️ PvP Arena</button>
  <button class="pick" data-m="sandbox">🧩 Sandbox</button>
 </div>
 <p id="modedesc" style="min-height:40px"></p>
-<div class="row"><button id="vrb" style="display:none">🥽 Uđi u VR</button><button id="fb" class="alt">🖥️ Igraj na ekranu</button><button id="bk" class="alt">← Natrag</button></div>
+<div class="row"><button id="vrb" style="display:none">🥽 Enter VR</button><button id="fb" class="alt">🖥️ Play on screen</button><button id="bk" class="alt">← Back</button></div>
 <div id="vrnote"></div></div>
 <script src="../shared/mp.js"></script>
 <script src="../shared/vr.js"></script>
 <script>
 var MODE="rudnik";
-var DESC={rudnik:"Skupljaj svjetleće Iskre po špilji kandžom i nosi ih do Pretvarača. Nosiš najviše 3 odjednom.",
- lovac:"Multiplayer: jedan igrač postaje Sjenovid i lovi ostale. Svakih 45s sonar otkrije gdje je. Uhvaćeni čekaju novi krug.",
- splash:"Platforme tonu kad staneš na njih. Preživi što duže bez pada u kiselinu — svaki krug je teže.",
- pvp:"Multiplayer borba kandžama 1 na 1 ili više igrača. Trigger blizu protivnika = udarac.",
- sandbox:"Slobodno istraživanje i vježbanje kretanja, bez pravila i bez poraza."};
+var DESC={rudnik:"Collect glowing Shards around the cave with your claw and carry them to the Converter. You can carry up to 3 at once.",
+ lovac:"Multiplayer: one player becomes the Shadewraith and hunts the rest. Every 45s a sonar ping reveals where it is. Caught players wait for the next round.",
+ splash:"Platforms sink when you stand on them. Survive as long as you can without falling into the acid — each round gets harder.",
+ pvp:"Multiplayer claw combat, 1v1 or more. Trigger near an opponent = hit.",
+ sandbox:"Free roam and movement practice, no rules and no losing."};
 document.querySelectorAll(".pick").forEach(function(b){b.onclick=function(){MODE=b.dataset.m;document.querySelectorAll(".pick").forEach(function(x){x.classList.toggle("on",x===b)});document.getElementById("modedesc").textContent=DESC[MODE]}});
 document.querySelector('.pick[data-m="rudnik"]').classList.add("on");document.getElementById("modedesc").textContent=DESC.rudnik;
 
@@ -50,12 +50,12 @@ var app,ORE=[],carry=0,score=0,convPos=[0,1.1,0],pan,oreMesh,convMesh,sparkMesh,
 var msgEl=document.getElementById("msg");
 function msg(t,ms){msgEl.textContent=t;msgEl.style.display=t?"block":"none";if(ms)setTimeout(function(){if(msgEl.textContent===t)msgEl.style.display="none"},ms)}
 
-/* ---- Lovac (monstrum lov) stanje ---- */
+/* ---- Hunter (monster chase) state ---- */
 var LOVAC_DUR=110000;
 var round={monster:"",start:0,dur:LOVAC_DUR,ping:0},iAmCaught=false,caughtUntil=0,lastCatch=0,sonarT=0;
-/* ---- Nema Pljuska stanje ---- */
+/* ---- No Splash state ---- */
 var plat=[],splashHp=100,splashRound=0,splashT=0,splashDead=false;
-/* ---- PvP stanje ---- */
+/* ---- PvP state ---- */
 var pvpHp=100,pvpKo=0,pvpKb=0,pvpInv=0,pvpHitSeq=0,pvpHitStr="",pvpSeenHit={};
 
 function startApp(){
@@ -91,10 +91,10 @@ function connectMP(){
   if(MODE==="lovac"){s.mon=(round.monster===MP.me())?1:0;s.caught=iAmCaught?1:0}
   if(MODE==="pvp"){s.hp=pvpHp;s.ko=pvpKo;s.inv=pvpInv>0?1:0;s.hit=pvpHitStr}
   return s;
- },{rate:140,gid:"lemurija",info:function(r){if(!r)return"";if(MODE==="lovac")return (r.mon||0)>.5?"Sjenovid":((r.caught||0)>.5?"ulovljen":"");if(MODE==="pvp")return"❤"+Math.max(0,Math.round(r.hp||0))+" · KO "+(r.ko||0);return""}});
+ },{rate:140,gid:"lemurija",info:function(r){if(!r)return"";if(MODE==="lovac")return (r.mon||0)>.5?"Shadewraith":((r.caught||0)>.5?"caught":"");if(MODE==="pvp")return"❤"+Math.max(0,Math.round(r.hp||0))+" · KO "+(r.ko||0);return""}});
 }
 
-/* =================== RUDNIK =================== */
+/* =================== MINE =================== */
 function initRudnik(){
  function spawnOre(){var a=rnd(0,6.283),r=rnd(2,20),h=rnd(.4,4.2);ORE.push({p:[Math.cos(a)*r,h,Math.sin(a)*r],ph:rnd(0,6),taken:false})}
  for(var i=0;i<26;i++)spawnOre();
@@ -110,7 +110,7 @@ function tickRudnik(dt){
  if(!app.inVR&&app.keys&&app.keys.KeyE){if(!app._eLock){app._eLock=true;var k2=nearestOre(app.head.pos,1.1);if(k2>=0&&carry<3){ORE[k2].taken=true;carry++;app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k2].p)}}}else app._eLock=false;
  if(carry>0&&app.dist(app.head.pos,convPos)<2.0){score+=carry;if(score>HS){HS=score;try{localStorage.setItem(HSkey("rudnik"),HS)}catch(e){}}app.beep(1200,.18,"sine",.22);carry=0}
  if(ORE.filter(function(q){return !q.taken}).length<16)app._rudnikSpawn();
- pan.text([{t:"💠 Nosiš: "+carry+"/3   Bodovi: "+score,s:34,c:"#5fd0ff"},{t:"Najbolje: "+HS,s:24,c:"#9ad"},{t:"Odnesi Iskre do Pretvarača",s:22}]);
+ pan.text([{t:"💠 Carrying: "+carry+"/3   Score: "+score,s:34,c:"#5fd0ff"},{t:"Best: "+HS,s:24,c:"#9ad"},{t:"Bring the Shards to the Converter",s:22}]);
 }
 function drawRudnik(a){
  a.draw(convMesh,VR.M4.tr(convPos[0],0,convPos[2]),[1,1,1]);
@@ -118,9 +118,9 @@ function drawRudnik(a){
  a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
 }
 
-/* =================== LOVAC =================== */
+/* =================== HUNTER =================== */
 function initLovac(){round={monster:"",start:Math.floor(Date.now()/LOVAC_DUR)*LOVAC_DUR,dur:LOVAC_DUR,ping:0}}
-/* svi klijenti neovisno racunaju istog lovca iz trenutnog popisa igraca - bez glasanja/lidera, pa nema utrke */
+/* every client independently computes the same hunter from the current player list - no voting/leader, so no race */
 function pickMonster(now){var ids=MP.list().map(function(p){return p.id}).concat([MP.me()]);ids.sort();
  var ri=Math.floor(now/LOVAC_DUR);return ids[ri%ids.length]}
 function tickLovac(dt){
@@ -129,7 +129,7 @@ function tickLovac(dt){
  var peers=MP.list();
  var iAmMonster=round.monster===MP.me();
  var left=Math.max(0,round.dur-(now-round.start));
- /* hvatanje je dodirom: zrtva sama otkriva da je blizu lovca (klijent kojem vjerujemo za vlastito stanje) */
+ /* catching is by touch: the victim's own client detects it's close to the hunter (we trust each client for its own state) */
  if(!iAmMonster){
   var monP=peers.find(function(p){return p.id===round.monster});
   if(iAmCaught&&now>caughtUntil)iAmCaught=false;
@@ -137,20 +137,20 @@ function tickLovac(dt){
  }
  var elapsed=now-round.start,sonarNow=(elapsed%45000)<3000;
  var m;
- if(iAmMonster)m=iAmCaught?"":"👻 Ti si Sjenovid! Love ih rukom izbliza. Preostalo: "+Math.ceil(left/1000)+"s";
- else if(iAmCaught)m="🕸️ Ulovljen! Čekaj novi krug ("+Math.ceil((caughtUntil-now)/1000)+"s)";
- else m="🏃 Bježi od Sjenovida! Preostalo: "+Math.ceil(left/1000)+"s";
- pan.text([{t:m,s:24,c:iAmMonster?"#ff6a6a":"#5fd0ff"},{t:"Igrača u sobi: "+(peers.length+1),s:22,c:"#aad"},{t:sonarNow?"📡 SONAR: Sjenovid otkriven!":"",s:20,c:"#ffd23a"}]);
+ if(iAmMonster)m=iAmCaught?"":"👻 You are the Shadewraith! Catch them by hand up close. Time left: "+Math.ceil(left/1000)+"s";
+ else if(iAmCaught)m="🕸️ Caught! Wait for the next round ("+Math.ceil((caughtUntil-now)/1000)+"s)";
+ else m="🏃 Run from the Shadewraith! Time left: "+Math.ceil(left/1000)+"s";
+ pan.text([{t:m,s:24,c:iAmMonster?"#ff6a6a":"#5fd0ff"},{t:"Players in room: "+(peers.length+1),s:22,c:"#aad"},{t:sonarNow?"📡 SONAR: Shadewraith revealed!":"",s:20,c:"#ffd23a"}]);
 }
 function drawLovac(a){
- a.draw(convMesh,VR.M4.tr(0,-99,0),[1,1,1]); /* sakriven, nema pretvaraca u ovom modu */
+ a.draw(convMesh,VR.M4.tr(0,-99,0),[1,1,1]); /* hidden, no converter in this mode */
  MP.list().forEach(function(p){var isM=p.id===round.monster;var col=isM?[.8,.25,.3]:[.5,.8,.9];
   a.draw(lemurMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),col,isM?.3:0);
   a.draw(shadowMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
  a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
 }
 
-/* =================== NEMA PLJUSKA =================== */
+/* =================== NO SPLASH =================== */
 function initSplash(){
  plat=[];var n=18;for(var i=0;i<n;i++){var a=i/n*6.283,r=6+((i%3)*1.4);plat.push({p:[Math.cos(a)*r,1.0,Math.sin(a)*r],sink:0,gone:false,t:rnd(0,3)})}
  splashHp=100;splashRound=1;splashT=0;splashDead=false;
@@ -161,15 +161,15 @@ function tickSplash(dt){
  if(splashT>period){splashT=0;splashRound++}
  var onAny=false;
  plat.forEach(function(q){
-  q.t+=dt;var ph=(q.t%period)/period;q.sink=Math.max(0,ph-.55)/.45; /* tone zadnjih 45% ciklusa */
+  q.t+=dt;var ph=(q.t%period)/period;q.sink=Math.max(0,ph-.55)/.45; /* sinks during the last 45% of the cycle */
   if(q.sink>=1)q.gone=true;
   var d=app.dist([app.head.pos[0],q.p[1],app.head.pos[2]],q.p);
   if(d<1.1&&!q.gone)onAny=true;
  });
  if(!onAny){splashHp-=dt*28}
  else splashHp=Math.min(100,splashHp+dt*8);
- if(splashHp<=0&&!splashDead){splashDead=true;score=Math.floor(splashT+splashRound*3);if(score>HS){HS=score;try{localStorage.setItem(HSkey("splash"),HS)}catch(e){}}app.beep(140,.5,"sawtooth",.3);msg("💦 Pao si! Krug: "+splashRound,2500)}
- pan.text([{t:splashDead?"💦 Kraj — krug "+splashRound:"❤ "+Math.max(0,Math.round(splashHp)),s:34,c:splashDead?"#ff6a6a":"#5fd0ff"},{t:"Krug: "+splashRound+"   Najbolje: "+HS,s:22,c:"#aad"},{t:onAny?"Stojiš na platformi":"U zraku/vodi — vrati se na platformu!",s:20}]);
+ if(splashHp<=0&&!splashDead){splashDead=true;score=Math.floor(splashT+splashRound*3);if(score>HS){HS=score;try{localStorage.setItem(HSkey("splash"),HS)}catch(e){}}app.beep(140,.5,"sawtooth",.3);msg("💦 You fell! Round: "+splashRound,2500)}
+ pan.text([{t:splashDead?"💦 Game over — round "+splashRound:"❤ "+Math.max(0,Math.round(splashHp)),s:34,c:splashDead?"#ff6a6a":"#5fd0ff"},{t:"Round: "+splashRound+"   Best: "+HS,s:22,c:"#aad"},{t:onAny?"Standing on a platform":"In the air/water — get back to a platform!",s:20}]);
 }
 function drawSplash(a){
  plat.forEach(function(q){if(q.gone)return;var y=q.p[1]-q.sink*1.3;a.draw(convMesh,VR.M4.mul(VR.M4.tr(q.p[0],y,q.p[2]),VR.M4.sc(.8,.25,.8)),[.3,.6+.3*(1-q.sink),.65],0)});
@@ -185,12 +185,12 @@ function tickPvp(dt){
   peers.forEach(function(p){var pp=[p.d.x||0,p.d.y||1.6,p.d.z||0];
    if(h.trigPressed&&app.dist(h.pos,pp)<.7&&(p.d.inv||0)<1){
     pvpHitSeq++;pvpHitStr=pvpHitSeq+","+p.id;pvpKo++;app.buzz(i,.8,50);app.beep(300,.12,"square",.2)}})}
- /* primi udarce koje su drugi zadali meni */
+ /* receive hits that others dealt to me */
  peers.forEach(function(p){var hh=String(p.d.hit||"");if(!hh)return;var a=hh.split(","),sq=+a[0];
   if(pvpSeenHit[p.id]===undefined){pvpSeenHit[p.id]=sq;return}
   if(sq&&pvpSeenHit[p.id]!==sq){pvpSeenHit[p.id]=sq;if(a[1]===mid&&pvpInv<=0&&pvpHp>0){pvpHp-=22;pvpInv=1.2;app.beep(180,.3,"sawtooth",.25);
-   if(pvpHp<=0){pvpKb++;pvpHp=100;pvpInv=3;msg("💀 Poginuo si!",1500)}}}});
- pan.text([{t:"❤ "+Math.max(0,Math.round(pvpHp))+(pvpInv>0?"  🛡":""),s:34,c:"#5fd0ff"},{t:"KO zadani: "+pvpKo+"   Poginuo: "+pvpKb,s:22,c:"#aad"},{t:"Igrača u areni: "+(peers.length+1),s:20}]);
+   if(pvpHp<=0){pvpKb++;pvpHp=100;pvpInv=3;msg("💀 You died!",1500)}}}});
+ pan.text([{t:"❤ "+Math.max(0,Math.round(pvpHp))+(pvpInv>0?"  🛡":""),s:34,c:"#5fd0ff"},{t:"Hits dealt: "+pvpKo+"   Deaths: "+pvpKb,s:22,c:"#aad"},{t:"Players in arena: "+(peers.length+1),s:20}]);
 }
 function drawPvp(a){
  MP.list().forEach(function(p){a.draw(lemurMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[.5,.8,.9],(p.d.inv)?.4:0);a.draw(shadowMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
@@ -198,10 +198,10 @@ function drawPvp(a){
 }
 
 /* =================== SANDBOX =================== */
-function tickSandbox(dt){pan.text([{t:"🧩 Sandbox — slobodno istraživanje",s:28,c:"#5fd0ff"},{t:"Vježbaj kandža-kretanje: grip + povlačenje ruke",s:20}])}
+function tickSandbox(dt){pan.text([{t:"🧩 Sandbox — free roam",s:28,c:"#5fd0ff"},{t:"Practice claw-movement: grip + pull your hand",s:20}])}
 function drawSandbox(a){a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)))}
 
-/* =================== glavna petlja =================== */
+/* =================== main loop =================== */
 function tick(dt){
  P.forEach(function(q){q.l-=dt;q.v[1]-=4*dt;for(var k=0;k<3;k++)q.p[k]+=q.v[k]*dt});P=P.filter(function(q){return q.l>0});
  if(MODE==="rudnik")tickRudnik(dt);
