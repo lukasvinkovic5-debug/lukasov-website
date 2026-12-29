@@ -48,7 +48,7 @@ VR.create=function(o){
  var U2={VP:gl.getUniformLocation(P2,"uVP"),M:gl.getUniformLocation(P2,"uM"),T:gl.getUniformLocation(P2,"uT"),A:gl.getUniformLocation(P2,"uA")};
  var sky=o.sky||[.5,.75,.95],fog=o.fog||[25,80];
  var app={gl:gl,cv:cv,VP:M4.id(),eye:[0,1.6,0],M4:M4,inVR:false,t:0,rig:{x:o.start?o.start[0]:0,z:o.start?o.start[1]:0,yaw:0},hands:[],mouse:{dx:0,dy:0},keys:{},head:{pos:[0,1.6,0],dir:[0,0,-1]},flat:{yaw:0,pitch:0},opts:o};
- for(var i=0;i<2;i++)app.hands.push({ok:false,pos:[0,0,0],rpos:[0,0,0],dir:[0,0,-1],vel:[0,0,0],M:M4.id(),trig:0,trigDown:false,trigPressed:false,trigReleased:false,gripDown:false,gripPressed:false,gripReleased:false,a:false,b:false,stick:[0,0],hist:[],_t:false,_g:false});
+ for(var i=0;i<2;i++)app.hands.push({ok:false,pos:[0,0,0],rpos:[0,0,0],lpos:[0,0,0],dir:[0,0,-1],vel:[0,0,0],M:M4.id(),trig:0,trigDown:false,trigPressed:false,trigReleased:false,gripDown:false,gripPressed:false,gripReleased:false,a:false,b:false,stick:[0,0],hist:[],_t:false,_g:false,_swingGrip:false,_lastV:[0,0]});
  gl.useProgram(P1);
  app.mesh=function(){var b=VR.mesh();var b2=b.build;b.build=function(){return b2(gl,L)};return b};
  app.draw=function(m,M,tint,em){gl.useProgram(P1);gl.uniformMatrix4fv(U1.VP,false,app.VP);gl.uniformMatrix4fv(U1.M,false,M);gl.uniform3fv(U1.Tint,tint||[1,1,1]);gl.uniform1f(U1.Em,em||0);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)};
@@ -88,11 +88,25 @@ VR.create=function(o){
   for(var k=0;k<s.inputSources.length;k++){var src=s.inputSources[k],idx=src.handedness==="left"?0:src.handedness==="right"?1:-1;if(idx<0||!src.gamepad||!src.targetRaySpace)continue;
    var rp=frame.getPose(src.targetRaySpace,ref);if(!rp)continue;var gpz=src.gripSpace?frame.getPose(src.gripSpace,ref):null,gm=(gpz||rp).transform.matrix,rm=rp.transform.matrix,h=app.hands[idx];
    app._src[idx]=src;h.ok=true;var gpd=src.gamepad,B=gpd.buttons,ax=gpd.axes;
-   h.pos=wp([gm[12],gm[13],gm[14]]);h.rpos=wp([rm[12],rm[13],rm[14]]);h.dir=wd([-rm[8],-rm[9],-rm[10]]);h.M=M4.mul(rigM(),gm);
+   h.pos=wp([gm[12],gm[13],gm[14]]);h.rpos=wp([rm[12],rm[13],rm[14]]);h.dir=wd([-rm[8],-rm[9],-rm[10]]);h.M=M4.mul(rigM(),gm);h.lpos=[gm[12],gm[13],gm[14]];
    edges(h,B[0]?B[0].value:0,B[1]?B[1].value:0);h.a=!!(B[4]&&B[4].pressed);h.b=!!(B[5]&&B[5].pressed);
    var sx=ax.length>=4?ax[2]:(ax[0]||0),sy=ax.length>=4?ax[3]:(ax[1]||0);h.stick=[sx,sy];histVel(h,now)}
   /* kretanje */
-  if(o.move!==false){var sl=app.hands[0].ok?app.hands[0].stick:[0,0],sr=app.hands[1].ok?app.hands[1].stick:[0,0];
+  if(o.armSwing){
+   app._mom=app._mom||[0,0];var anyHeld=false;
+   app.hands.forEach(function(h){
+    if(!h.ok){if(h._swingGrip){app._mom=[h._lastV[0],h._lastV[1]]}h._swingGrip=false;return}
+    var held=h.gripDown; /* drzi grip da se "uhvatis" za zrak i gurnes se */
+    if(held&&!h._swingGrip){h._swingGrip=true;h._swingRl=wd(h.lpos)}
+    else if(held&&h._swingGrip){var rl=wd(h.lpos),dx=rl[0]-h._swingRl[0],dz=rl[2]-h._swingRl[2];app.rig.x-=dx;app.rig.z-=dz;h._swingRl=rl;
+     h._lastV=[-dx/dt,-dz/dt];anyHeld=true}
+    else{if(h._swingGrip)app._mom=[h._lastV[0],h._lastV[1]];h._swingGrip=false}});
+   /* nakon pustanja ostaje inercija (klizanje) koje polako usporava */
+   if(!anyHeld){var fr=Math.pow(.15,dt);app.rig.x+=app._mom[0]*dt;app.rig.z+=app._mom[1]*dt;app._mom[0]*=fr;app._mom[1]*=fr}
+   var bd=o.bounds||30,rr=Math.hypot(app.rig.x,app.rig.z);if(rr>bd){app.rig.x*=bd/rr;app.rig.z*=bd/rr}
+   /* snap turn s desnim stickom i dalje radi */
+   var sr0=app.hands[1].ok?app.hands[1].stick:[0,0];snapCd-=dt;if(Math.abs(sr0[0])>.7&&snapCd<=0){snapCd=.3;var before0=wp(hl);app.rig.yaw+=(sr0[0]>0?-1:1)*Math.PI/6;var after0=wp(hl);app.rig.x+=before0[0]-after0[0];app.rig.z+=before0[2]-after0[2]}
+  }else if(o.move!==false){var sl=app.hands[0].ok?app.hands[0].stick:[0,0],sr=app.hands[1].ok?app.hands[1].stick:[0,0];
    if(Math.hypot(sl[0],sl[1])>.15){var fw=app.head.dir,fl2=Math.hypot(fw[0],fw[2])||1,fx=fw[0]/fl2,fz=fw[2]/fl2,rx=-fz,rz=fx,sp=(o.speed||2.4)*dt;app.rig.x+=(fx*-sl[1]+rx*sl[0])*sp;app.rig.z+=(fz*-sl[1]+rz*sl[0])*sp}
    snapCd-=dt;if(Math.abs(sr[0])>.7&&snapCd<=0){snapCd=.3;var before=wp(hl);app.rig.yaw+=(sr[0]>0?-1:1)*Math.PI/6;var after=wp(hl);app.rig.x+=before[0]-after[0];app.rig.z+=before[2]-after[2]}
    var bd=o.bounds||12,rr=Math.hypot(app.rig.x,app.rig.z);if(rr>bd){app.rig.x*=bd/rr;app.rig.z*=bd/rr}}

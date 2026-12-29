@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lemurija VR</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a3b4f,#05060a 70%);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px;overflow:auto}
+#ov h1{margin:0;font-size:clamp(32px,8vw,64px);letter-spacing:1px;color:#5fd0ff;text-shadow:0 4px 0 #0008}
+#ov p{margin:0;max-width:640px;font-size:15px;line-height:1.5;color:#dde}
+#ov .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;max-width:680px}
+#ov button{font:800 17px system-ui;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:#5fd0ff;color:#0a1420}
+#ov button.alt{background:#2a2f4a;color:#fff}
+#ov button.pick{background:#1c2636;color:#fff;border:2px solid #3a4a60;min-width:150px}
+#ov button.pick.on{border-color:#5fd0ff;background:#223246}
+#vrnote{font-size:14px;color:#aab;min-height:20px}
+#msg{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:20;font:800 28px system-ui;color:#fff;text-shadow:0 3px 8px #000;display:none;text-align:center;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="msg"></div>
+<div id="ov">
+<h1>🦎 Lemurija VR</h1>
+<p>Originalna VR igra kretanja kandžama: uhvati zrak (<b>grip</b>) i povuci ruku prema sebi da se zamahneš, kao pravo penjanje/kretanje. Na ekranu: WASD + miš, tipke po modu.</p>
+<p>Odaberi mod:</p>
+<div class="row" id="modes">
+ <button class="pick" data-m="rudnik">⛏️ Rudnik</button>
+ <button class="pick" data-m="lovac">👻 Lovac</button>
+ <button class="pick" data-m="splash">💧 Nema Pljuska</button>
+ <button class="pick" data-m="pvp">⚔️ PvP Arena</button>
+ <button class="pick" data-m="sandbox">🧩 Sandbox</button>
+</div>
+<p id="modedesc" style="min-height:40px"></p>
+<div class="row"><button id="vrb" style="display:none">🥽 Uđi u VR</button><button id="fb" class="alt">🖥️ Igraj na ekranu</button><button id="bk" class="alt">← Natrag</button></div>
+<div id="vrnote"></div></div>
+<script src="../shared/mp.js"></script>
+<script src="../shared/vr.js"></script>
+<script>
+var MODE="rudnik";
+var DESC={rudnik:"Skupljaj svjetleće Iskre po špilji kandžom i nosi ih do Pretvarača. Nosiš najviše 3 odjednom.",
+ lovac:"Multiplayer: jedan igrač postaje Sjenovid i lovi ostale. Svakih 45s sonar otkrije gdje je. Uhvaćeni čekaju novi krug.",
+ splash:"Platforme tonu kad staneš na njih. Preživi što duže bez pada u kiselinu — svaki krug je teže.",
+ pvp:"Multiplayer borba kandžama 1 na 1 ili više igrača. Trigger blizu protivnika = udarac.",
+ sandbox:"Slobodno istraživanje i vježbanje kretanja, bez pravila i bez poraza."};
+document.querySelectorAll(".pick").forEach(function(b){b.onclick=function(){MODE=b.dataset.m;document.querySelectorAll(".pick").forEach(function(x){x.classList.toggle("on",x===b)});document.getElementById("modedesc").textContent=DESC[MODE]}});
+document.querySelector('.pick[data-m="rudnik"]').classList.add("on");document.getElementById("modedesc").textContent=DESC.rudnik;
+
+var HSkey=function(m){return "lk_lemurija_"+m};
+var HS=0;
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var app,ORE=[],carry=0,score=0,convPos=[0,1.1,0],pan,oreMesh,convMesh,sparkMesh,lemurMesh,shadowMesh,P=[],cave;
+var msgEl=document.getElementById("msg");
+function msg(t,ms){msgEl.textContent=t;msgEl.style.display=t?"block":"none";if(ms)setTimeout(function(){if(msgEl.textContent===t)msgEl.style.display="none"},ms)}
+
+/* ---- Lovac (monstrum lov) stanje ---- */
+var LOVAC_DUR=110000;
+var round={monster:"",start:0,dur:LOVAC_DUR,ping:0},iAmCaught=false,caughtUntil=0,lastCatch=0,sonarT=0;
+/* ---- Nema Pljuska stanje ---- */
+var plat=[],splashHp=100,splashRound=0,splashT=0,splashDead=false;
+/* ---- PvP stanje ---- */
+var pvpHp=100,pvpKo=0,pvpKb=0,pvpInv=0,pvpHitSeq=0,pvpHitStr="",pvpSeenHit={};
+
+function startApp(){
+ var b=app.mesh();
+ b.box(0,-.05,0,52,.1,52,[.18,.16,.2]);
+ for(var i=0;i<22;i++){var a0=i/22*6.283,r=rnd(10,24),h=rnd(2,7);b.cyl(Math.cos(a0)*r,h/2-.4,Math.sin(a0)*r,rnd(.8,1.8),h,[.22,.2,.26],7)}
+ for(var i=0;i<10;i++){var a1=rnd(0,6.283),r1=rnd(4,22);b.box(Math.cos(a1)*r1,rnd(.3,3.5),Math.sin(a1)*r1,rnd(1,2.4),.3,rnd(1,2.4),[.26,.23,.3])}
+ cave=b.build();
+ b=app.mesh();b.cyl(0,.5,0,1.1,1,[.25,.55,.6]).box(0,1.05,0,1.6,.12,1.6,[.3,.65,.72]).cyl(0,1.4,0,.5,.7,[.4,.8,.9]);convMesh=b.build();
+ b=app.mesh();b.sphere(0,0,0,.14,[.4,.9,1],8);oreMesh=b.build();
+ b=app.mesh();b.box(0,0,0,1,1,1,[1,1,1]);sparkMesh=b.build();
+ b=app.mesh();b.sphere(0,.9,0,.26,[.55,.4,.3]).sphere(0,1.25,0,.17,[.55,.4,.3]).cyl(-.3,.5,0,.05,.8,[.5,.36,.26]).cyl(.3,.5,0,.05,.8,[.5,.36,.26]);lemurMesh=b.build();
+ b=app.mesh();b.cyl(0,.02,0,.5,.04,[0,0,0]);shadowMesh=b.build();
+ pan=app.panel(560,160,2.2,.62);
+}
+function initMode(){
+ if(MODE==="rudnik")initRudnik();
+ else if(MODE==="lovac")initLovac();
+ else if(MODE==="splash")initSplash();
+ else if(MODE==="pvp")initPvp();
+ try{HS=+(localStorage.getItem(HSkey(MODE))||0)}catch(e){HS=0}
+}
+app=VR.create({sky:[.07,.1,.16],fog:[10,32],armSwing:true,bounds:26,hands:true,update:function(dt){tick(dt)},render:function(a){draw(a)}});
+if(app){
+ startApp();
+ VR.menu(app,{onStart:function(){initMode();if(MODE==="lovac"||MODE==="pvp")connectMP()}});
+}
+
+function connectMP(){
+ MP.start("lemurija_"+MODE,function(){
+  var h=app.hands[1].ok?app.hands[1]:app.hands[0];
+  var s={x:app.rig.x,y:app.head.pos[1],z:app.rig.z,yaw:app.rig.yaw};
+  if(MODE==="lovac"){s.mon=(round.monster===MP.me())?1:0;s.caught=iAmCaught?1:0}
+  if(MODE==="pvp"){s.hp=pvpHp;s.ko=pvpKo;s.inv=pvpInv>0?1:0;s.hit=pvpHitStr}
+  return s;
+ },{rate:140,gid:"lemurija",info:function(r){if(!r)return"";if(MODE==="lovac")return (r.mon||0)>.5?"Sjenovid":((r.caught||0)>.5?"ulovljen":"");if(MODE==="pvp")return"❤"+Math.max(0,Math.round(r.hp||0))+" · KO "+(r.ko||0);return""}});
+}
+
+/* =================== RUDNIK =================== */
+function initRudnik(){
+ function spawnOre(){var a=rnd(0,6.283),r=rnd(2,20),h=rnd(.4,4.2);ORE.push({p:[Math.cos(a)*r,h,Math.sin(a)*r],ph:rnd(0,6),taken:false})}
+ for(var i=0;i<26;i++)spawnOre();
+ app._rudnikSpawn=spawnOre;
+}
+function nearestOre(from,maxd){var bi=-1,bd=maxd;ORE.forEach(function(q,k){if(q.taken)return;var d=app.dist(from,q.p);if(d<bd){bd=d;bi=k}});return bi}
+function burst(p,col){for(var n=0;n<10;n++)P.push({p:p.slice(),v:[rnd(-2,2),rnd(1,3),rnd(-2,2)],l:.5,c:col||[.4,.9,1]})}
+function tickRudnik(dt){
+ ORE.forEach(function(q){q.ph+=dt});
+ var grabRange=.55;
+ for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;
+  if(h.trigPressed&&carry<3){var k=nearestOre(h.pos,grabRange);if(k>=0){ORE[k].taken=true;carry++;app.buzz(i,.6,35);app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k].p)}}}
+ if(!app.inVR&&app.keys&&app.keys.KeyE){if(!app._eLock){app._eLock=true;var k2=nearestOre(app.head.pos,1.1);if(k2>=0&&carry<3){ORE[k2].taken=true;carry++;app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k2].p)}}}else app._eLock=false;
+ if(carry>0&&app.dist(app.head.pos,convPos)<2.0){score+=carry;if(score>HS){HS=score;try{localStorage.setItem(HSkey("rudnik"),HS)}catch(e){}}app.beep(1200,.18,"sine",.22);carry=0}
+ if(ORE.filter(function(q){return !q.taken}).length<16)app._rudnikSpawn();
+ pan.text([{t:"💠 Nosiš: "+carry+"/3   Bodovi: "+score,s:34,c:"#5fd0ff"},{t:"Najbolje: "+HS,s:24,c:"#9ad"},{t:"Odnesi Iskre do Pretvarača",s:22}]);
+}
+function drawRudnik(a){
+ a.draw(convMesh,VR.M4.tr(convPos[0],0,convPos[2]),[1,1,1]);
+ ORE.forEach(function(q){if(q.taken)return;var bob=Math.sin(q.ph*2)*.08;a.draw(oreMesh,VR.M4.tr(q.p[0],q.p[1]+bob,q.p[2]),[.4,.9,1],1)});
+ a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
+}
+
+/* =================== LOVAC =================== */
+function initLovac(){round={monster:"",start:Math.floor(Date.now()/LOVAC_DUR)*LOVAC_DUR,dur:LOVAC_DUR,ping:0}}
+/* svi klijenti neovisno racunaju istog lovca iz trenutnog popisa igraca - bez glasanja/lidera, pa nema utrke */
+function pickMonster(now){var ids=MP.list().map(function(p){return p.id}).concat([MP.me()]);ids.sort();
+ var ri=Math.floor(now/LOVAC_DUR);return ids[ri%ids.length]}
+function tickLovac(dt){
+ var now=Date.now();
+ round.monster=pickMonster(now);round.start=Math.floor(now/LOVAC_DUR)*LOVAC_DUR;round.dur=LOVAC_DUR;
+ var peers=MP.list();
+ var iAmMonster=round.monster===MP.me();
+ var left=Math.max(0,round.dur-(now-round.start));
+ /* hvatanje je dodirom: zrtva sama otkriva da je blizu lovca (klijent kojem vjerujemo za vlastito stanje) */
+ if(!iAmMonster){
+  var monP=peers.find(function(p){return p.id===round.monster});
+  if(iAmCaught&&now>caughtUntil)iAmCaught=false;
+  if(!iAmCaught&&monP){var md=[monP.d.x||0,monP.d.y||1.6,monP.d.z||0];if(app.dist(app.head.pos,md)<.7&&now-lastCatch>1500){iAmCaught=true;caughtUntil=now+8000;lastCatch=now;app.beep(180,.4,"sawtooth",.25)}}
+ }
+ var elapsed=now-round.start,sonarNow=(elapsed%45000)<3000;
+ var m;
+ if(iAmMonster)m=iAmCaught?"":"👻 Ti si Sjenovid! Love ih rukom izbliza. Preostalo: "+Math.ceil(left/1000)+"s";
+ else if(iAmCaught)m="🕸️ Ulovljen! Čekaj novi krug ("+Math.ceil((caughtUntil-now)/1000)+"s)";
+ else m="🏃 Bježi od Sjenovida! Preostalo: "+Math.ceil(left/1000)+"s";
+ pan.text([{t:m,s:24,c:iAmMonster?"#ff6a6a":"#5fd0ff"},{t:"Igrača u sobi: "+(peers.length+1),s:22,c:"#aad"},{t:sonarNow?"📡 SONAR: Sjenovid otkriven!":"",s:20,c:"#ffd23a"}]);
+}
+function drawLovac(a){
+ a.draw(convMesh,VR.M4.tr(0,-99,0),[1,1,1]); /* sakriven, nema pretvaraca u ovom modu */
+ MP.list().forEach(function(p){var isM=p.id===round.monster;var col=isM?[.8,.25,.3]:[.5,.8,.9];
+  a.draw(lemurMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),col,isM?.3:0);
+  a.draw(shadowMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
+ a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
+}
+
+/* =================== NEMA PLJUSKA =================== */
+function initSplash(){
+ plat=[];var n=18;for(var i=0;i<n;i++){var a=i/n*6.283,r=6+((i%3)*1.4);plat.push({p:[Math.cos(a)*r,1.0,Math.sin(a)*r],sink:0,gone:false,t:rnd(0,3)})}
+ splashHp=100;splashRound=1;splashT=0;splashDead=false;
+}
+function tickSplash(dt){
+ if(splashDead)return;
+ splashT+=dt;var period=Math.max(2.2,4.5-splashRound*.25);
+ if(splashT>period){splashT=0;splashRound++}
+ var onAny=false;
+ plat.forEach(function(q){
+  q.t+=dt;var ph=(q.t%period)/period;q.sink=Math.max(0,ph-.55)/.45; /* tone zadnjih 45% ciklusa */
+  if(q.sink>=1)q.gone=true;
+  var d=app.dist([app.head.pos[0],q.p[1],app.head.pos[2]],q.p);
+  if(d<1.1&&!q.gone)onAny=true;
+ });
+ if(!onAny){splashHp-=dt*28}
+ else splashHp=Math.min(100,splashHp+dt*8);
+ if(splashHp<=0&&!splashDead){splashDead=true;score=Math.floor(splashT+splashRound*3);if(score>HS){HS=score;try{localStorage.setItem(HSkey("splash"),HS)}catch(e){}}app.beep(140,.5,"sawtooth",.3);msg("💦 Pao si! Krug: "+splashRound,2500)}
+ pan.text([{t:splashDead?"💦 Kraj — krug "+splashRound:"❤ "+Math.max(0,Math.round(splashHp)),s:34,c:splashDead?"#ff6a6a":"#5fd0ff"},{t:"Krug: "+splashRound+"   Najbolje: "+HS,s:22,c:"#aad"},{t:onAny?"Stojiš na platformi":"U zraku/vodi — vrati se na platformu!",s:20}]);
+}
+function drawSplash(a){
+ plat.forEach(function(q){if(q.gone)return;var y=q.p[1]-q.sink*1.3;a.draw(convMesh,VR.M4.mul(VR.M4.tr(q.p[0],y,q.p[2]),VR.M4.sc(.8,.25,.8)),[.3,.6+.3*(1-q.sink),.65],0)});
+ a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
+}
+
+/* =================== PVP =================== */
+function initPvp(){pvpHp=100;pvpKo=0;pvpKb=0;pvpInv=3}
+function tickPvp(dt){
+ if(pvpInv>0)pvpInv-=dt;
+ var now=Date.now(),peers=MP.list(),mid=MP.me();
+ for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;
+  peers.forEach(function(p){var pp=[p.d.x||0,p.d.y||1.6,p.d.z||0];
+   if(h.trigPressed&&app.dist(h.pos,pp)<.7&&(p.d.inv||0)<1){
+    pvpHitSeq++;pvpHitStr=pvpHitSeq+","+p.id;pvpKo++;app.buzz(i,.8,50);app.beep(300,.12,"square",.2)}})}
+ /* primi udarce koje su drugi zadali meni */
+ peers.forEach(function(p){var hh=String(p.d.hit||"");if(!hh)return;var a=hh.split(","),sq=+a[0];
+  if(pvpSeenHit[p.id]===undefined){pvpSeenHit[p.id]=sq;return}
+  if(sq&&pvpSeenHit[p.id]!==sq){pvpSeenHit[p.id]=sq;if(a[1]===mid&&pvpInv<=0&&pvpHp>0){pvpHp-=22;pvpInv=1.2;app.beep(180,.3,"sawtooth",.25);
+   if(pvpHp<=0){pvpKb++;pvpHp=100;pvpInv=3;msg("💀 Poginuo si!",1500)}}}});
+ pan.text([{t:"❤ "+Math.max(0,Math.round(pvpHp))+(pvpInv>0?"  🛡":""),s:34,c:"#5fd0ff"},{t:"KO zadani: "+pvpKo+"   Poginuo: "+pvpKb,s:22,c:"#aad"},{t:"Igrača u areni: "+(peers.length+1),s:20}]);
+}
+function drawPvp(a){
+ MP.list().forEach(function(p){a.draw(lemurMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[.5,.8,.9],(p.d.inv)?.4:0);a.draw(shadowMesh,VR.M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
+ a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)));
+}
+
+/* =================== SANDBOX =================== */
+function tickSandbox(dt){pan.text([{t:"🧩 Sandbox — slobodno istraživanje",s:28,c:"#5fd0ff"},{t:"Vježbaj kandža-kretanje: grip + povlačenje ruke",s:20}])}
+function drawSandbox(a){a.drawPanel(pan,VR.M4.mul(VR.M4.tr(0,2.4,-3.2),VR.M4.rx(.05)))}
+
+/* =================== glavna petlja =================== */
+function tick(dt){
+ P.forEach(function(q){q.l-=dt;q.v[1]-=4*dt;for(var k=0;k<3;k++)q.p[k]+=q.v[k]*dt});P=P.filter(function(q){return q.l>0});
+ if(MODE==="rudnik")tickRudnik(dt);
+ else if(MODE==="lovac")tickLovac(dt);
+ else if(MODE==="splash")tickSplash(dt);
+ else if(MODE==="pvp")tickPvp(dt);
+ else tickSandbox(dt);
+}
+function draw(a){
+ a.draw(cave,VR.M4.id());
+ if(MODE==="rudnik")drawRudnik(a);
+ else if(MODE==="lovac")drawLovac(a);
+ else if(MODE==="splash")drawSplash(a);
+ else if(MODE==="pvp")drawPvp(a);
+ else drawSandbox(a);
+ P.forEach(function(q){a.draw(sparkMesh,VR.M4.mul(VR.M4.tr(q.p[0],q.p[1],q.p[2]),VR.M4.sc(.05)),q.c,.8)});
+}
+
+</script></body></html>
