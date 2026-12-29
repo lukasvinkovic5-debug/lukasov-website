@@ -76,6 +76,16 @@ VR.create=function(o){
  function wd(l){var c=Math.cos(app.rig.yaw),s=Math.sin(app.rig.yaw);return [c*l[0]+s*l[2],l[1],-s*l[0]+c*l[2]]}
  function rigM(){return M4.mul(M4.tr(app.rig.x,app.rig.y||0,app.rig.z),M4.ry(app.rig.yaw))}
  function histVel(h,now){h.hist.push([now,h.pos[0],h.pos[1],h.pos[2]]);while(h.hist.length>2&&now-h.hist[0][0]>.1)h.hist.shift();var a=h.hist[0],b=h.hist[h.hist.length-1],dt=b[0]-a[0];h.vel=dt>.01?[(b[1]-a[1])/dt,(b[2]-a[2])/dt,(b[3]-a[3])/dt]:[0,0,0]}
+ function curlUpd(h,dt){var k=Math.min(1,dt*18);h._ci=(h._ci||0)+((h.trig||0)-(h._ci||0))*k;h._cm=(h._cm||0)+((h.grip||0)-(h._cm||0))*k;h._ct=(h._ct||0)+((h.thumbT||0)-(h._ct||0))*k}
+ /* 2-kosti IK: rame S, zglob W, duljine a (nadlaktica) i b (podlaktica), pole = smjer lakta */
+ function armIK(S,W,a,b,pole){var D=[W[0]-S[0],W[1]-S[1],W[2]-S[2]],d=Math.hypot(D[0],D[1],D[2])||1e-4,u=[D[0]/d,D[1]/d,D[2]/d];
+  if(d>=a+b-1e-4){var f=a/(a+b);return [S[0]+D[0]*f,S[1]+D[1]*f,S[2]+D[2]*f]}
+  var dd=Math.max(d,Math.abs(a-b)+1e-3),cA=(a*a+dd*dd-b*b)/(2*a*dd),sA=Math.sqrt(Math.max(0,1-cA*cA));
+  var pd=pole[0]*u[0]+pole[1]*u[1]+pole[2]*u[2],v=[pole[0]-u[0]*pd,pole[1]-u[1]*pd,pole[2]-u[2]*pd],vl=Math.hypot(v[0],v[1],v[2]);
+  if(vl<1e-5){v=[0,-1,0];vl=1}v=[v[0]/vl,v[1]/vl,v[2]/vl];
+  return [S[0]+a*(cA*u[0]+sA*v[0]),S[1]+a*(cA*u[1]+sA*v[1]),S[2]+a*(cA*u[2]+sA*v[2])]}
+ function seg(mesh,A,B,col){var dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2],L=Math.hypot(dx,dy,dz)||1e-3;app.draw(mesh,M4.mul(M4.face(A,[dx/L,dy/L,dz/L]),M4.sc(1,1,L)),col||[1,1,1])}
+ app.armIK=armIK;app.drawSeg=seg;
  function edges(h,trig,grip){h.trig=trig;var d=trig>.5;h.trigPressed=d&&!h._t;h.trigReleased=!d&&h._t;h._t=d;h.trigDown=d;var g=grip>.5;h.gripPressed=g&&!h._g;h.gripReleased=!g&&h._g;h._g=g;h.gripDown=g}
  var snapCd=0,last=0,xr=null,ref=null,layer=null;
  /* ---------- APE fizika (gorila-stil): ruke se lijepe za povrsine, gravitacija, zamah baca tijelo ----------
@@ -157,12 +167,23 @@ VR.create=function(o){
  function drawHands(){if(!app.handMesh){var b=app.mesh();b.box(0,0,.03,.045,.045,.14,[.2,.2,.24]).box(0,.04,.06,.03,.03,.03,[.9,.2,.2]);app.handMesh=b.build();
    /* majmunska sapa u WebXR grip prostoru: -Y = naprijed (preko zglobova), -Z = prema palcu, dlan desne ruke gleda -X, lijeve +X */
    var pm=app.mesh();pm.sphere(0,-.005,0,.06,[.37,.28,.22],7).box(0,.075,0,.052,.075,.056,[.33,.25,.2]);app.palmMesh=pm.build();
-   var fm=app.mesh();fm.box(0,-.034,0,.024,.068,.024,[.32,.245,.2]).sphere(0,-.068,0,.014,[.28,.21,.17],5);app.fingerMesh=fm.build();
+   var fm=app.mesh();fm.box(0,-.036,0,.026,.072,.026,[.32,.245,.2]).sphere(0,-.072,0,.015,[.28,.21,.17],5);app.fingerMesh=fm.build();
+   var tm=app.mesh();tm.box(0,-.027,0,.028,.054,.028,[.32,.245,.2]).sphere(0,-.054,0,.016,[.28,.21,.17],5);app.thumbMesh=tm.build();
+   var ua=app.mesh();ua.box(0,0,-.5,.115,.115,1,[.33,.25,.2]);app.uArmMesh=ua.build();
+   var fa=app.mesh();fa.box(0,0,-.5,.095,.095,1,[.36,.27,.21]);app.fArmMesh=fa.build();
+   var jm=app.mesh();jm.sphere(0,0,0,.063,[.34,.26,.2],6);app.jointMesh=jm.build();
    var l=app.mesh();l.box(0,0,-.5,.006,.006,1,[1,.2,.2]);app.laserMesh=l.build();var d=app.mesh();d.sphere(0,0,0,1,[1,1,1],6);app.dotMesh=d.build();app._fz=[-.032,0,.032]}
   app.hands.forEach(function(h,i){if(!h.ok)return;
-   if(o.paw){var curl=Math.min(1,Math.max(h.trig||0,h.a?1:0)),ang=.18+curl*1.5,sg=i===1?-1:1;
+   if(o.paw){var sg=i===1?-1:1;
     app.draw(app.palmMesh,M4.mul(h.M,M4.sc(.62,1,1)),[1,1,1]);
-    for(var k=0;k<3;k++){var fM=M4.mul(h.M,M4.mul(M4.tr(0,-.05,app._fz[k]),M4.rz(sg*ang)));app.draw(app.fingerMesh,fM,[1,1,1])}
+    /* kaziprst = trigger, srednji = grip (donji trigger), palac = A / X */
+    app.draw(app.fingerMesh,M4.mul(h.M,M4.mul(M4.tr(0,-.05,-.019),M4.rz(sg*(.12+(h._ci||0)*1.55)))),[1,1,1]);
+    app.draw(app.fingerMesh,M4.mul(h.M,M4.mul(M4.tr(0,-.05,.021),M4.rz(sg*(.12+(h._cm||0)*1.55)))),[1,1,1]);
+    app.draw(app.thumbMesh,M4.mul(h.M,M4.mul(M4.tr(sg*.012,-.012,-.05),M4.rx(.42-(h._ct||0)*1.3))),[1,1,1]);
+    if(o.arms&&app.inVR){var hd=app.head.dir,yw=Math.atan2(-hd[0],-hd[2]),cy=Math.cos(yw),sy=Math.sin(yw),side=i===1?1:-1,r=[cy,0,-sy],bk=[sy,0,cy],hp=app.head.pos,ka=o.armScale||1;
+     var S=[hp[0]+r[0]*side*.17+bk[0]*.07,hp[1]-.22,hp[2]+r[2]*side*.17+bk[2]*.07],M=h.M,W=[M[12]+M[4]*.1,M[13]+M[5]*.1,M[14]+M[6]*.1];
+     var E=armIK(S,W,.3*ka,.3*ka,[r[0]*side*.9+bk[0]*.4,-.5,r[2]*side*.9+bk[2]*.4]);
+     seg(app.uArmMesh,S,E);seg(app.fArmMesh,E,W);app.draw(app.jointMesh,M4.tr(E[0],E[1],E[2]),[1,1,1])}
    }else{app.draw(app.handMesh,h.M,i?[.5,.8,1]:[1,.7,.5])}
    if(o.laser&&!app.inVR){var L0=app.laserLen!==undefined?app.laserLen[i]:8;L0=Math.min(L0,12);app.draw(app.dotMesh,M4.mul(M4.tr(h.rpos[0]+h.dir[0]*L0,h.rpos[1]+h.dir[1]*L0,h.rpos[2]+h.dir[2]*L0),M4.sc(Math.max(.012,.006*L0))),[1,.3,.3],1)}else if(o.laser){var L=app.laserLen!==undefined?app.laserLen[i]:6;app.draw(app.laserMesh,M4.mul(M4.face(h.rpos,h.dir),M4.sc(1,1,L)),[1,1,1],1)}})}
  app.drawHands=drawHands;
@@ -180,7 +201,7 @@ VR.create=function(o){
    if(o.armScale&&o.armScale!==1){var kS=o.armScale,pv=[hl[0],hl[1]-.15,hl[2]];var ext=function(m){var c=new Float32Array(m);c[12]=pv[0]+(m[12]-pv[0])*kS;c[13]=pv[1]+(m[13]-pv[1])*kS;c[14]=pv[2]+(m[14]-pv[2])*kS;return c};gm=ext(gm);rm=ext(rm)}
    app._src[idx]=src;h.ok=true;var gpd=src.gamepad,B=gpd.buttons,ax=gpd.axes;
    h.pos=wp([gm[12],gm[13],gm[14]]);h.rpos=wp([rm[12],rm[13],rm[14]]);h.dir=wd([-rm[8],-rm[9],-rm[10]]);h.M=M4.mul(rigM(),gm);h.lpos=[gm[12],gm[13],gm[14]];h._gm=gm;h._rl=[rm[12],rm[13],rm[14]];
-   edges(h,B[0]?B[0].value:0,B[1]?B[1].value:0);h.a=!!(B[4]&&B[4].pressed);h.b=!!(B[5]&&B[5].pressed);
+   edges(h,B[0]?B[0].value:0,B[1]?B[1].value:0);h.a=!!(B[4]&&B[4].pressed);h.b=!!(B[5]&&B[5].pressed);h.grip=B[1]?B[1].value:0;var tch=(B[3]&&B[3].touched)||(B[4]&&B[4].touched)||(B[5]&&B[5].touched);h.thumbT=h.a?1:(tch?.55:0);curlUpd(h,dt);
    var sx=ax.length>=4?ax[2]:(ax[0]||0),sy=ax.length>=4?ax[3]:(ax[1]||0);h.stick=[sx,sy];histVel(h,now)}
   /* kretanje */
   if(o.ape&&app.inVR){
@@ -232,7 +253,7 @@ VR.create=function(o){
   app.head.pos=eye;app.head.dir=fd;
   var h=app.hands[0];h.ok=true;var hp=[eye[0]+fd[0]*.45+Math.cos(f.yaw)*.18,eye[1]+fd[1]*.45-.2,eye[2]+fd[2]*.45-Math.sin(f.yaw)*.18];
   h.pos=hp;h.rpos=eye.slice();h.dir=fd;h.M=M4.mul(M4.tr(hp[0],hp[1],hp[2]),M4.mul(M4.ry(f.yaw),M4.rx(f.pitch)));if(o.paw)h.M=M4.mul(h.M,M4.rx(Math.PI/2));
-  edges(h,mb[0]?1:0,(mb[1]||K.Space)?1:0);histVel(h,now);app.hands[1].ok=false;
+  edges(h,mb[0]?1:0,(mb[1]||K.Space)?1:0);h.grip=(mb[1]||K.Space)?1:0;h.thumbT=K.KeyQ?1:0;curlUpd(h,dt);histVel(h,now);app.hands[1].ok=false;
   frameCommon(dt);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
   var V=M4.mul(M4.rx(-f.pitch),M4.mul(M4.ry(-f.yaw),M4.tr(-eye[0],-eye[1],-eye[2])));beginView(V,M4.persp(1.15,cv.width/cv.height,.05,300),eye);renderScene()}

@@ -145,7 +145,7 @@ function buildMeshes(){var b;
  /* legless ape avatar for other players (origin = head, faces -Z) */
  b=app.mesh();b.sphere(0,0,0,.2,[.4,.3,.24],8).sphere(0,-.03,-.13,.13,[.62,.5,.42],7).sphere(-.07,.04,-.2,.03,[.05,.05,.06],5).sphere(.07,.04,-.2,.03,[.05,.05,.06],5).box(0,.1,-.15,.2,.05,.06,[.32,.24,.19]);meshes.apeHead=b.build();
  b=app.mesh();b.sphere(0,-.33,0,.26,[.38,.29,.23],8).sphere(0,-.33,-.15,.17,[.52,.42,.35],7).sphere(-.22,-.24,0,.12,[.38,.29,.23],6).sphere(.22,-.24,0,.12,[.38,.29,.23],6).sphere(0,-.47,.02,.17,[.36,.27,.21],7);meshes.apeBody=b.build();
- b=app.mesh();b.box(0,0,-.5,.08,.08,1,[.37,.28,.22]);meshes.arm=b.build();
+ b=app.mesh();b.box(0,0,-.5,.1,.1,1,[.35,.27,.21]);meshes.arm=b.build();b=app.mesh();b.box(0,0,-.5,.085,.085,1,[.38,.29,.23]);meshes.farm=b.build();b=app.mesh();b.sphere(0,0,0,.055,[.35,.27,.21],6);meshes.joint=b.build();
  b=app.mesh();b.sphere(0,0,0,.07,[.34,.26,.2],6);meshes.rpaw=b.build();
  b=app.mesh();b.box(0,2.5,0,.18,5,.18,[1,.2,.2]);meshes.beam=b.build();
 }
@@ -179,7 +179,7 @@ try{splashBest=+(localStorage.getItem("lk_lilla_splash")||0)}catch(e){}
 var eLock=false,mLock=false;
 
 /* ---------- create app ---------- */
-app=VR.create({sky:[.12,.1,.2],fog:[16,58],amb:.2,ape:true,paw:true,startY:-.75,bodyH:BODYH,armScale:1.2,jumpMul:1.25,maxSpeed:7.5,flatEye:.68,speed:3,bounds:34,start:SPAWN,hands:true,
+app=VR.create({sky:[.12,.1,.2],fog:[16,58],amb:.2,ape:true,paw:true,arms:true,gravity:7.2,airDrag:.9,startY:-.75,bodyH:BODYH,armScale:1.2,jumpMul:1.35,maxSpeed:8,flatEye:.68,speed:3,bounds:34,start:SPAWN,hands:true,
  onTouch:function(i,q,h){var sp=Math.hypot(h.vel[0],h.vel[1],h.vel[2]);if(sp>.45)app.beep(70+Math.random()*45,.07,"triangle",Math.min(.22,.04+sp*.035))},
  onFall:function(){app.placeHead(SPAWN[0],1.1,SPAWN[1]);toast("Back to base")},
  update:function(dt){tick(dt)},render:function(a){draw(a)}});
@@ -294,8 +294,8 @@ function drawRemote(a,p){var d=p.d,hx=d.x||0,hy=d.y||0,hz=d.z||0,yw=d.a||0,isMon
  else{var Mb=M4.mul(M4.tr(hx,hy,hz),M4.ry(yw)),caught=MODE==="hunter"&&(d.caught||0)>.5,tint=caught?[.6,.6,1]:[1,1,1];
   a.draw(meshes.apeHead,Mb,tint,0);a.draw(meshes.apeBody,Mb,tint,0);
   [["l",-1],["q",1]].forEach(function(k){if(d[k[0]+"x"]===undefined)return;var hw=[hx+d[k[0]+"x"]/10,hy+d[k[0]+"y"]/10,hz+d[k[0]+"z"]/10];
-   var c=Math.cos(yw),s=Math.sin(yw),ox=k[1]*.24,sh=[hx+c*ox,hy-.24,hz-s*ox],dx=hw[0]-sh[0],dy=hw[1]-sh[1],dz=hw[2]-sh[2],L=Math.hypot(dx,dy,dz)||.01;
-   a.draw(meshes.arm,M4.mul(M4.face(sh,[dx/L,dy/L,dz/L]),M4.sc(1,1,L)),tint,0);a.draw(meshes.rpaw,M4.tr(hw[0],hw[1],hw[2]),tint,0)})}
+   var c=Math.cos(yw),s=Math.sin(yw),sd=k[1],sh=[hx+c*sd*.22,hy-.24,hz-s*sd*.22],el=app.armIK(sh,hw,.36,.36,[c*sd*.9+s*.4,-.5,-s*sd*.9+c*.4]);
+   app.drawSeg(meshes.arm,sh,el,tint);app.drawSeg(meshes.farm,el,hw,tint);a.draw(meshes.joint,M4.tr(el[0],el[1],el[2]),tint,0);a.draw(meshes.rpaw,M4.tr(hw[0],hw[1],hw[2]),tint,0)})}
  var nt=nameTags[p.id];if(!nt||nt.n!==p.n){nt=nameTags[p.id]={n:p.n,pan:app.panel(256,64,.5,.125)};nt.pan.text([{t:p.n||"Ape",s:34,c:"#fff"}],"rgba(10,8,20,.6)")}
  a.drawPanel(nt.pan,faceTo([hx,hy+(isMon?.75:.38),hz]),.9);
  if(MODE==="hunter"&&isMon&&((Date.now()-round.start)%45000)<3000)a.draw(meshes.beam,M4.tr(hx,0,hz),[1,.2,.2],1);
