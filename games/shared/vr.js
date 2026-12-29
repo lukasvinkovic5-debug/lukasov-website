@@ -92,11 +92,12 @@ VR.create=function(o){
    edges(h,B[0]?B[0].value:0,B[1]?B[1].value:0);h.a=!!(B[4]&&B[4].pressed);h.b=!!(B[5]&&B[5].pressed);
    var sx=ax.length>=4?ax[2]:(ax[0]||0),sy=ax.length>=4?ax[3]:(ax[1]||0);h.stick=[sx,sy];histVel(h,now)}
   /* kretanje */
-  if(o.armSwing){
+  if((o.armSwing||o.gorilla)&&app.inVR){
    app._mom=app._mom||[0,0];var anyHeld=false;
    app.hands.forEach(function(h){
     if(!h.ok){if(h._swingGrip){app._mom=[h._lastV[0],h._lastV[1]]}h._swingGrip=false;return}
-    var held=h.gripDown; /* drzi grip da se "uhvatis" za zrak i gurnes se */
+    /* gorilla: kontakt kad je ruka blizu poda (bez grip gumba); inace drzi grip */
+    var held=o.gorilla?(h.lpos[1]<(o.reach||.6)||h.gripDown):h.gripDown;
     if(held&&!h._swingGrip){h._swingGrip=true;h._swingRl=wd(h.lpos)}
     else if(held&&h._swingGrip){var rl=wd(h.lpos),dx=rl[0]-h._swingRl[0],dz=rl[2]-h._swingRl[2];app.rig.x-=dx;app.rig.z-=dz;h._swingRl=rl;
      h._lastV=[-dx/dt,-dz/dt];anyHeld=true}

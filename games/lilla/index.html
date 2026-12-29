@@ -6,75 +6,79 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#3a2b5f,#06060e 72%);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:18px}
 #ov h1{margin:0;font-size:clamp(46px,14vw,110px);letter-spacing:6px;color:#b98bff;text-shadow:0 5px 0 #0008,0 0 30px #7a4dff66}
-#ov .sub{font-size:14px;color:#bca9e6;max-width:420px;line-height:1.5;margin:0}
+#ov .sub{font-size:14px;color:#bca9e6;max-width:430px;line-height:1.5;margin:0}
 #ov .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #ov button{font:800 20px system-ui;border:0;border-radius:14px;padding:16px 30px;cursor:pointer;background:#8a5cff;color:#fff}
 #ov button.alt{background:#241a3a;color:#cdbdf0}
 #vrnote{font-size:13px;color:#9a8fc0;min-height:18px;max-width:440px}
-#msg{position:fixed;top:13%;left:50%;transform:translateX(-50%);z-index:20;font:800 28px system-ui;color:#fff;text-shadow:0 3px 8px #000;display:none;text-align:center;pointer-events:none}
+#msg{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:20;font:800 27px system-ui;color:#fff;text-shadow:0 3px 8px #000;display:none;text-align:center;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="msg"></div>
 <div id="ov">
 <h1>LILLA</h1>
-<p class="sub">Grab the air with <b>grip</b> and pull your hands to swing and climb. Touch a floating button to start a mode.</p>
+<p class="sub">Move like an ape: swing your arms and push off the ground &mdash; no buttons to hold. Explore the map, grab glowing Shards, and step into a glowing ring to start a mode.</p>
 <div class="row"><button id="vrb" style="display:none">🥽 Enter VR</button><button id="fb" class="alt">🖥️ Play on screen</button><button id="bk" class="alt">← Back</button></div>
 <div id="vrnote"></div></div>
 <script src="../shared/mp.js"></script>
 <script src="../shared/vr.js"></script>
 <script>
 var M4=VR.M4;
-var STATE="lobby",MODE="";
+var STATE="roam",MODE="roam";
 var HSkey=function(m){return "lk_lilla_"+m};
-var HS=0;
 var rnd=function(a,b){return a+Math.random()*(b-a)};
-var app,ORE=[],carry=0,score=0,convPos=[0,1.1,0],pan,oreMesh,convMesh,sparkMesh,lemurMesh,shadowMesh,btnMesh,P=[],cave;
+var app,ORE=[],carry=0,shards=0,bestShards=0,convPos=[0,1.1,0],pan,oreMesh,convMesh,sparkMesh,apeMesh,shadowMesh,ringMesh,P=[],cave;
+try{bestShards=+(localStorage.getItem("lk_lilla_shards")||0)}catch(e){}
 var msgEl=document.getElementById("msg");
 function msg(t,ms){msgEl.textContent=t;msgEl.style.display=t?"block":"none";if(ms)setTimeout(function(){if(msgEl.textContent===t)msgEl.style.display="none"},ms)}
 
-/* in-world mode buttons */
-var BTN=[{m:"mine",t:"⛏ MINE",c:[.2,.5,.55]},{m:"hunter",t:"👻 HUNTER",c:[.55,.2,.28]},{m:"splash",t:"💧 NO SPLASH",c:[.2,.35,.6]},{m:"pvp",t:"⚔ PVP",c:[.5,.4,.15]},{m:"sandbox",t:"🧩 SANDBOX",c:[.3,.5,.25]}];
-var hov=-1,eLock=false,mLock=false;
+/* portals placed physically in the map */
+var PORTAL=[
+ {m:"hunter",t:"👻 HUNTER",pos:[-9,0,-9],col:[.75,.25,.32],timer:0},
+ {m:"pvp",t:"⚔ PVP ARENA",pos:[9,0,-9],col:[.8,.62,.2],timer:0},
+ {m:"splash",t:"💧 NO SPLASH",pos:[0,0,-13],col:[.25,.5,.85],timer:0}
+];
+var eLock=false,mLock=false;
 
-/* ---- Hunter state ---- */
-var LOVAC_DUR=110000;
-var round={monster:"",start:0,dur:LOVAC_DUR},iAmCaught=false,caughtUntil=0,lastCatch=0;
-/* ---- No Splash state ---- */
+/* ---- Hunter ---- */
+var LOVAC_DUR=110000,round={monster:"",start:0,dur:LOVAC_DUR},iAmCaught=false,caughtUntil=0,lastCatch=0;
+/* ---- No Splash ---- */
 var plat=[],splashHp=100,splashRound=0,splashT=0,splashDead=false;
-/* ---- PvP state ---- */
+/* ---- PvP ---- */
 var pvpHp=100,pvpKo=0,pvpKb=0,pvpInv=0,pvpHitSeq=0,pvpHitStr="",pvpSeenHit={};
 
 function buildWorld(){
  var b=app.mesh();
- b.box(0,-.05,0,52,.1,52,[.17,.15,.22]);
- for(var i=0;i<22;i++){var a0=i/22*6.283,r=rnd(10,24),h=rnd(2,7);b.cyl(Math.cos(a0)*r,h/2-.4,Math.sin(a0)*r,rnd(.8,1.8),h,[.24,.2,.3],7)}
- for(var i=0;i<10;i++){var a1=rnd(0,6.283),r1=rnd(4,22);b.box(Math.cos(a1)*r1,rnd(.3,3.5),Math.sin(a1)*r1,rnd(1,2.4),.3,rnd(1,2.4),[.3,.24,.38])}
+ b.box(0,-.05,0,54,.1,54,[.19,.16,.26]);
+ function clear(x,z){if(Math.hypot(x,z)<3.2)return false;for(var j=0;j<PORTAL.length;j++){if(Math.hypot(x-PORTAL[j].pos[0],z-PORTAL[j].pos[2])<2.8)return false}return true}
+ /* climbable pillars + rocks all around = the whole map (keep portals + center clear) */
+ for(var i=0;i<26;i++){var a0=i/26*6.283,r=rnd(9,25),x=Math.cos(a0)*r,z=Math.sin(a0)*r,h=rnd(2.5,8);if(!clear(x,z))continue;b.cyl(x,h/2-.4,z,rnd(.9,2),h,[.26,.21,.33],7)}
+ for(var i=0;i<16;i++){var a1=rnd(0,6.283),r1=rnd(3,23),x1=Math.cos(a1)*r1,z1=Math.sin(a1)*r1;if(!clear(x1,z1))continue;b.box(x1,rnd(.3,2.6),z1,rnd(1,2.6),rnd(.6,2.4),rnd(1,2.6),[.3,.24,.4])}
+ /* low steps near spawn to climb onto */
+ b.box(0,.3,-4,2,.6,1.4,[.32,.26,.42]).box(2.4,.7,-5,1.6,1.4,1.4,[.34,.27,.45]);
  cave=b.build();
- b=app.mesh();b.cyl(0,.5,0,1.1,1,[.35,.3,.6]).box(0,1.05,0,1.6,.12,1.6,[.5,.4,.8]).cyl(0,1.4,0,.5,.7,[.7,.55,1]);convMesh=b.build();
+ b=app.mesh();b.cyl(0,.5,0,1.1,1,[.35,.3,.6]).box(0,1.05,0,1.6,.12,1.6,[.5,.4,.8]).cyl(0,1.4,0,.5,.7,[.75,.6,1]);convMesh=b.build();
  b=app.mesh();b.sphere(0,0,0,.14,[.7,.5,1],8);oreMesh=b.build();
  b=app.mesh();b.box(0,0,0,1,1,1,[1,1,1]);sparkMesh=b.build();
- b=app.mesh();b.sphere(0,.9,0,.26,[.5,.38,.5]).sphere(0,1.25,0,.17,[.5,.38,.5]).cyl(-.3,.5,0,.05,.8,[.42,.3,.44]).cyl(.3,.5,0,.05,.8,[.42,.3,.44]);lemurMesh=b.build();
+ b=app.mesh();b.sphere(0,.9,0,.26,[.5,.38,.5]).sphere(0,1.25,0,.17,[.5,.38,.5]).cyl(-.3,.5,0,.05,.8,[.42,.3,.44]).cyl(.3,.5,0,.05,.8,[.42,.3,.44]);apeMesh=b.build();
  b=app.mesh();b.cyl(0,.02,0,.5,.04,[0,0,0]);shadowMesh=b.build();
- b=app.mesh();b.box(0,0,0,1.0,.5,.08,[1,1,1]);btnMesh=b.build();
- pan=app.panel(620,150,2.3,.56);
- BTN.forEach(function(q,i){q.pos=[(i-2)*1.18,1.4,-2.4];q.pan=app.panel(340,170,.92,.46);q.pan.text([{t:q.t,s:44,c:"#fff"}],"rgba(14,10,28,.0)")});
+ b=app.mesh();b.cyl(0,.03,0,1,.06,[1,1,1],20);ringMesh=b.build();
+ pan=app.panel(640,150,2.3,.54);
+ PORTAL.forEach(function(q){q.pan=app.panel(360,120,1.3,.42);q.pan.text([{t:q.t,s:46,c:"#fff"}],"rgba(14,10,28,.0)")});
+ spawnShards();
 }
+function spawnShards(){ORE=[];for(var i=0;i<30;i++){var a=rnd(0,6.283),r=rnd(2,22),h=rnd(.3,4.5);ORE.push({p:[Math.cos(a)*r,h,Math.sin(a)*r],ph:rnd(0,6),taken:false})}}
 
 function initMode(){
- if(MODE==="mine")initMine();
- else if(MODE==="hunter")initHunter();
+ if(MODE==="hunter")initHunter();
  else if(MODE==="splash")initSplash();
  else if(MODE==="pvp")initPvp();
- try{HS=+(localStorage.getItem(HSkey(MODE))||0)}catch(e){HS=0}
 }
-function modeStart(m){MODE=m;STATE="play";carry=0;score=0;initMode();if(m==="hunter"||m==="pvp")connectMP();app.beep(900,.14,"triangle",.2);msg("",0)}
-function backToLobby(){STATE="lobby";try{MP.stop()}catch(e){}MODE="";ORE=[];P=[];app.beep(500,.12,"sine",.18)}
+function modeStart(m){MODE=m;STATE="play";initMode();if(m==="hunter"||m==="pvp")connectMP();app.beep(900,.16,"triangle",.2);PORTAL.forEach(function(p){p.timer=0});msg("",0)}
+function backToRoam(){STATE="roam";MODE="roam";try{MP.stop()}catch(e){}P=[];app.beep(520,.12,"sine",.18);msg("",0)}
 
-app=VR.create({sky:[.1,.07,.18],fog:[10,34],armSwing:true,bounds:26,hands:true,update:function(dt){tick(dt)},render:function(a){draw(a)}});
-if(app){
- buildWorld();
- VR.menu(app,{onStart:function(){STATE="lobby"}});
-}
+app=VR.create({sky:[.1,.07,.18],fog:[11,40],gorilla:true,reach:.6,bounds:25,hands:true,update:function(dt){tick(dt)},render:function(a){draw(a)}});
+if(app){buildWorld();VR.menu(app,{onStart:function(){STATE="roam";MODE="roam"}});}
 
 function connectMP(){
  MP.start("lilla_"+MODE,function(){
@@ -85,131 +89,107 @@ function connectMP(){
  },{rate:140,gid:"lilla",info:function(r){if(!r)return"";if(MODE==="hunter")return (r.mon||0)>.5?"Shadewraith":((r.caught||0)>.5?"caught":"");if(MODE==="pvp")return"❤"+Math.max(0,Math.round(r.hp||0))+" · KO "+(r.ko||0);return""}});
 }
 
-/* =================== LOBBY =================== */
-function tickLobby(dt){
- hov=-1;
- for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;
-  BTN.forEach(function(q,k){if(app.dist(h.pos,q.pos)<.34){if(hov!==k){app.buzz(i,.4,25)}hov=k;if(h.trigPressed)modeStart(q.m)}})}
- if(!app.inVR){
-  var best=-1,bd=2.2;BTN.forEach(function(q,k){var d=app.dist(app.head.pos,q.pos);if(d<bd){bd=d;best=k}});hov=best;
-  if(best>=0&&app.keys&&app.keys.KeyE){if(!eLock){eLock=true;modeStart(BTN[best].m)}}else eLock=false;
- }
- pan.text([{t:"🦎 LILLA",s:44,c:"#b98bff"},{t:app.inVR?"Touch a button with your hand to start":"Walk to a button and press E",s:24,c:"#cbb"}]);
-}
-function drawLobby(a){
- BTN.forEach(function(q,k){var c=k===hov?[q.c[0]+.3,q.c[1]+.3,q.c[2]+.3]:q.c;
-  a.draw(btnMesh,M4.tr(q.pos[0],q.pos[1],q.pos[2]),c,k===hov?1:0);
-  a.drawPanel(q.pan,M4.tr(q.pos[0],q.pos[1],q.pos[2]+.05));});
- a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)));
-}
-
-/* =================== MINE =================== */
-function initMine(){ORE=[];function spawnOre(){var a=rnd(0,6.283),r=rnd(2,20),h=rnd(.4,4.2);ORE.push({p:[Math.cos(a)*r,h,Math.sin(a)*r],ph:rnd(0,6),taken:false})}for(var i=0;i<26;i++)spawnOre();app._oreSpawn=spawnOre}
+/* ============ ROAM (whole map: explore + mine + portals) ============ */
 function nearestOre(from,maxd){var bi=-1,bd=maxd;ORE.forEach(function(q,k){if(q.taken)return;var d=app.dist(from,q.p);if(d<bd){bd=d;bi=k}});return bi}
 function burst(p,col){for(var n=0;n<10;n++)P.push({p:p.slice(),v:[rnd(-2,2),rnd(1,3),rnd(-2,2)],l:.5,c:col||[.7,.5,1]})}
-function tickMine(dt){
+function hdist(a,p){return Math.hypot(a[0]-p[0],a[2]-p[2])}
+function tickRoam(dt){
  ORE.forEach(function(q){q.ph+=dt});
+ /* grab shards with hand (trigger) in VR, E on screen */
  for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;
-  if(h.trigPressed&&carry<3){var k=nearestOre(h.pos,.55);if(k>=0){ORE[k].taken=true;carry++;app.buzz(i,.6,35);app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k].p)}}}
- if(!app.inVR&&app.keys&&app.keys.KeyE){if(!eLock){eLock=true;var k2=nearestOre(app.head.pos,1.1);if(k2>=0&&carry<3){ORE[k2].taken=true;carry++;app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k2].p)}}}else eLock=false;
- if(carry>0&&app.dist(app.head.pos,convPos)<2.0){score+=carry;if(score>HS){HS=score;try{localStorage.setItem(HSkey("mine"),HS)}catch(e){}}app.beep(1200,.18,"sine",.22);carry=0}
- if(ORE.filter(function(q){return !q.taken}).length<16)app._oreSpawn();
- pan.text([{t:"💠 Carrying "+carry+"/3   Score "+score,s:34,c:"#b98bff"},{t:"Best "+HS+"   ·   Y/M = menu",s:22,c:"#9ad"},{t:"Bring the Shards to the Converter",s:20}]);
+  if(h.trigPressed&&carry<3){var k=nearestOre(h.pos,.5);if(k>=0){ORE[k].taken=true;carry++;app.buzz(i,.6,35);app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k].p)}}}
+ if(!app.inVR&&app.keys&&app.keys.KeyE){if(!eLock){eLock=true;var k2=nearestOre(app.head.pos,1.2);if(k2>=0&&carry<3){ORE[k2].taken=true;carry++;app.beep(700+carry*120,.08,"triangle",.18);burst(ORE[k2].p)}}}else eLock=false;
+ if(carry>0&&hdist(app.head.pos,convPos)<2.0){shards+=carry;if(shards>bestShards){bestShards=shards;try{localStorage.setItem("lk_lilla_shards",bestShards)}catch(e){}}app.beep(1200,.18,"sine",.22);carry=0}
+ if(ORE.filter(function(q){return !q.taken}).length<18)spawnShards();
+ /* portals: step into the ring and stay to enter */
+ var entering="";
+ PORTAL.forEach(function(q){var d=hdist(app.head.pos,q.pos);
+  if(d<1.3){q.timer+=dt;if(q.timer>1.3)modeStart(q.m);else entering="Entering "+q.t+" …";}
+  else q.timer=Math.max(0,q.timer-dt*2);});
+ pan.text([{t:"💠 Shards "+shards+"  (carrying "+carry+"/3)",s:34,c:"#b98bff"},{t:"Best "+bestShards,s:22,c:"#9ad"},{t:entering||"Explore · grab shards · step in a ring for a mode",s:22,c:entering?"#ffd23a":"#cbb"}]);
 }
-function drawMine(a){
+function drawPortal(a,q){
+ var pulse=.5+.5*Math.sin(app.t*3+q.pos[0]);
+ a.draw(ringMesh,M4.mul(M4.tr(q.pos[0],.04,q.pos[2]),M4.sc(1,1,1)),q.col,1);
+ if(q.timer>0)a.draw(ringMesh,M4.mul(M4.tr(q.pos[0],.06,q.pos[2]),M4.sc(.3+.7*(q.timer/1.3),1,.3+.7*(q.timer/1.3))),[1,1,1],1);
+ a.drawPanel(q.pan,M4.mul(M4.tr(q.pos[0],1.7,q.pos[2]),M4.sc(1,1,1)),.7+.3*pulse);
+}
+function drawRoam(a){
  a.draw(convMesh,M4.tr(convPos[0],0,convPos[2]),[1,1,1]);
  ORE.forEach(function(q){if(q.taken)return;var bob=Math.sin(q.ph*2)*.08;a.draw(oreMesh,M4.tr(q.p[0],q.p[1]+bob,q.p[2]),[.7,.5,1],1)});
- a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)));
+ PORTAL.forEach(function(q){drawPortal(a,q)});
+ a.drawPanel(pan,M4.mul(M4.tr(0,2.5,-3.4),M4.rx(.05)));
 }
 
-/* =================== HUNTER =================== */
+/* ============ HUNTER ============ */
 function initHunter(){round={monster:"",start:Math.floor(Date.now()/LOVAC_DUR)*LOVAC_DUR,dur:LOVAC_DUR};iAmCaught=false}
-function pickMonster(now){var ids=MP.list().map(function(p){return p.id}).concat([MP.me()]);ids.sort();var ri=Math.floor(now/LOVAC_DUR);return ids[ri%ids.length]}
+function pickMonster(now){var ids=MP.list().map(function(p){return p.id}).concat([MP.me()]);ids.sort();return ids[Math.floor(now/LOVAC_DUR)%ids.length]}
 function tickHunter(dt){
- var now=Date.now();
- round.monster=pickMonster(now);round.start=Math.floor(now/LOVAC_DUR)*LOVAC_DUR;round.dur=LOVAC_DUR;
- var peers=MP.list();
- var iAmMonster=round.monster===MP.me();
- var left=Math.max(0,round.dur-(now-round.start));
- if(!iAmMonster){
-  var monP=peers.find(function(p){return p.id===round.monster});
+ var now=Date.now();round.monster=pickMonster(now);round.start=Math.floor(now/LOVAC_DUR)*LOVAC_DUR;
+ var peers=MP.list(),iAmMonster=round.monster===MP.me(),left=Math.max(0,round.dur-(now-round.start));
+ if(!iAmMonster){var monP=peers.find(function(p){return p.id===round.monster});
   if(iAmCaught&&now>caughtUntil)iAmCaught=false;
-  if(!iAmCaught&&monP){var md=[monP.d.x||0,monP.d.y||1.6,monP.d.z||0];if(app.dist(app.head.pos,md)<.7&&now-lastCatch>1500){iAmCaught=true;caughtUntil=now+8000;lastCatch=now;app.beep(180,.4,"sawtooth",.25)}}
- }
- var elapsed=now-round.start,sonarNow=(elapsed%45000)<3000;
- var m;
- if(iAmMonster)m=iAmCaught?"":"👻 You are the Shadewraith! Catch them up close. "+Math.ceil(left/1000)+"s";
- else if(iAmCaught)m="🕸 Caught! Wait for next round ("+Math.ceil((caughtUntil-now)/1000)+"s)";
- else m="🏃 Run from the Shadewraith! "+Math.ceil(left/1000)+"s";
- pan.text([{t:m,s:24,c:iAmMonster?"#ff6a6a":"#b98bff"},{t:"Players: "+(peers.length+1)+"   ·   Y/M = menu",s:22,c:"#aad"},{t:sonarNow?"📡 SONAR: Shadewraith revealed!":"",s:20,c:"#ffd23a"}]);
+  if(!iAmCaught&&monP){var md=[monP.d.x||0,monP.d.y||1.6,monP.d.z||0];if(app.dist(app.head.pos,md)<.7&&now-lastCatch>1500){iAmCaught=true;caughtUntil=now+8000;lastCatch=now;app.beep(180,.4,"sawtooth",.25)}}}
+ var sonarNow=((now-round.start)%45000)<3000,m;
+ if(iAmMonster)m=iAmCaught?"":"👻 You are the Shadewraith! "+Math.ceil(left/1000)+"s";
+ else if(iAmCaught)m="🕸 Caught! "+Math.ceil((caughtUntil-now)/1000)+"s";
+ else m="🏃 Run! "+Math.ceil(left/1000)+"s";
+ pan.text([{t:m,s:24,c:iAmMonster?"#ff6a6a":"#b98bff"},{t:"Players "+(peers.length+1)+"  ·  Y/M = map",s:22,c:"#aad"},{t:sonarNow?"📡 SONAR: Shadewraith revealed!":"",s:20,c:"#ffd23a"}]);
 }
 function drawHunter(a){
- MP.list().forEach(function(p){var isM=p.id===round.monster;var col=isM?[.8,.25,.3]:[.55,.45,.6];
-  a.draw(lemurMesh,M4.tr(p.d.x||0,0,p.d.z||0),col,isM?.3:0);
-  a.draw(shadowMesh,M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
- a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)));
+ MP.list().forEach(function(p){var isM=p.id===round.monster;a.draw(apeMesh,M4.tr(p.d.x||0,0,p.d.z||0),isM?[.8,.25,.3]:[.55,.45,.6],isM?.3:0);a.draw(shadowMesh,M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
+ a.drawPanel(pan,M4.mul(M4.tr(0,2.5,-3.4),M4.rx(.05)));
 }
 
-/* =================== NO SPLASH =================== */
-function initSplash(){plat=[];var n=18;for(var i=0;i<n;i++){var a=i/n*6.283,r=6+((i%3)*1.4);plat.push({p:[Math.cos(a)*r,1.0,Math.sin(a)*r],sink:0,gone:false,t:rnd(0,3)})}splashHp=100;splashRound=1;splashT=0;splashDead=false}
+/* ============ NO SPLASH ============ */
+function initSplash(){plat=[];var n=18;for(var i=0;i<n;i++){var a=i/n*6.283,r=5+((i%3)*1.5);plat.push({p:[Math.cos(a)*r,1.0,Math.sin(a)*r],sink:0,gone:false,t:rnd(0,3)})}splashHp=100;splashRound=1;splashT=0;splashDead=false}
 function tickSplash(dt){
- if(splashDead){if((!app.inVR&&app.keys&&app.keys.KeyR))initSplash();pan.text([{t:"💦 Game over — round "+splashRound,s:32,c:"#ff6a6a"},{t:"Best "+HS+"   ·   Y/M = menu",s:22,c:"#aad"},{t:app.inVR?"":"R = retry",s:20}]);return}
- splashT+=dt;var period=Math.max(2.2,4.5-splashRound*.25);
- if(splashT>period){splashT=0;splashRound++}
+ if(splashDead){if(!app.inVR&&app.keys&&app.keys.KeyR)initSplash();pan.text([{t:"💦 Game over — round "+splashRound,s:30,c:"#ff6a6a"},{t:"Y/M = map"+(app.inVR?"":"  ·  R = retry"),s:22,c:"#aad"}]);return}
+ splashT+=dt;var period=Math.max(2.2,4.5-splashRound*.25);if(splashT>period){splashT=0;splashRound++}
  var onAny=false;
- plat.forEach(function(q){q.t+=dt;var ph=(q.t%period)/period;q.sink=Math.max(0,ph-.55)/.45;if(q.sink>=1)q.gone=true;var d=app.dist([app.head.pos[0],q.p[1],app.head.pos[2]],q.p);if(d<1.1&&!q.gone)onAny=true});
+ plat.forEach(function(q){q.t+=dt;var ph=(q.t%period)/period;q.sink=Math.max(0,ph-.55)/.45;if(q.sink>=1)q.gone=true;if(hdist(app.head.pos,q.p)<1.1&&!q.gone)onAny=true});
  if(!onAny)splashHp-=dt*28;else splashHp=Math.min(100,splashHp+dt*8);
- if(splashHp<=0&&!splashDead){splashDead=true;score=Math.floor(splashT+splashRound*3);if(score>HS){HS=score;try{localStorage.setItem(HSkey("splash"),HS)}catch(e){}}app.beep(140,.5,"sawtooth",.3);msg("💦 You fell! Round "+splashRound,2500)}
- pan.text([{t:"❤ "+Math.max(0,Math.round(splashHp)),s:34,c:"#b98bff"},{t:"Round "+splashRound+"   Best "+HS+"   ·   Y/M = menu",s:22,c:"#aad"},{t:onAny?"On a platform":"Get back to a platform!",s:20}]);
+ if(splashHp<=0&&!splashDead){splashDead=true;app.beep(140,.5,"sawtooth",.3);msg("💦 You fell! Round "+splashRound,2500)}
+ pan.text([{t:"❤ "+Math.max(0,Math.round(splashHp)),s:34,c:"#b98bff"},{t:"Round "+splashRound+"  ·  Y/M = map",s:22,c:"#aad"},{t:onAny?"On a platform":"Get to a platform!",s:20}]);
 }
 function drawSplash(a){
  plat.forEach(function(q){if(q.gone)return;var y=q.p[1]-q.sink*1.3;a.draw(convMesh,M4.mul(M4.tr(q.p[0],y,q.p[2]),M4.sc(.8,.25,.8)),[.4,.3+.3*(1-q.sink),.7],0)});
- a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)));
+ a.drawPanel(pan,M4.mul(M4.tr(0,2.5,-3.4),M4.rx(.05)));
 }
 
-/* =================== PVP =================== */
+/* ============ PVP ============ */
 function initPvp(){pvpHp=100;pvpKo=0;pvpKb=0;pvpInv=3;pvpSeenHit={}}
 function tickPvp(dt){
  if(pvpInv>0)pvpInv-=dt;
  var peers=MP.list(),mid=MP.me();
  for(var i=0;i<2;i++){var h=app.hands[i];if(!h.ok)continue;
-  peers.forEach(function(p){var pp=[p.d.x||0,p.d.y||1.6,p.d.z||0];
-   if(h.trigPressed&&app.dist(h.pos,pp)<.7&&(p.d.inv||0)<1){pvpHitSeq++;pvpHitStr=pvpHitSeq+","+p.id;pvpKo++;app.buzz(i,.8,50);app.beep(300,.12,"square",.2)}})}
+  peers.forEach(function(p){var pp=[p.d.x||0,p.d.y||1.6,p.d.z||0];if(h.trigPressed&&app.dist(h.pos,pp)<.7&&(p.d.inv||0)<1){pvpHitSeq++;pvpHitStr=pvpHitSeq+","+p.id;pvpKo++;app.buzz(i,.8,50);app.beep(300,.12,"square",.2)}})}
  peers.forEach(function(p){var hh=String(p.d.hit||"");if(!hh)return;var a=hh.split(","),sq=+a[0];
   if(pvpSeenHit[p.id]===undefined){pvpSeenHit[p.id]=sq;return}
   if(sq&&pvpSeenHit[p.id]!==sq){pvpSeenHit[p.id]=sq;if(a[1]===mid&&pvpInv<=0&&pvpHp>0){pvpHp-=22;pvpInv=1.2;app.beep(180,.3,"sawtooth",.25);if(pvpHp<=0){pvpKb++;pvpHp=100;pvpInv=3;msg("💀 You died!",1500)}}}});
- pan.text([{t:"❤ "+Math.max(0,Math.round(pvpHp))+(pvpInv>0?"  🛡":""),s:34,c:"#b98bff"},{t:"Hits "+pvpKo+"   Deaths "+pvpKb+"   ·   Y/M = menu",s:22,c:"#aad"},{t:"Players in arena: "+(peers.length+1),s:20}]);
+ pan.text([{t:"❤ "+Math.max(0,Math.round(pvpHp))+(pvpInv>0?"  🛡":""),s:34,c:"#b98bff"},{t:"Hits "+pvpKo+"  Deaths "+pvpKb+"  ·  Y/M = map",s:22,c:"#aad"},{t:"Players "+(peers.length+1),s:20}]);
 }
 function drawPvp(a){
- MP.list().forEach(function(p){a.draw(lemurMesh,M4.tr(p.d.x||0,0,p.d.z||0),[.55,.45,.6],(p.d.inv)?.4:0);a.draw(shadowMesh,M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
- a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)));
+ MP.list().forEach(function(p){a.draw(apeMesh,M4.tr(p.d.x||0,0,p.d.z||0),[.55,.45,.6],(p.d.inv)?.4:0);a.draw(shadowMesh,M4.tr(p.d.x||0,0,p.d.z||0),[0,0,0],0)});
+ a.drawPanel(pan,M4.mul(M4.tr(0,2.5,-3.4),M4.rx(.05)));
 }
 
-/* =================== SANDBOX =================== */
-function tickSandbox(dt){pan.text([{t:"🧩 Sandbox — free roam",s:28,c:"#b98bff"},{t:"Practice swinging   ·   Y/M = menu",s:20}])}
-function drawSandbox(a){a.drawPanel(pan,M4.mul(M4.tr(0,2.4,-3.2),M4.rx(.05)))}
-
-/* =================== main =================== */
+/* ============ main ============ */
 function tick(dt){
  P.forEach(function(q){q.l-=dt;q.v[1]-=4*dt;for(var k=0;k<3;k++)q.p[k]+=q.v[k]*dt});P=P.filter(function(q){return q.l>0});
- if(STATE==="lobby"){tickLobby(dt);return}
- /* return to lobby: VR Y/B button or M key */
+ if(STATE==="roam"){tickRoam(dt);return}
  var back=(app.hands[1].ok&&app.hands[1].b)||(app.hands[0].ok&&app.hands[0].b)||(!app.inVR&&app.keys&&app.keys.KeyM);
- if(back){if(!mLock){mLock=true;backToLobby();return}}else mLock=false;
- if(MODE==="mine")tickMine(dt);
- else if(MODE==="hunter")tickHunter(dt);
+ if(back){if(!mLock){mLock=true;backToRoam();return}}else mLock=false;
+ if(MODE==="hunter")tickHunter(dt);
  else if(MODE==="splash")tickSplash(dt);
  else if(MODE==="pvp")tickPvp(dt);
- else tickSandbox(dt);
 }
 function draw(a){
  a.draw(cave,M4.id());
- if(STATE==="lobby")drawLobby(a);
- else if(MODE==="mine")drawMine(a);
+ if(STATE==="roam")drawRoam(a);
  else if(MODE==="hunter")drawHunter(a);
  else if(MODE==="splash")drawSplash(a);
  else if(MODE==="pvp")drawPvp(a);
- else drawSandbox(a);
  P.forEach(function(q){a.draw(sparkMesh,M4.mul(M4.tr(q.p[0],q.p[1],q.p[2]),M4.sc(.05)),q.c,.8)});
 }
 </script></body></html>
