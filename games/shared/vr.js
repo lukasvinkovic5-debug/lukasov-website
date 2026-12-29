@@ -18,7 +18,13 @@ function fail(msg){var d=document.createElement("div");d.style.cssText="position
 function sh(gl,t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
 function prog(gl,v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl,gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl,gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
 var VS="#version 300 es\nin vec3 p;in vec3 n;in vec3 c;uniform mat4 uVP,uM;out vec3 vc,vn,vw;void main(){vec4 w=uM*vec4(p,1.);vw=w.xyz;vn=mat3(uM)*n;vc=c;gl_Position=uVP*w;}";
-var FS="#version 300 es\nprecision mediump float;in vec3 vc,vn,vw;uniform vec3 uEye,uTint,uSky;uniform vec2 uFog;uniform float uEm;out vec4 o;void main(){vec3 n=normalize(vn);float d=max(dot(n,normalize(vec3(.4,1.,.3))),0.)*.6+.4*(n.y*.5+.5);vec3 col=vc*uTint*d+vc*uTint*uEm;float f=clamp((distance(vw,uEye)-uFog.x)/(uFog.y-uFog.x),0.,1.);o=vec4(mix(col,uSky,f),1.);}";
+var FS="#version 300 es\nprecision mediump float;in vec3 vc,vn,vw;uniform vec3 uEye,uTint,uSky;uniform vec2 uFog;uniform float uEm;out vec4 o;"+
+"highp float hsh(highp vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}"+
+"highp float vns(highp vec3 x){highp vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(hsh(i),hsh(i+vec3(1,0,0)),f.x),mix(hsh(i+vec3(0,1,0)),hsh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hsh(i+vec3(0,0,1)),hsh(i+vec3(1,0,1)),f.x),mix(hsh(i+vec3(0,1,1)),hsh(i+vec3(1,1,1)),f.x),f.y),f.z);}"+
+"void main(){vec3 n=normalize(vn);float d=max(dot(n,normalize(vec3(.4,1.,.3))),0.)*.6+.4*(n.y*.5+.5);"+
+"float t=vns(vw*2.3);float g=hsh(floor(vw*22.0));t=t*0.82+g*0.18;"+
+"vec3 base=vc*uTint;vec3 col=base*d*(0.74+0.46*t)+base*uEm;"+
+"float f=clamp((distance(vw,uEye)-uFog.x)/(uFog.y-uFog.x),0.,1.);o=vec4(mix(col,uSky,f),1.);}";
 var VS2="#version 300 es\nin vec3 p;in vec2 t;uniform mat4 uVP,uM;out vec2 vt;void main(){vt=t;gl_Position=uVP*uM*vec4(p,1.);}";
 var FS2="#version 300 es\nprecision mediump float;in vec2 vt;uniform sampler2D uT;uniform float uA;out vec4 o;void main(){vec4 c=texture(uT,vt);o=vec4(c.rgb,c.a*uA);}";
 
@@ -74,8 +80,16 @@ VR.create=function(o){
  var snapCd=0,last=0,xr=null,ref=null,layer=null;
  function beginView(V,Pm,eyeW){app.VP=M4.mul(Pm,V);app.eye=eyeW;gl.useProgram(P1);gl.uniform3fv(U1.Eye,eyeW);gl.uniform3fv(U1.Sky,sky);gl.uniform2fv(U1.Fog,fog)}
  function frameCommon(dt){app.t+=dt;if(o.update)o.update(dt,app)}
- function drawHands(){if(!app.handMesh){var b=app.mesh();b.box(0,0,.03,.045,.045,.14,[.2,.2,.24]).box(0,.04,.06,.03,.03,.03,[.9,.2,.2]);app.handMesh=b.build();var l=app.mesh();l.box(0,0,-.5,.006,.006,1,[1,.2,.2]);app.laserMesh=l.build();var d=app.mesh();d.sphere(0,0,0,1,[1,1,1],6);app.dotMesh=d.build()}
-  app.hands.forEach(function(h,i){if(!h.ok)return;app.draw(app.handMesh,h.M,i?[.5,.8,1]:[1,.7,.5]);if(o.laser&&!app.inVR){var L0=app.laserLen!==undefined?app.laserLen[i]:8;L0=Math.min(L0,12);app.draw(app.dotMesh,M4.mul(M4.tr(h.rpos[0]+h.dir[0]*L0,h.rpos[1]+h.dir[1]*L0,h.rpos[2]+h.dir[2]*L0),M4.sc(Math.max(.012,.006*L0))),[1,.3,.3],1)}else if(o.laser){var L=app.laserLen!==undefined?app.laserLen[i]:6;app.draw(app.laserMesh,M4.mul(M4.face(h.rpos,h.dir),M4.sc(1,1,L)),[1,1,1],1)}})}
+ function drawHands(){if(!app.handMesh){var b=app.mesh();b.box(0,0,.03,.045,.045,.14,[.2,.2,.24]).box(0,.04,.06,.03,.03,.03,[.9,.2,.2]);app.handMesh=b.build();
+   var pm=app.mesh();pm.sphere(0,0,.015,.058,[.34,.26,.21],6);app.palmMesh=pm.build();
+   var fm=app.mesh();fm.box(0,0,.032,.019,.019,.064,[.3,.23,.19]).sphere(0,0,.064,.011,[.3,.23,.19],5);app.fingerMesh=fm.build();
+   var l=app.mesh();l.box(0,0,-.5,.006,.006,1,[1,.2,.2]);app.laserMesh=l.build();var d=app.mesh();d.sphere(0,0,0,1,[1,1,1],6);app.dotMesh=d.build();app._fx=[-.034,0,.034]}
+  app.hands.forEach(function(h,i){if(!h.ok)return;
+   if(o.paw){var curl=Math.min(1,Math.max(h.trig||0,h.a?1:0));var ang=.15+curl*1.45;
+    app.draw(app.palmMesh,h.M,[.34,.26,.21]);
+    for(var k=0;k<3;k++){var fM=M4.mul(h.M,M4.mul(M4.tr(app._fx[k],-.004,.062),M4.rx(ang)));app.draw(app.fingerMesh,fM,[.31,.24,.2])}
+   }else{app.draw(app.handMesh,h.M,i?[.5,.8,1]:[1,.7,.5])}
+   if(o.laser&&!app.inVR){var L0=app.laserLen!==undefined?app.laserLen[i]:8;L0=Math.min(L0,12);app.draw(app.dotMesh,M4.mul(M4.tr(h.rpos[0]+h.dir[0]*L0,h.rpos[1]+h.dir[1]*L0,h.rpos[2]+h.dir[2]*L0),M4.sc(Math.max(.012,.006*L0))),[1,.3,.3],1)}else if(o.laser){var L=app.laserLen!==undefined?app.laserLen[i]:6;app.draw(app.laserMesh,M4.mul(M4.face(h.rpos,h.dir),M4.sc(1,1,L)),[1,1,1],1)}})}
  app.drawHands=drawHands;
  function renderScene(){gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);if(o.render)o.render(app);if(o.hands!==false)drawHands()}
  /* ---------- XR ---------- */
